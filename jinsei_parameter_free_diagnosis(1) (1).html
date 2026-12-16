@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人生パラメーター開運術｜無料診断</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#222;background:#f6f4ef}
+*{box-sizing:border-box}body{margin:0;padding:22px 14px}
+main{max-width:680px;margin:auto;background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 8px 30px #0000000d}
+h1{font-size:1.45rem;line-height:1.45;margin:0 0 8px;color:#473b2c}
+.lead{color:#625b51;line-height:1.8;margin-bottom:22px}
+.question{padding:17px 0;border-top:1px solid #eee}
+.question h2{font-size:1rem;margin:0 0 12px}
+.options{display:flex;gap:8px;flex-wrap:wrap}
+label{flex:1;min-width:85px;text-align:center;border:1px solid #ddd;border-radius:10px;padding:11px 8px;cursor:pointer;font-size:.9rem}
+input{accent-color:#6b9b70}label:has(input:checked){background:#edf7ee;border-color:#6b9b70}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:#628c68;color:white;font-size:1rem;font-weight:700;margin-top:20px}
+#result{display:none;margin-top:25px;padding-top:20px;border-top:2px solid #e8eee7}
+canvas{width:100%;max-width:520px;height:auto;display:block;margin:12px auto}
+.score{line-height:1.9;color:#444}.small{font-size:.82rem;color:#777;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>人生パラメーター開運術</h1>
+<p class="lead">5つの質問に答えると、今のあなたの「金運・仕事運・行動力・人間関係・心の安定」を簡易診断します。結果はグラフで確認できます。</p>
+<form id="quiz">
+<div id="questions"></div>
+<button type="submit">無料診断してグラフを見る</button>
+</form>
+<section id="result">
+<h2>あなたの人生パラメーター</h2>
+<canvas id="chart" width="600" height="460" aria-label="診断結果グラフ"></canvas>
+<div id="scores" class="score"></div>
+<p class="small">※この診断は自己理解のためのエンターテインメントです。将来や金運を予測・保証するものではありません。大切な判断は現実の状況も踏まえて行ってください。</p>
+<button type="button" onclick="location.reload()">もう一度診断する</button>
+</section>
+</main>
+<script>
+const questions=[
+{title:"1. お金の管理について、今の自分に近いものは？",axis:"金運",opts:["計画的に管理できている","だいたい把握している","気づくと使ってしまう"]},
+{title:"2. 仕事や目標への取り組み方は？",axis:"仕事運",opts:["目標を決めて動いている","考えながら少しずつ進める","何から始めるか迷っている"]},
+{title:"3. 新しいことを始めるときは？",axis:"行動力",opts:["まず行動してみる","準備してから始める","不安で先延ばししがち"]},
+{title:"4. 周囲の人との関係は？",axis:"人間関係",opts:["相談できる人がいる","必要な付き合いはできている","ひとりで抱え込みがち"]},
+{title:"5. 気持ちの切り替えは？",axis:"心の安定",opts:["比較的うまくできる","時間をかければ切り替えられる","気持ちを引きずりやすい"]}
+];
+const root=document.getElementById("questions");
+questions.forEach((q,i)=>{
+ const d=document.createElement("div");d.className="question";
+ d.innerHTML=`<h2>${q.title}</h2><div class="options">${q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${3-j}" required> ${o}</label>`).join("")}</div>`;
+ root.appendChild(d);
+});
+document.getElementById("quiz").addEventListener("submit",e=>{
+ e.preventDefault();
+ const vals=questions.map((q,i)=>Number(new FormData(e.target).get("q"+i)));
+ const names=questions.map(q=>q.axis);
+ const scores=vals.map(v=>Math.round(v/3*100));
+ document.getElementById("scores").innerHTML=names.map((n,i)=>`<div><strong>${n}：</strong>${scores[i]}点</div>`).join("");
+ draw(scores,names);
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
+});
+function draw(values,names){
+ const c=document.getElementById("chart"),ctx=c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ const cx=300,cy=225,r=155,n=5;
+ ctx.font="18px sans-serif";ctx.textAlign="center";
+ for(let level=1;level<=3;level++){
+  ctx.beginPath();
+  for(let i=0;i<n;i++){let a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*r*level/3,y=cy+Math.sin(a)*r*level/3;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.closePath();ctx.strokeStyle="#ddd";ctx.stroke();
+ }
+ for(let i=0;i<n;i++){
+  let a=-Math.PI/2+i*2*Math.PI/n;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.strokeStyle="#ddd";ctx.stroke();
+  ctx.fillStyle="#333";ctx.fillText(names[i],cx+Math.cos(a)*(r+32),cy+Math.sin(a)*(r+32)+6);
+ }
+ ctx.beginPath();
+ values.forEach((v,i)=>{let a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*r*v/100,y=cy+Math.sin(a)*r*v/100;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.closePath();ctx.fillStyle="rgba(98,140,104,.25)";ctx.fill();ctx.strokeStyle="#628c68";ctx.lineWidth=3;ctx.stroke();
+}
+</script>
+</body>
+</html>
