@@ -2,84 +2,95 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>人生パラメーター開運術｜無料診断</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人生パラメーター開運術｜30問無料診断</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#222;background:#f6f4ef}
-*{box-sizing:border-box}body{margin:0;padding:22px 14px}
-main{max-width:680px;margin:auto;background:#fff;border-radius:18px;padding:24px 20px;box-shadow:0 8px 30px #0000000d}
-h1{font-size:1.45rem;line-height:1.45;margin:0 0 8px;color:#473b2c}
-.lead{color:#625b51;line-height:1.8;margin-bottom:22px}
-.question{padding:17px 0;border-top:1px solid #eee}
-.question h2{font-size:1rem;margin:0 0 12px}
-.options{display:flex;gap:8px;flex-wrap:wrap}
-label{flex:1;min-width:85px;text-align:center;border:1px solid #ddd;border-radius:10px;padding:11px 8px;cursor:pointer;font-size:.9rem}
-input{accent-color:#6b9b70}label:has(input:checked){background:#edf7ee;border-color:#6b9b70}
-button{width:100%;border:0;border-radius:12px;padding:15px;background:#628c68;color:white;font-size:1rem;font-weight:700;margin-top:20px}
-#result{display:none;margin-top:25px;padding-top:20px;border-top:2px solid #e8eee7}
-canvas{width:100%;max-width:520px;height:auto;display:block;margin:12px auto}
-.score{line-height:1.9;color:#444}.small{font-size:.82rem;color:#777;line-height:1.7}
+:root{font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;color:#242424;background:#f6f4ef}
+*{box-sizing:border-box}body{margin:0;padding:18px 12px 40px}
+.wrap{max-width:760px;margin:auto}.hero,.panel,.result{background:#fff;border:1px solid #e8e2d8;border-radius:18px;padding:20px;margin:0 0 14px;box-shadow:0 5px 18px #3322110b}
+h1{font-size:25px;line-height:1.4;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}
+.sub{color:#68645d;line-height:1.7}.progress{height:9px;background:#eee9e1;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar{height:100%;width:0;background:#b68a45;transition:width .2s}
+.q{padding:17px 0;border-bottom:1px solid #eee}.q:last-child{border:0}.q p{font-weight:700;margin:0 0 11px;line-height:1.55}
+.choices{display:grid;gap:8px}.choice{display:flex;gap:9px;align-items:flex-start;border:1px solid #e5dfd5;border-radius:11px;padding:10px;line-height:1.45;cursor:pointer}.choice:has(input:checked){border-color:#b68a45;background:#fbf6ec}.choice input{margin-top:3px;accent-color:#9a7136}
+button{border:0;border-radius:12px;background:#8b642e;color:white;font-weight:700;font-size:16px;padding:14px 20px;width:100%;cursor:pointer}.secondary{background:#555;margin-top:9px}
+.hidden{display:none}.score{display:grid;gap:12px}.scoreline{display:grid;grid-template-columns:88px 1fr 42px;gap:8px;align-items:center;font-size:14px}.track{height:12px;background:#eee9e1;border-radius:99px;overflow:hidden}.fill{height:100%;background:#b68a45;border-radius:99px}
+.type{font-size:23px;font-weight:800;color:#8b642e;margin:5px 0}.advice{line-height:1.8;background:#faf7f1;padding:14px;border-radius:12px;margin-top:12px}
+.small{font-size:12px;color:#777}.tag{display:inline-block;background:#f2eadb;color:#765426;border-radius:99px;padding:5px 10px;font-size:12px;margin:3px 3px 3px 0}
+@media(min-width:600px){body{padding:28px 18px}.hero,.panel,.result{padding:25px}}
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
+<header class="hero">
 <h1>人生パラメーター開運術</h1>
-<p class="lead">5つの質問に答えると、今のあなたの「金運・仕事運・行動力・人間関係・心の安定」を簡易診断します。結果はグラフで確認できます。</p>
-<form id="quiz">
-<div id="questions"></div>
-<button type="submit">無料診断してグラフを見る</button>
-</form>
-<section id="result">
-<h2>あなたの人生パラメーター</h2>
-<canvas id="chart" width="600" height="460" aria-label="診断結果グラフ"></canvas>
-<div id="scores" class="score"></div>
-<p class="small">※この診断は自己理解のためのエンターテインメントです。将来や金運を予測・保証するものではありません。大切な判断は現実の状況も踏まえて行ってください。</p>
-<button type="button" onclick="location.reload()">もう一度診断する</button>
+<div class="sub">30の質問から、今のあなたの傾向を分析。金運・仕事運・行動力・人間関係・心の安定を数値とグラフで見える化します。</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="small" id="progressText">回答 0 / 30</div>
+</header>
+<section class="panel" id="quiz"><h2>30問診断</h2><div class="sub">各質問について、今の自分に最も近いものを1つ選んでください。正解・不正解はありません。</div><div id="questions"></div><button id="submit">30問の結果を見る</button></section>
+<section class="result hidden" id="result">
+<h2>あなたの診断結果</h2><div class="type" id="type"></div><div id="typeDesc" class="sub"></div>
+<h2 style="margin-top:22px">人生パラメーター</h2><div class="score" id="scores"></div>
+<div class="advice" id="advice"></div>
+<p class="small">※この診断は自己理解を助けるためのエンタメ・自己分析コンテンツです。将来や金運を保証するものではありません。</p>
+<button class="secondary" id="again">もう一度診断する</button>
 </section>
-</main>
+</div>
 <script>
-const questions=[
-{title:"1. お金の管理について、今の自分に近いものは？",axis:"金運",opts:["計画的に管理できている","だいたい把握している","気づくと使ってしまう"]},
-{title:"2. 仕事や目標への取り組み方は？",axis:"仕事運",opts:["目標を決めて動いている","考えながら少しずつ進める","何から始めるか迷っている"]},
-{title:"3. 新しいことを始めるときは？",axis:"行動力",opts:["まず行動してみる","準備してから始める","不安で先延ばししがち"]},
-{title:"4. 周囲の人との関係は？",axis:"人間関係",opts:["相談できる人がいる","必要な付き合いはできている","ひとりで抱え込みがち"]},
-{title:"5. 気持ちの切り替えは？",axis:"心の安定",opts:["比較的うまくできる","時間をかければ切り替えられる","気持ちを引きずりやすい"]}
+const qs=[
+["お金を使う前に、予算や必要性を考える","金",["ほぼ必ず考える","だいたい考える","あまり考えない","ほとんど考えない"]],
+["急な出費があっても、落ち着いて対応できる","金",["かなりできる","ある程度できる","少し苦手","とても苦手"]],
+["欲しい物があっても、必要なければ我慢できる","金",["簡単にできる","たいていできる","難しいことが多い","ほぼできない"]],
+["小さな貯蓄や節約を続けられる","金",["続けられる","工夫すれば続く","三日坊主になりやすい","ほぼ続かない"]],
+["お金の問題を先送りせず確認する","金",["すぐ確認する","必要なら確認する","後回しにしがち","避けてしまう"]],
+["目標を決めて仕事に取り組む","仕",["明確に決める","大まかに決める","あまり決めない","その場しのぎが多い"]],
+["新しい仕事や役割を覚えるのが好きだ","仕",["とても好き","どちらかといえば好き","少し苦手","苦手"]],
+["失敗しても改善点を探して次に活かす","仕",["必ず活かす","できるだけ活かす","落ち込みやすい","次に活かすのは苦手"]],
+["集中して一つの作業をやり遂げられる","仕",["得意","比較的得意","気が散りやすい","かなり苦手"]],
+["自分の得意分野を人に説明できる","仕",["はっきり説明できる","ある程度できる","少し難しい","ほとんどできない"]],
+["思いついたことを、まず小さく試してみる","行",["すぐ試す","準備して試す","考えすぎて遅れる","なかなか動けない"]],
+["予定変更があっても柔軟に対応できる","行",["得意","比較的得意","少し苦手","とても苦手"]],
+["面倒なことでも最初の一歩を踏み出せる","行",["すぐ動ける","気合いがあれば動ける","先延ばしにする","動き出せない"]],
+["新しい環境や方法に挑戦することがある","行",["よくある","ときどきある","あまりない","ほとんどない"]],
+["決めたことを一定期間続けられる","行",["続けられる","工夫すれば続く","途中で止まりやすい","続けるのが苦手"]],
+["相手の話を最後まで聞くことができる","人",["いつもできる","だいたいできる","途中で口を挟みがち","苦手"]],
+["自分と違う意見もいったん受け止められる","人",["自然にできる","意識すればできる","難しいことがある","受け止めにくい"]],
+["困っている人に声をかけられる","人",["よく声をかける","状況によって声をかける","迷うことが多い","ほとんどできない"]],
+["感謝や謝罪を言葉で伝えられる","人",["素直に伝えられる","だいたい伝えられる","照れて言いにくい","あまり言えない"]],
+["人との約束や連絡を大切にしている","人",["とても大切にする","できるだけ守る","忘れることがある","後回しにしがち"]],
+["嫌なことがあっても気持ちを切り替えられる","心",["比較的すぐ切り替わる","時間をかければ戻る","長く引きずる","かなり引きずる"]],
+["疲れたときに休む・助けを求める判断ができる","心",["早めにできる","必要ならできる","我慢しがち","ほとんどできない"]],
+["自分の良いところを認められる","心",["素直に認められる","少しは認められる","なかなか認められない","ほとんど認められない"]],
+["不安なとき、状況を整理して考えられる","心",["落ち着いて整理できる","少し時間があればできる","不安が先に立つ","整理するのが難しい"]],
+["生活リズムや気分を整える習慣がある","心",["安定した習慣がある","ときどき整えられる","乱れやすい","整えるのが難しい"]],
+["大人数より少人数や一対一の方が話しやすい","性",["強くそう思う","ややそう思う","あまり思わない","まったく思わない"]],
+["物事を決めるとき、直感より情報を集める","性",["強くそう思う","ややそう思う","直感を重視する","ほぼ直感で決める"]],
+["予定を立ててから動く方が安心する","性",["強くそう思う","ややそう思う","状況次第","思い立ったら動く"]],
+["一人で考える時間があると元気を回復できる","性",["強くそう思う","ややそう思う","人と過ごす方が回復する","人といる方が元気になる"]],
+["変化の多い毎日より、安定した環境を好む","性",["強くそう思う","ややそう思う","変化も好き","変化の多い環境が好き"]]
 ];
+const labels={金:"金運",仕:"仕事運",行:"行動力",人:"人間関係",心:"心の安定"};
+const vals=["かなり当てはまる","やや当てはまる","あまり当てはまらない","ほとんど当てはまらない"];
 const root=document.getElementById("questions");
-questions.forEach((q,i)=>{
- const d=document.createElement("div");d.className="question";
- d.innerHTML=`<h2>${q.title}</h2><div class="options">${q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${3-j}" required> ${o}</label>`).join("")}</div>`;
- root.appendChild(d);
-});
-document.getElementById("quiz").addEventListener("submit",e=>{
- e.preventDefault();
- const vals=questions.map((q,i)=>Number(new FormData(e.target).get("q"+i)));
- const names=questions.map(q=>q.axis);
- const scores=vals.map(v=>Math.round(v/3*100));
- document.getElementById("scores").innerHTML=names.map((n,i)=>`<div><strong>${n}：</strong>${scores[i]}点</div>`).join("");
- draw(scores,names);
- document.getElementById("result").style.display="block";
- document.getElementById("result").scrollIntoView({behavior:"smooth"});
-});
-function draw(values,names){
- const c=document.getElementById("chart"),ctx=c.getContext("2d");
- ctx.clearRect(0,0,c.width,c.height);
- const cx=300,cy=225,r=155,n=5;
- ctx.font="18px sans-serif";ctx.textAlign="center";
- for(let level=1;level<=3;level++){
-  ctx.beginPath();
-  for(let i=0;i<n;i++){let a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*r*level/3,y=cy+Math.sin(a)*r*level/3;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
-  ctx.closePath();ctx.strokeStyle="#ddd";ctx.stroke();
- }
- for(let i=0;i<n;i++){
-  let a=-Math.PI/2+i*2*Math.PI/n;
-  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.strokeStyle="#ddd";ctx.stroke();
-  ctx.fillStyle="#333";ctx.fillText(names[i],cx+Math.cos(a)*(r+32),cy+Math.sin(a)*(r+32)+6);
- }
- ctx.beginPath();
- values.forEach((v,i)=>{let a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*r*v/100,y=cy+Math.sin(a)*r*v/100;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
- ctx.closePath();ctx.fillStyle="rgba(98,140,104,.25)";ctx.fill();ctx.strokeStyle="#628c68";ctx.lineWidth=3;ctx.stroke();
-}
+qs.forEach((q,i)=>{let d=document.createElement("div");d.className="q";d.innerHTML=`<p>${i+1}. ${q[0]}</p><div class="choices">${vals.map((v,j)=>`<label class="choice"><input type="radio" name="q${i}" value="${4-j}"><span>${v}</span></label>`).join("")}</div>`;root.appendChild(d)});
+function update(){let n=qs.filter((q,i)=>document.querySelector(`input[name=q${i}]:checked`)).length;document.getElementById("bar").style.width=n/30*100+"%";document.getElementById("progressText").textContent=`回答 ${n} / 30`}
+document.addEventListener("change",update);
+document.getElementById("submit").onclick=()=>{
+ let missing=qs.findIndex((q,i)=>!document.querySelector(`input[name=q${i}]:checked`));
+ if(missing>=0){alert(`${missing+1}問目が未回答です。すべて回答してください。`);document.querySelector(`input[name=q${missing}]`).scrollIntoView({behavior:"smooth",block:"center"});return}
+ let sums={金:0,仕:0,行:0,人:0,心:0},counts={金:0,仕:0,行:0,人:0,心:0},person=[];
+ qs.forEach((q,i)=>{let v=Number(document.querySelector(`input[name=q${i}]:checked`).value);if(q[1]==="性")person.push(v);else{sums[q[1]]+=v;counts[q[1]]++}});
+ let descriptions={金:"お金との付き合い方",仕:"仕事への向き合い方",行:"行動と挑戦のスタイル",人:"人との関わり方",心:"気持ちの整え方"};
+ let scores=Object.keys(sums).map(k=>({k,score:Math.round((sums[k]/(counts[k]*4))*100)}));
+ document.getElementById("scores").innerHTML=scores.map(s=>`<div class="scoreline"><b>${labels[s.k]}</b><div class="track"><div class="fill" style="width:${s.score}%"></div></div><b>${s.score}</b></div>`).join("");
+ let intro=person.reduce((a,b)=>a+b,0)/person.length;
+ let type=intro>=3.2?"計画・分析タイプ":intro>=2.5?"バランス・調整タイプ":intro>=1.8?"柔軟・直感タイプ":"行動・体験タイプ";
+ let desc={ "計画・分析タイプ":"情報を集めて見通しを立てると力を発揮しやすい傾向。準備と確認を味方にしましょう。","バランス・調整タイプ":"状況に合わせて考え方を調整できる傾向。無理なく続けられる方法を選ぶのが鍵です。","柔軟・直感タイプ":"感覚やひらめきを大切にする傾向。小さく試して振り返ると強みが活きます。","行動・体験タイプ":"まず経験して学ぶことを好む傾向。勢いに任せすぎず、区切りごとに確認しましょう。"};
+ document.getElementById("type").textContent=type;document.getElementById("typeDesc").textContent=desc[type];
+ let sorted=[...scores].sort((a,b)=>b.score-a.score),low=sorted[sorted.length-1];
+ document.getElementById("advice").innerHTML=`<b>あなたの傾向</b><br>${descriptions[sorted[0].k]}が現在の強みとして表れています。<br><br><b>今月の開運アクション</b><br>① 強みの項目を活かす行動を週に1回する。<br>② ${labels[low.k]}は、いきなり大きく変えず「5分でできること」から始める。<br>③ 月末にできたことを3つ書き出す。<br><br><span class="tag">強み：${labels[sorted[0].k]}</span><span class="tag">伸ばすポイント：${labels[low.k]}</span>`;
+ document.getElementById("quiz").classList.add("hidden");document.getElementById("result").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
+};
+document.getElementById("again").onclick=()=>{document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);document.getElementById("result").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");update();window.scrollTo({top:0,behavior:"smooth"})};
 </script>
-</body>
-</html>
+</body></html>
