@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171326">
+<title>恋愛キャラクター診断｜16タイプ</title>
+<style>
+:root{--bg:#100f1b;--panel:#1d1a2d;--panel2:#27223b;--ink:#fff;--muted:#c5bfd8;--pink:#ff6da8;--gold:#ffd27a;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#392044 0,transparent 35%),radial-gradient(circle at 100% 30%,#202e50 0,transparent 32%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.65}
+main{width:min(760px,100%);margin:auto;padding:20px 16px 48px}.hero{text-align:center;padding:28px 8px 22px}.eyebrow{color:var(--gold);letter-spacing:.16em;font-size:12px;font-weight:800}.hero h1{font-size:clamp(28px,7vw,44px);line-height:1.2;margin:10px 0;background:linear-gradient(90deg,#fff,#ffb5d2,#ffe4a3);background-clip:text;color:transparent}.hero p{color:var(--muted);margin:10px auto;max-width:520px}.pill{display:inline-block;border:1px solid #ff9cc455;border-radius:99px;padding:5px 12px;color:#ffc2d9;font-size:12px;margin:4px}
+.card{background:#1c192bdc;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 50px #0005;margin:14px 0}.intro-art{font-size:58px;text-align:center;margin:6px}.btn{border:0;border-radius:14px;padding:14px 20px;background:linear-gradient(100deg,#ff6da8,#a98aff);color:white;font-size:16px;font-weight:800;width:100%;cursor:pointer;box-shadow:0 8px 24px #ff6da833}.btn:disabled{opacity:.4;cursor:not-allowed}.subbtn{background:transparent;border:1px solid var(--line);box-shadow:none;margin-top:10px}.progress{height:7px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#ff6da8,#ffd27a);transition:width .2s}.qtop{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.qtext{font-size:21px;font-weight:800;margin:24px 0}.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;border:1px solid var(--line);background:#ffffff08;color:white;padding:15px;border-radius:14px;font-size:15px;cursor:pointer}.answer.selected{border-color:var(--pink);background:#ff6da822;box-shadow:inset 0 0 0 1px var(--pink)}.nav{display:flex;gap:10px;margin-top:20px}.nav button{flex:1}.hidden{display:none!important}.result-head{text-align:center}.type-name{font-size:30px;line-height:1.25;margin:10px 0;color:#ffd4e4}.type-sub{color:var(--gold);font-weight:800}.portrait{width:100%;max-width:460px;aspect-ratio:1/1;object-fit:cover;border-radius:18px;border:1px solid var(--line);display:block;margin:14px auto;background:#29243b}.result-copy{color:#eee8f7}.tagrow{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}.tag{font-size:12px;border-radius:99px;padding:5px 10px;background:#ffffff12;color:#f6d7e6}.match{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#ffffff08}.rank{font-size:20px;color:var(--gold);font-weight:900;width:30px}.match strong{display:block}.match small{color:var(--muted)}.match .mini{font-size:28px}.footer{text-align:center;color:#958da9;font-size:12px;margin-top:25px}.note{color:var(--muted);font-size:13px}.shareline{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shareline button{font-size:14px;padding:12px}.typegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.typebox{background:#ffffff09;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}.typebox .emoji{font-size:28px}.typebox b{display:block;font-size:13px}.typebox small{color:var(--muted);font-size:11px}
+@media(min-width:600px){main{padding-top:30px}.card{padding:28px}.typegrid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="eyebrow">LOVE PERSONALITY TEST</div>
+<h1>恋愛キャラクター診断</h1>
+<p>30の質問で、あなたの恋愛タイプがわかる。<br>16人のキャラクターから、あなたと相性のいい相手も見つけよう。</p>
+<span class="pill">全30問</span><span class="pill">16タイプ</span><span class="pill">相性TOP3</span>
+</header>
+<section id="start" class="card">
+<div class="intro-art">💘✨</div>
+<h2 style="text-align:center;margin:5px 0 8px">あなたの恋愛キャラは誰？</h2>
+<p class="note" style="text-align:center">深く考えすぎず、今の自分に近い答えを選んでね。正解・不正解はありません。</p>
+<button class="btn" onclick="begin()">診断をスタートする</button>
+<p class="footer">回答はこの端末内で診断に使用します。</p>
+</section>
+<section id="quiz" class="card hidden">
+<div class="qtop"><span id="counter">QUESTION 1 / 30</span><span id="pct">3%</span></div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<div id="question" class="qtext"></div>
+<div id="answers" class="answers"></div>
+<div class="nav"><button id="back" class="btn subbtn" onclick="previous()">戻る</button><button id="next" class="btn" onclick="next()" disabled>次へ</button></div>
+</section>
+<section id="result" class="hidden">
+<div class="card result-head">
+<div class="eyebrow">YOUR LOVE TYPE</div>
+<div id="typeEmoji" style="font-size:62px"></div>
+<div id="typeName" class="type-name"></div>
+<div id="typeSub" class="type-sub"></div>
+<img id="characterImage" class="portrait hidden" alt="診断キャラクター">
+<p id="typeDesc" class="result-copy"></p>
+<div id="tags" class="tagrow"></div>
+</div>
+<div class="card">
+<h2>あなたの恋愛スタイル</h2>
+<p id="loveStyle" class="result-copy"></p>
+<h2>恋愛で魅力になるところ</h2>
+<p id="strength" class="result-copy"></p>
+<h2>恋愛で気をつけたいところ</h2>
+<p id="caution" class="result-copy"></p>
+</div>
+<div class="card">
+<h2>相性のいいタイプ TOP3</h2>
+<p class="note">あなたの恋愛傾向と、違いを補い合えるかをもとにした診断上の相性です。</p>
+<div id="matches"></div>
+</div>
+<div class="card">
+<h2>16タイプ一覧</h2>
+<div id="allTypes" class="typegrid"></div>
+</div>
+<div class="card">
+<h2 style="text-align:center">診断結果をシェアしよう</h2>
+<div class="shareline"><button class="btn" onclick="shareResult()">結果をシェア</button><button class="btn subbtn" onclick="copyResult()">結果をコピー</button></div>
+<button class="btn subbtn" onclick="restart()">もう一度診断する</button>
+</div>
+</section>
+<div class="footer">恋愛キャラクター診断｜オリジナルのエンタメ診断です</div>
+</main>
+<script>
+const questions = [
+["好きな人ができたら、自分から距離を縮めたい","自分から積極的にアプローチする","相手の反応を見ながら少しずつ近づく",0,1],
+["恋人との理想の過ごし方は？","毎日でも会って一緒にいたい","会えない時間も自分の時間を大切にしたい",0,1],
+["恋愛で大切なのは？","ドキドキする刺激や情熱","安心できる信頼関係",0,1],
+["ケンカをしたときは？","その場で気持ちを伝えて解決したい","少し時間を置いて冷静になりたい",0,1],
+["好きな人への愛情表現は？","言葉や態度ではっきり伝える","行動でさりげなく伝える",0,1],
+["デートの計画は？","自分がリードして決めたい","二人で相談して決めたい",0,1],
+["恋人に秘密がありそうだと感じたら？","すぐに聞いて確かめたい","相手を信じて様子を見る",0,1],
+["恋愛と自分の趣味、どちらも大切にしたい？","恋人との時間を優先しがち","自分の趣味や時間も同じくらい大切",0,1],
+["告白するなら？","気持ちが高まったらすぐ伝える","確信が持てるまでタイミングを待つ",0,1],
+["恋人に求めるものは？","一緒に新しいことへ挑戦する楽しさ","落ち着いて過ごせる居心地のよさ",0,1],
+["相手の気持ちが読めないときは？","自分から確かめる","相手のペースを尊重する",0,1],
+["恋人との連絡頻度は？","こまめに連絡を取り合いたい","必要なときに心地よく連絡できればいい",0,1],
+["初デートで行きたいのは？","イベントや話題のスポット","静かなカフェや落ち着く場所",0,1],
+["恋人が落ち込んでいたら？","すぐに励まして元気づける","まず話を聞いて気持ちに寄り添う",0,1],
+["恋愛で不安になったら？","相手に気持ちを伝えて安心したい","自分の中で整理してから話したい",0,1],
+["相手に合わせることについて？","好きなら多少無理しても合わせたい","自分らしさを保ちながら歩み寄りたい",0,1],
+["サプライズをするなら？","大胆で印象に残る演出をしたい","相手の好みに合わせた小さな気遣い",0,1],
+["恋人が異性の友達と出かけるなら？","少し気になるので率直に話したい","信頼しているのであまり気にしない",0,1],
+["恋愛の始まりは？","直感でビビッとくることが多い","人柄を知ってから好きになることが多い",0,1],
+["将来について話すなら？","早い段階から具体的に話したい","自然な流れで少しずつ話したい",0,1],
+["好きな人の前では？","自分の魅力を積極的に見せる","自然体でいることを大切にする",0,1],
+["恋人との休日は？","予定を詰めて一緒に楽しみたい","気分に合わせて自由に過ごしたい",0,1],
+["相手からの愛情を感じるのは？","好きと言葉で伝えてくれるとき","行動や気遣いで示してくれるとき",0,1],
+["恋愛で主導権を握るのは？","自分が引っ張っていきたい","相手とバランスよく決めたい",0,1],
+["恋人に直してほしいことがあったら？","はっきり伝える","傷つけない言い方を考えて伝える",0,1],
+["遠距離恋愛になったら？","会うために積極的に行動する","無理のないペースで関係を続ける",0,1],
+["恋人との価値観が違ったら？","話し合って新しい答えを見つけたい","違いを認めてお互いの自由を尊重したい",0,1],
+["恋愛で一番避けたいのは？","マンネリや刺激のなさ","疑いや不安で落ち着かないこと",0,1],
+["相手に甘えるのは得意？","素直に甘えたり頼ったりできる","少し苦手で自分で解決しがち",0,1],
+["理想の恋愛に近いのは？","情熱的でドラマのような恋","穏やかで長く続くパートナー関係",0,1]
+];
+// Four binary dimensions: 熱量(積極/慎重), 自由(自由/密着), 主導(主導/協調), 刺激(刺激/安定)
+const types = [
+{id:0,name:"キムタオ",title:"カリスマスター",emoji:"🌟",tags:["華やか","自信家","情熱的"],desc:"自然と人を惹きつける華やかな恋愛タイプ。好きになった相手にはまっすぐで、恋にも自分らしい美学を持っています。",style:"恋愛では自分の魅力を隠さず、相手を楽しませることが得意。二人の関係をドラマチックに彩ります。",strength:"堂々とした愛情表現と、相手を特別な気分にさせる存在感。",caution:"自分のペースで進めすぎず、相手の気持ちを聞く時間も大切に。",v: [0,0,0,0]},
+{id:1,name:"オオヤニ",title:"世界の勝負師",emoji:"⚾",tags:["誠実","努力家","一途"],desc:"決めた相手を大切にし、関係を育てる努力を惜しまないタイプ。派手さよりも本気の行動で愛を示します。",style:"恋愛も長期目線。信頼を積み重ね、二人で目標を持つと強い絆が生まれます。",strength:"誠実さ、継続力、いざというときの頼もしさ。",caution:"頑張りすぎて気持ちを後回しにしないこと。",v:[1,0,0,0]},
+{id:2,name:"サワリカ",title:"クールビューティー",emoji:"💎",tags:["自立","気品","マイペース"],desc:"自分の世界を持ち、簡単には流されないクールなタイプ。心を許した相手には深い愛情を見せます。",style:"距離感を大切にしながら、少しずつ信頼を深める恋愛が向いています。",strength:"自立した魅力と、相手を冷静に見極める力。",caution:"本音を見せることで、相手も安心して近づけます。",v:[0,1,0,0]},
+{id:3,name:"ヒカリン",title:"愛されエンタメ王",emoji:"🎤",tags:["明るい","サービス精神","ムードメーカー"],desc:"一緒にいる人を笑顔にする、愛され上手なタイプ。恋愛にも楽しさとリアクションを求めます。",style:"会話やイベントを通じて距離を縮める恋が得意。笑い合える相手と相性良好。",strength:"場を明るくする力と、相手を楽しませる気配り。",caution:"楽しい雰囲気の裏にある本音も伝えてみて。",v:[1,0,0,1]},
+{id:4,name:"イチロウ",title:"孤高の職人",emoji:"🧢",tags:["職人気質","誠実","慎重"],desc:"軽い言葉より行動で愛を示す、芯の強いタイプ。恋愛でも自分の信念を大切にします。",style:"時間をかけて信頼を育てる恋が向いています。お互いを尊重できる関係が理想。",strength:"ブレない誠実さと、相手を長く大切にする姿勢。",caution:"気持ちを言葉にすると、愛情がより伝わります。",v:[0,1,1,0]},
+{id:5,name:"ケーリン",title:"K-POPスター",emoji:"🎧",tags:["華やか","感性派","ロマンチスト"],desc:"感性豊かで、恋愛にもときめきや美しさを求めるタイプ。好きな人には特別な演出をしたくなります。",style:"一緒に音楽やファッション、趣味を楽しめる恋がぴったり。",strength:"表現力とロマンチックな演出力。",caution:"見た目やムードだけでなく、日常の相性も見てみて。",v:[1,1,0,1]},
+{id:6,name:"スダヤマ",title:"色気の俳優",emoji:"🎬",tags:["感受性","ミステリアス","情熱"],desc:"独特の雰囲気と繊細な感性を持つタイプ。恋愛では言葉にしきれない感情も大切にします。",style:"深い会話や共通の感性を通じて、ゆっくり心を通わせる恋が向いています。",strength:"相手の小さな変化に気づく繊細さ。",caution:"察してほしいと思いすぎず、言葉でも共有を。",v:[0,1,0,1]},
+{id:7,name:"ホリモン",title:"天才経営者",emoji:"🚀",tags:["合理的","行動派","自立"],desc:"自分の考えを持ち、恋愛でも対等な関係を求めるタイプ。お互いの挑戦を応援できる相手が理想です。",style:"束縛し合わず、それぞれの目標を尊重できる恋が長続きしやすいでしょう。",strength:"決断力と、相手を一人の人間として尊重する姿勢。",caution:"正論だけでなく、相手の感情にも目を向けて。",v:[1,1,1,0]},
+{id:8,name:"ヒカリュウ",title:"革命児・カリスマプロデューサー",emoji:"💰",tags:["野心家","勝負勘","主導権"],desc:"自分の道を切り開くエネルギーを持つタイプ。恋愛でも刺激と成長を求め、惚れた相手には大胆です。",style:"互いに高め合い、夢や目標を語り合える相手との恋が向いています。",strength:"決断力、行動力、相手を巻き込む情熱。",caution:"勝ち負けで考えず、相手のペースも尊重して。",v:[1,1,1,1]},
+{id:9,name:"ダイゴン",title:"知略家",emoji:"🧠",tags:["観察眼","分析派","慎重"],desc:"相手をよく観察し、関係を丁寧に考える頭脳派タイプ。簡単には心を開かないぶん、信頼すると深く向き合います。",style:"会話のテンポや価値観が合う相手と、知的なつながりを育てる恋が理想。",strength:"冷静な判断力と、相手を理解しようとする姿勢。",caution:"考えすぎて機会を逃さず、時には直感も信じて。",v:[0,1,1,0]},
+{id:10,name:"アサミク",title:"孤高のアウトロー",emoji:"🥊",tags:["独立心","ワイルド","一本気"],desc:"群れることを好まず、自分の信念を貫くタイプ。恋愛では不器用でも、認めた相手には一本気です。",style:"束縛せず、互いの自由と信念を尊重できる関係が理想。",strength:"裏表のない態度と、いざというときの行動力。",caution:"強がりすぎず、弱さや寂しさも共有してみて。",v:[1,1,1,0]},
+{id:11,name:"ガックン",title:"ミステリアス",emoji:"🌙",tags:["神秘的","大人の余裕","こだわり"],desc:"簡単には読めない魅力を持つタイプ。恋愛では深いつながりと、自分だけの特別な世界を大切にします。",style:"静かな時間や深い会話を楽しめる相手と相性がよいでしょう。",strength:"独自の世界観と、相手を惹きつける落ち着き。",caution:"相手を試すような態度にならないように。",v:[0,1,1,1]},
+{id:12,name:"ショウタロ",title:"王道アイドル",emoji:"💖",tags:["爽やか","素直","愛され力"],desc:"親しみやすく、自然体で人に好かれるタイプ。恋愛ではまっすぐな優しさと笑顔が魅力です。",style:"一緒にいて気を使いすぎず、素直に笑い合える恋が向いています。",strength:"安心感と、相手の心を明るくする素直さ。",caution:"誰にでも優しくしすぎて誤解を招かないように。",v:[1,0,0,0]},
+{id:13,name:"シュウゾウ",title:"情熱家",emoji:"🔥",tags:["熱血","まっすぐ","応援上手"],desc:"好きな人を全力で応援し、気持ちをストレートに伝える情熱タイプ。恋愛にも熱量があります。",style:"一緒に目標へ向かい、励まし合える関係で魅力が輝きます。",strength:"愛情表現の豊かさと、相手を元気づける力。",caution:"熱意を押しつけず、相手の気持ちを待つ余裕も大切。",v:[1,0,1,1]},
+{id:14,name:"ニコリカ",title:"小悪魔スター",emoji:"🦋",tags:["小悪魔","自由","駆け引き上手"],desc:"自由な感性とチャーミングな魅力で相手を惹きつけるタイプ。恋愛にも遊び心と自分らしさを求めます。",style:"お互いの自由を認め、楽しい会話や新鮮さを共有できる恋がぴったり。",strength:"愛嬌と、関係をマンネリにさせない発想力。",caution:"駆け引きより素直な気持ちが信頼につながります。",v:[1,1,0,1]},
+{id:15,name:"ヨネクン",title:"独創家",emoji:"🎨",tags:["独創的","繊細","マイワールド"],desc:"人とは違う視点を持つ、独創的なタイプ。恋愛では自分の感性を理解してくれる相手を求めます。",style:"個性を尊重し合い、無理に型にはめない関係が理想です。",strength:"独自の魅力と、相手の個性も受け入れる柔軟さ。",caution:"自分の世界にこもりすぎず、相手との共有時間も大切に。",v:[0,1,0,1]}
+];
+let index=0, answers=[];
+function begin(){document.getElementById('start').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');renderQuestion()}
+function renderQuestion(){
+ const q=questions[index];document.getElementById('counter').textContent=`QUESTION ${index+1} / 30`;
+ document.getElementById('pct').textContent=Math.round((index+1)/30*100)+'%';
+ document.getElementById('bar').style.width=((index+1)/30*100)+'%';
+ document.getElementById('question').textContent=q[0];
+ const a=document.getElementById('answers');a.innerHTML='';
+ [q[1],q[2]].forEach((t,i)=>{const b=document.createElement('button');b.className='answer'+(answers[index]===i?' selected':'');b.textContent=(i===0?'A　':'B　')+t;b.onclick=()=>{answers[index]=i;renderQuestion()};a.appendChild(b)});
+ document.getElementById('back').disabled=index===0;
+ const n=document.getElementById('next');n.disabled=answers[index]===undefined;n.textContent=index===29?'結果を見る':'次へ';
+}
+function previous(){if(index>0){index--;renderQuestion()}}
+function next(){if(answers[index]===undefined)return;if(index<29){index++;renderQuestion()}else showResult()}
+function calculate(){
+ // Each question contributes to one of four axes, repeated across the 30-question set.
+ let scores=[0,0,0,0], counts=[0,0,0,0];
+ questions.forEach((q,i)=>{const axis=i%4;counts[axis]++;scores[axis]+=answers[i]===0?1:0});
+ return scores.map((s,i)=>s>=Math.ceil(counts[i]/2)?1:0);
+}
+function showResult(){
+ const v=calculate();let chosen=types.find(t=>t.v.every((x,i)=>x===v[i]));
+ if(!chosen)chosen=types[0];
+ document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
+ document.getElementById('typeEmoji').textContent=chosen.emoji;
+ document.getElementById('typeName').textContent=chosen.name+'タイプ';
+ document.getElementById('typeSub').textContent=chosen.title;
+ document.getElementById('typeDesc').textContent=chosen.desc;
+ document.getElementById('loveStyle').textContent=chosen.style;
+ document.getElementById('strength').textContent=chosen.strength;
+ document.getElementById('caution').textContent=chosen.caution;
+ document.getElementById('tags').innerHTML=chosen.tags.map(x=>`<span class="tag">${x}</span>`).join('');
+ const ranked=types.filter(t=>t.id!==chosen.id).map(t=>({t,score:t.v.reduce((s,x,i)=>s+(x===chosen.v[i]?1:0),0)})).sort((a,b)=>b.score-a.score).slice(0,3);
+ document.getElementById('matches').innerHTML=ranked.map((m,i)=>`<div class="match"><div class="rank">${i+1}</div><div class="mini">${m.t.emoji}</div><div><strong>${m.t.name}｜${m.t.title}</strong><small>${m.t.desc}</small></div></div>`).join('');
+ document.getElementById('allTypes').innerHTML=types.map(t=>`<div class="typebox"><div class="emoji">${t.emoji}</div><b>${t.name}</b><small>${t.title}</small></div>`).join('');
+ window.currentResult=chosen;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function resultText(){const t=window.currentResult;return `私の恋愛タイプは「${t.name}｜${t.title}」！\\n${t.desc}\\n#恋愛キャラクター診断`}
+function copyResult(){const s=resultText();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(()=>alert('診断結果をコピーしたで！')).catch(()=>prompt('この結果をコピーしてね',s))}else prompt('この結果をコピーしてね',s)}
+function shareResult(){const s=resultText();if(navigator.share){navigator.share({title:'恋愛キャラクター診断',text:s,url:location.href}).catch(()=>{})}else copyResult()}
+function restart(){index=0;answers=[];document.getElementById('result').classList.add('hidden');document.getElementById('start').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+</script>
+</body>
+</html>
