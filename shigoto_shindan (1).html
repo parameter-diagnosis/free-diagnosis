@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>向いてる仕事診断｜20問で分かる仕事タイプ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:radial-gradient(circle at 20% 0,#5b2a86,transparent 35%),radial-gradient(circle at 90% 10%,#b83280,transparent 32%),linear-gradient(160deg,#120826,#241047 55%,#0d1b3e);color:#fff;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 64px}.hero{text-align:center;padding:28px 10px 10px}
+.badge{display:inline-block;padding:6px 14px;border:1px solid #f5cb68;border-radius:999px;color:#ffe9a8;font-size:13px;letter-spacing:.18em;background:#ffffff14}
+h1{margin:14px 0 8px;font-size:clamp(34px,9vw,56px);line-height:1.15;background:linear-gradient(90deg,#ffe9a8,#ff9ed2,#9be7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#e9defc;line-height:1.8}.panel{background:linear-gradient(145deg,#2a1850f2,#171233f2);border:1px solid #f5cb6866;border-radius:24px;padding:22px;margin-top:20px;box-shadow:0 18px 50px #0008}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.mini{background:#ffffff12;border:1px solid #ffffff2a;border-radius:16px;padding:12px 4px;text-align:center;font-size:13px}.mini span{display:block;font-size:30px;margin-bottom:5px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;margin-top:14px;font-size:18px;font-weight:800;color:#2a1600;background:linear-gradient(90deg,#f5cb68,#ffb86b);cursor:pointer}.btn:active{transform:scale(.98)}
+.note{font-size:13px;color:#cfc3ea;line-height:1.7;text-align:center}.hidden{display:none!important}
+.qnum{color:#f5cb68;font-weight:900;letter-spacing:.15em;font-size:13px}.bar{height:12px;background:#ffffff1c;border-radius:99px;overflow:hidden;margin:10px 0 22px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f5cb68,#ff72bd,#54d8ff);transition:width .3s}
+.qtext{font-size:clamp(21px,5.5vw,28px);font-weight:900;line-height:1.45}.opt{display:block;width:100%;text-align:left;border:1px solid #ffffff38;background:#ffffff10;color:#fff;border-radius:16px;padding:16px;margin:11px 0;font-size:16px;line-height:1.55;cursor:pointer}.opt:hover,.opt.sel{background:#ff72bd33;border-color:#ff9ed2}
+.back{background:none;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:9px 18px;margin-top:12px;cursor:pointer}
+.result{text-align:center}.emoji{font-size:92px;line-height:1.1}.label{color:#f5cb68;letter-spacing:.3em;font-size:13px;font-weight:900}
+.rname{font-size:clamp(36px,10vw,58px);font-weight:1000;margin:6px 0;background:linear-gradient(90deg,#ffe9a8,#ff9ed2,#9be7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.catch{font-size:18px;color:#ffeef8;line-height:1.7}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}.chip{border-radius:999px;padding:7px 14px;font-size:14px;border:1px solid #f5cb68;background:#f5cb6826}
+.card{background:#ffffff10;border:1px solid #ffffff2c;border-radius:18px;padding:18px;margin:14px 0;text-align:left}.card h3{margin:0 0 10px;color:#ffe9a8}.card p,.card li{line-height:1.85;color:#f4efff}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.job{background:#0005;border:1px solid #f5cb6855;border-radius:12px;padding:11px;text-align:center;font-weight:700}
+.param{display:grid;grid-template-columns:76px 1fr 38px;gap:10px;align-items:center;margin:9px 0;font-size:14px}.pbar{height:10px;background:#ffffff1c;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#54d8ff,#ff72bd,#f5cb68)}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.jobs{grid-template-columns:1fr}.panel{padding:18px}}
+</style></head><body><main>
+<section id="start"><div class="hero"><div class="badge">WORK TYPE DIAGNOSIS</div><h1>向いてる仕事診断</h1>
+<p class="sub">20問に答えるだけで、あなたの仕事タイプと<br>向いてる職業のヒントが分かります。</p></div>
+<div class="panel"><div class="grid" id="typeGrid"></div><button class="btn" onclick="start()">診断スタート</button>
+<p class="note">※この診断は自己理解の参考です。結果だけで進路を決めず、実際の仕事内容や条件も確認してください。</p></div></section>
+<section id="quiz" class="hidden"><div class="panel"><div class="qnum" id="qnum"></div><div class="bar"><i id="progress"></i></div>
+<p class="qtext" id="qtext"></p><div id="options"></div><button class="back" id="backBtn" onclick="back()">← 戻る</button></div></section>
+<section id="result" class="hidden"></section></main>
+<script>
+const AXES=["技術","対人","創造","分析","行動","統率","自由"];
+const TYPES=[
+{emoji:"🛠️",name:"職人タイプ",catch:"手を動かし、技術を磨くほど輝くタイプ",params:[95,45,70,65,75,35,55],jobs:["大工・施工管理","自動車整備士","調理師・パティシエ","美容師・理容師","製造・加工技術者","電気工事士"],strengths:["集中力と正確さ","技術を積み上げる継続力","完成品で信頼を得やすい"],weakness:"売り込みや自己アピールは苦手になりがちです。技術だけでなく見せ方も少し意識すると評価されやすくなります。",bad:"成果が見えにくく、会議や調整ばかりが続く環境",use:"資格・作品・実績を形に残し、専門性を深めるほど単価と自由度が上がります。"},
+{emoji:"🤝",name:"営業・交渉タイプ",catch:"人と話し、信頼と成果をつくるタイプ",params:[40,95,60,55,85,70,60],jobs:["法人営業","不動産営業","保険・金融営業","人材紹介コンサルタント","広告営業","店舗販売・接客リーダー"],strengths:["初対面でも話せる対人力","相手の本音を引き出す力","数字や成果への意欲"],weakness:"一人で細かい作業を続ける場面では集中が切れやすいです。記録や事務作業を仕組み化すると安定します。",bad:"誰とも話さず、同じ作業を長時間続ける環境",use:"人脈と実績が資産になります。業界知識を付けると、単なる営業から相談役へ進めます。"},
+{emoji:"🌸",name:"サポートタイプ",catch:"寄り添い、支えることで力を発揮するタイプ",params:[50,92,55,60,55,50,45],jobs:["介護職","保育士","医療事務・受付","カスタマーサポート","学校・学習支援スタッフ","福祉相談員"],strengths:["相手の気持ちに気づく力","丁寧で安心感のある対応","チームを穏やかに保つ力"],weakness:"頼まれごとを抱え込みやすく、疲れを溜めがちです。断る基準と休む時間を先に決めることが大切です。",bad:"競争が激しく、数字だけで評価される環境",use:"資格と経験を積むほど信頼が増します。相談・教育・マネジメントへ広げる道もあります。"},
+{emoji:"🎨",name:"クリエイタータイプ",catch:"感性とアイデアで、新しい価値を生むタイプ",params:[65,55,98,50,60,40,85],jobs:["Web・グラフィックデザイナー","動画編集者","ライター・編集者","イラストレーター","SNS運用・企画","商品企画・マーケター"],strengths:["独自の視点と発想力","人の心を動かす表現力","好きなことへの没入力"],weakness:"締切や単調な修正が続くとモチベーションが落ちやすいです。制作工程を分けて進めると安定します。",bad:"決められた手順だけを繰り返し、工夫の余地がない環境",use:"作品集を公開し続けることが最大の営業になります。得意ジャンルを絞ると仕事につながりやすくなります。"},
+{emoji:"👑",name:"リーダータイプ",catch:"人をまとめ、全体を前に進めるタイプ",params:[45,85,65,70,80,98,65],jobs:["店長・マネージャー","プロジェクトマネージャー","営業マネージャー","事業責任者","イベント運営責任者","起業・経営者"],strengths:["全体を見て判断する力","人を動かす責任感","目標から逆算する力"],weakness:"自分で抱えたり、周りに厳しくなったりしやすいです。任せることと、感謝を言葉にすることが鍵です。",bad:"裁量がなく、指示待ちしかできない環境",use:"小さなチームや企画の責任者から実績を作ると、大きな役割につながります。"},
+{emoji:"📊",name:"分析タイプ",catch:"数字と論理で、問題の核心を見抜くタイプ",params:[70,45,60,98,50,55,60],jobs:["データアナリスト","経理・財務","システムエンジニア","品質管理","マーケティング分析","研究・調査職"],strengths:["原因を掘り下げる力","数字や情報を整理する力","冷静で正確な判断"],weakness:"考えすぎて行動が遅くなることがあります。期限を決めて、まず小さく試す習慣が有効です。",bad:"根拠なく方針が変わり、感情で物事が決まる環境",use:"Excel・統計・プログラミングなどの道具を身につけると、専門性が一気に高まります。"},
+{emoji:"🏃",name:"現場アクティブタイプ",catch:"体を動かし、現場で結果を出すタイプ",params:[70,65,45,45,98,55,55],jobs:["配送・ドライバー","建設・土木作業員","倉庫・物流スタッフ","スポーツインストラクター","警備・施設管理","農業・水産業"],strengths:["行動の速さと体力","現場の変化への対応力","やった分だけ成果が見える仕事に強い"],weakness:"デスクワークや長い会議では力が発揮しにくいです。資格を取ると収入と選択肢が広がります。",bad:"一日中座りっぱなしで、動きの少ない環境",use:"免許・資格・現場経験を積むことで、専門職や現場リーダーへの道が開けます。"},
+{emoji:"🕊️",name:"自由業タイプ",catch:"自分のペースで働くほど力を出せるタイプ",params:[60,50,80,60,65,45,98],jobs:["フリーランス全般","個人事業・ネット販売","配達・ギグワーク","在宅ワーク・副業","自由度の高い専門職","小さな起業"],strengths:["自分のペースを作る力","興味のあることへの集中力","変化に合わせて動ける柔軟さ"],weakness:"収入や生活リズムが不安定になりやすいです。固定費を抑え、複数の収入源を持つことが守りになります。",bad:"時間や場所を細かく管理され、自由のない環境",use:"まず小さく副業や案件から始め、実績と収入の柱を増やしてから独立を考えると安全です。"}
+];
+const QUESTIONS=[
+["理想の働き方は？",[["黙々と技術を磨きたい",0],["人と話して成果を出したい",1],["誰かの役に立ちたい",2],["新しいものを生み出したい",3]]],
+["チームの中では、どんな役割がしっくりくる？",[["方向を決めて引っ張る",4],["数字や情報を分析する",5],["現場で動き回る",6],["場所や時間に縛られず働く",7]]],
+["自分の得意に近いのは？",[["手先が器用で細かい作業",0],["人の話を聞くこと",2],["全体をまとめること",4],["体を動かすこと",6]]],
+["一番うれしい瞬間は？",[["契約や成果が取れた時",1],["作品や企画を褒められた時",3],["分析や予想が当たった時",5],["自由な時間を確保できた時",7]]],
+["休日の過ごし方に近いのは？",[["趣味に没頭する",0],["友達と集まって話す",1],["外出して体を動かす",6],["一人で気ままに過ごす",7]]],
+["困っている人がいたら、まず何をする？",[["気持ちに寄り添う",2],["解決のアイデアを出す",3],["役割を分けて動く",4],["原因を調べて整理する",5]]],
+["仕事を選ぶ時に重視するのは？",[["技術が身につくこと",0],["感性を活かせること",3],["論理的に考えられること",5],["体を動かせること",6]]],
+["得意な場面は？",[["初対面の人と話す",1],["相談を受ける",2],["計画を立てて進める",4],["自分のペースで進める",7]]],
+["周りから言われたい言葉は？",[["腕がいいね",0],["話が上手いね",1],["優しいね",2],["センスあるね",3]]],
+["将来の姿として惹かれるのは？",[["チームを率いる存在",4],["分析の専門家",5],["現場のプロフェッショナル",6],["独立して自由に働く",7]]],
+["ストレス解消法に近いのは？",[["ものづくりや手作業",0],["誰かと支え合って話す",2],["目標を決めて整理する",4],["運動して汗をかく",6]]],
+["お金を使うなら？",[["人脈や経験への投資",1],["道具や創作活動",3],["本や学び、データ",5],["旅行や自由な時間",7]]],
+["理想の上司や環境は？",[["黙々と任せてくれる",0],["成果をしっかり評価してくれる",1],["現場で一緒に動いてくれる",6],["あまり干渉してこない",7]]],
+["プロジェクトでの役割は？",[["調整やサポート",2],["企画やデザイン",3],["責任者として判断",4],["調査や分析",5]]],
+["集中できる環境は？",[["作業台や工房のような場所",0],["自由に発想できる空間",3],["静かに考えられる場所",5],["動きながら働ける現場",6]]],
+["人から頼まれやすいのは？",[["交渉やお願いごと",1],["相談や悩みごと",2],["まとめ役",4],["独自のアイデア出し",7]]],
+["仕事で一番大事だと思う価値は？",[["正確さと品質",0],["成果とスピード",1],["思いやりと信頼",2],["独創性と面白さ",3]]],
+["挑戦してみたいのは？",[["組織やチーム作り",4],["データ活用や改善",5],["体力を使う専門仕事",6],["起業や副業",7]]],
+["向いてそうな職場は？",[["工房や製造現場",0],["相談窓口や支援の現場",2],["会議や現場で指揮する立場",4],["屋外や動きのある現場",6]]],
+["仕事選びの決め手は？",[["人と関わる刺激",1],["作る楽しさ",3],["知る・分かる楽しさ",5],["自由さと自分のペース",7]]]
+];
+function diagnose(answers){const scores=TYPES.map(()=>0);answers.forEach((c,i)=>{const o=QUESTIONS[i][1][c];if(!o)return;scores[o[1]]+=3;scores[(o[1]+1)%8]+=0.5});let best=0;scores.forEach((s,i)=>{if(s>scores[best])best=i});return{type:TYPES[best],index:best,scores}}
+if(typeof module!=="undefined"&&module.exports)module.exports={TYPES,QUESTIONS,diagnose};
+let current=0,answers=[],lastResult=null;
+function start(){document.getElementById("start").classList.add("hidden");document.getElementById("result").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");current=0;answers=[];render()}
+function render(){const q=QUESTIONS[current];document.getElementById("qnum").textContent="QUESTION "+(current+1)+" / "+QUESTIONS.length;document.getElementById("progress").style.width=(current/QUESTIONS.length*100)+"%";document.getElementById("qtext").textContent=q[0];document.getElementById("backBtn").style.visibility=current===0?"hidden":"visible";const box=document.getElementById("options");box.innerHTML="";q[1].forEach((o,i)=>{const b=document.createElement("button");b.className="opt"+(answers[current]===i?" sel":"");b.textContent="ABCD"[i]+"．"+o[0];b.onclick=()=>{answers[current]=i;current<QUESTIONS.length-1?(current++,render()):showResult()};box.appendChild(b)});window.scrollTo({top:0,behavior:"smooth"})}
+function back(){if(current>0){current--;render()}}
+function radar(p){const cx=160,cy=150,R=105,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/p.length;return[cx+Math.cos(a)*R*v/100,cy+Math.sin(a)*R*v/100]};let g="";[25,50,75,100].forEach(v=>g+='<polygon points="'+p.map((_,i)=>pt(i,v).join(",")).join(" ")+'" fill="none" stroke="#ffffff33"/>');let labels="";AXES.forEach((a,i)=>{const q=pt(i,122);labels+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#ffe9a8" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="middle">'+a+"</text>"});return '<svg viewBox="0 0 320 300" width="100%" style="max-width:360px">'+g+'<polygon points="'+p.map((v,i)=>pt(i,v).join(",")).join(" ")+'" fill="#ff72bd66" stroke="#ff9ed2" stroke-width="3"/>'+labels+"</svg>"}
+function showResult(){const t=diagnose(answers).type;lastResult=t;document.getElementById("quiz").classList.add("hidden");const el=document.getElementById("result");el.classList.remove("hidden");
+el.innerHTML='<div class="panel result"><div class="label">あなたの仕事タイプは</div><div class="emoji">'+t.emoji+'</div><div class="rname">'+t.name+'</div><p class="catch">'+t.catch+'</p><div class="chips">'+t.strengths.map(s=>'<span class="chip">✨ '+s+"</span>").join("")+'</div>'
++'<div class="card" style="text-align:center"><h3>📈 適性パラメータ</h3>'+radar(t.params)+AXES.map((a,i)=>'<div class="param"><span>'+a+'</span><span class="pbar"><i style="width:'+t.params[i]+'%"></i></span><b>'+t.params[i]+"</b></div>").join("")+"</div>"
++'<div class="card"><h3>💼 向いてる職業の例</h3><div class="jobs">'+t.jobs.map(j=>'<div class="job">'+j+"</div>").join("")+"</div></div>"
++'<div class="card"><h3>🌟 強み</h3><ul>'+t.strengths.map(s=>"<li>"+s+"</li>").join("")+"</ul></div>"
++'<div class="card"><h3>⚠️ 弱点・注意点</h3><p>'+t.weakness+"</p></div>"
++'<div class="card"><h3>🚫 向いてない環境</h3><p>'+t.bad+"</p></div>"
++'<div class="card"><h3>🚀 活かし方</h3><p>'+t.use+"</p></div>"
++'<button class="btn" onclick="copyResult()">結果をコピーする</button><button class="btn" onclick="start()">もう一度診断する</button>'
++'<p class="note">※この診断は自己理解の参考です。実際の仕事内容・条件・体調なども合わせて考えてください。</p></div>';
+window.scrollTo({top:0,behavior:"smooth"})}
+function copyResult(){if(!lastResult)return;const t=lastResult,text="向いてる仕事診断の結果は「"+t.emoji+" "+t.name+"」でした。\n"+t.catch+"\n向いてる職業の例："+t.jobs.join("、");navigator.clipboard?navigator.clipboard.writeText(text).then(()=>alert("結果をコピーしました")):prompt("コピーしてください",text)}
+if(typeof document!=="undefined")document.getElementById("typeGrid").innerHTML=TYPES.map(t=>'<div class="mini"><span>'+t.emoji+"</span>"+t.name.replace("タイプ","")+"</div>").join("");
+</script></body></html>
