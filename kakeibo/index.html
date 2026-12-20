@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>かんたん家計簿</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --green-bg: #DCFCE7;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+    --red: #B91C1C;
+    --red-bg: #FEE2E2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-bg: rgb(74 222 128 / .15);
+      --amber: #FBBF24;
+      --amber-bg: rgb(251 191 36 / .15);
+      --red: #F87171;
+      --red-bg: rgb(248 113 113 / .15);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    min-width: 0;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #064E3B 0%, #065F46 55%, #0D9488 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px;
+    overflow: hidden;
+    display: grid;
+    gap: 14px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .month-btn {
+    appearance: none;
+    border: none;
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .month-label {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .hero-total-label {
+    font-size: 13px;
+    color: rgb(255 255 255 / .76);
+    margin: 0 0 4px;
+  }
+  .hero-total {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .hero-total span {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgb(255 255 255 / .8);
+    margin-left: 4px;
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .split-box {
+    background: rgb(255 255 255 / .12);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .split-lbl {
+    font-size: 11px;
+    color: rgb(255 255 255 / .76);
+    margin-bottom: 3px;
+  }
+  .split-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .budget-bar-wrap {
+    background: rgb(255 255 255 / .12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 6px;
+  }
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: rgb(255 255 255 / .88);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .budget-track {
+    height: 8px;
+    background: rgb(255 255 255 / .2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .budget-fill {
+    height: 100%;
+    background: #FFFFFF;
+    border-radius: 999px;
+    transition: width 200ms ease-out;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .sec-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  .type-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .type-tab {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 6px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .type-tab.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .amount-row {
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    gap: 8px;
+  }
+  @media (max-width: 440px) {
+    .amount-row { grid-template-columns: 1fr; }
+  }
+
+  input[type="number"], input[type="text"], input[type="date"] {
+    appearance: none;
+    width: 100%;
+    background: var(--fill);
+    color: var(--text);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  input:focus { box-shadow: 0 0 0 2px var(--key); }
+  input::placeholder { color: var(--faint); }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .chip {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 9px 14px;
+    min-height: 40px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .receipt-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .file-label input { display: none; }
+  .receipt-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+  .clear-photo {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .btn-main {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    border-radius: 12px;
+    padding: 13px 16px;
+    min-height: 46px;
+    width: 100%;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-main:active { transform: scale(.98); }
+
+  .cat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+  }
+  .cat-name {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 86px;
+  }
+  .cat-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--fill);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .cat-bar {
+    height: 100%;
+    background: var(--key);
+    border-radius: 999px;
+  }
+  .cat-val {
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 78px;
+    text-align: right;
+  }
+
+  .tx-list { display: grid; gap: 8px; }
+  .tx-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tx-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .tx-photo {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .tx-title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tx-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+  }
+  .tag.fixed { background: var(--amber-bg); color: var(--amber); }
+
+  .tx-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tx-amt { font-size: 15px; font-weight: 700; }
+  .tx-amt.income { color: var(--green); }
+  .del-btn {
+    appearance: none;
+    border: none;
+    background: var(--card);
+    color: var(--quiet);
+    border-radius: 10px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .prompt-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 16px;
+    padding: 14px 16px;
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* 写真モーダル */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 99;
+  }
+  .modal.open { display: flex; }
+  .modal img {
+    max-width: 100%;
+    max-height: 85vh;
+    border-radius: 16px;
+  }
+  svg.glyph { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-top">
+      <div class="month-nav">
+        <button type="button" class="month-btn" id="prev-month" aria-label="前の月">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="month-label" id="month-label">2026年12月</span>
+        <button type="button" class="month-btn" id="next-month" aria-label="次の月">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <span style="font-size:32px;line-height:1;">👛</span>
+    </div>
+
+    <div>
+      <p class="hero-total-label">今月の支出合計（固定費＋やりくり費）</p>
+      <p class="hero-total" id="hero-expense">0<span>円</span></p>
+    </div>
+
+    <div class="split-grid">
+      <div class="split-box">
+        <div class="split-lbl">毎月の固定費</div>
+        <div class="split-val" id="hero-fixed">0円</div>
+      </div>
+      <div class="split-box">
+        <div class="split-lbl">やりくり費（変動）</div>
+        <div class="split-val" id="hero-variable">0円</div>
+      </div>
+    </div>
+
+    <div class="budget-bar-wrap">
+      <div class="budget-row">
+        <span id="budget-remain">予算を設定すると残りがわかります</span>
+        <span id="income-summary">収入 0円</span>
+      </div>
+      <div class="budget-track"><div class="budget-fill" id="budget-fill" style="width: 0%;"></div></div>
+    </div>
+  </section>
+
+  <!-- 入力カード -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">サッと記録する</h2>
+      <span class="sec-sub">写真も残せます</span>
+    </div>
+
+    <div class="type-tabs">
+      <button type="button" class="type-tab active" data-type="expense">やりくり費</button>
+      <button type="button" class="type-tab" data-type="fixed">固定費（毎月）</button>
+      <button type="button" class="type-tab" data-type="income">収入</button>
+    </div>
+
+    <div class="amount-row">
+      <input type="number" inputmode="numeric" id="tx-amount" placeholder="金額（例：850）">
+      <input type="date" id="tx-date" aria-label="日付">
+    </div>
+
+    <div class="chips" id="cat-chips"></div>
+
+    <input type="text" id="tx-memo" placeholder="メモ（任意：コンビニ、家賃、スマホ代 など）">
+
+    <div class="receipt-row" id="receipt-row">
+      <label class="file-label">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        レシート写真を添える
+        <input type="file" id="receipt-input" accept="image/*">
+      </label>
+      <img id="receipt-preview" class="receipt-thumb" style="display:none;" alt="レシート">
+      <button type="button" class="clear-photo" id="clear-photo" style="display:none;">外す</button>
+    </div>
+
+    <button type="button" class="btn-main" id="add-tx">記録する</button>
+  </section>
+
+  <!-- 毎月の固定費一覧 -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">毎月の固定費</h2>
+      <span class="sec-sub" id="fixed-total-sub">0円</span>
+    </div>
+    <p style="font-size:12px;color:var(--quiet);margin:-4px 0 10px;">
+      上のタブで「固定費（毎月）」を選んで登録すると、次の月にも自動で引き継がれます。
+    </p>
+    <div class="tx-list" id="fixed-list"></div>
+  </section>
+
+  <!-- カテゴリ別内訳 -->
+  <section class="card" id="cat-card" style="display: none;">
+    <div class="sec-head">
+      <h2 class="sec-title">何に使っているか</h2>
+      <span class="sec-sub" id="cat-month-sub"></span>
+    </div>
+    <div id="cat-bars"></div>
+  </section>
+
+  <!-- 月の予算設定 -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">今月のやりくり予算（上限）</h2>
+      <span class="sec-sub">固定費を除いた目標</span>
+    </div>
+    <input type="number" inputmode="numeric" id="month-budget" placeholder="例：60000（未入力でもOK）">
+  </section>
+
+  <!-- 履歴 -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">今月の明細（やりくり費・収入）</h2>
+      <span class="sec-sub" id="tx-count">0件</span>
+    </div>
+    <div class="tx-list" id="tx-list"></div>
+  </section>
+
+  
+</div>
+
+<div class="modal" id="photo-modal">
+  <img id="modal-img" src="" alt="レシート拡大">
+</div>
+
+<script>
+(() => {
+  const TX_PREFIX = 'tx-';
+  const FIXED_PREFIX = 'fixed-';
+  const BUDGET_PREFIX = 'budget-';
+  const CATS_EXPENSE = ['食費', '外食・飲み', '日用品', '交通', '趣味・娯楽', 'その他'];
+  const CATS_FIXED = ['家賃・住居', 'スマホ・通信', '光熱費', '保険', 'サブスク', '車・ローン', 'その他固定'];
+  const CATS_INCOME = ['給料', '副収入', '臨時収入', 'その他'];
+
+  const $ = id => document.getElementById(id);
+  const now = new Date();
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth() + 1;
+  let txType = 'expense';
+  let selectedCat = CATS_EXPENSE[0];
+  let pendingPhoto = '';
+
+  function toYMD(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function ymKey(y, m) {
+    return `${y}-${String(m).padStart(2, '0')}`;
+  }
+  function yen(n) {
+    return Number(n || 0).toLocaleString('ja-JP');
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 480;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderCatChips() {
+    const pool = txType === 'expense' ? CATS_EXPENSE : txType === 'fixed' ? CATS_FIXED : CATS_INCOME;
+    if (!pool.includes(selectedCat)) selectedCat = pool[0];
+    const el = $('cat-chips');
+    el.innerHTML = '';
+    pool.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (selectedCat === c ? ' active' : '');
+      b.textContent = c;
+      b.addEventListener('click', () => {
+        selectedCat = c;
+        renderCatChips();
+      });
+      el.appendChild(b);
+    });
+    $('receipt-row').style.display = txType === 'expense' ? 'flex' : 'none';
+    $('tx-date').style.display = txType === 'fixed' ? 'none' : 'block';
+  }
+
+  function getByPrefix(prefix) {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) {
+        try {
+          const item = JSON.parse(localStorage.getItem(k));
+          if (item && item.amount > 0) list.push({ key: k, ...item });
+        } catch {}
+      }
+    }
+    return list;
+  }
+
+  function render() {
+    const ym = ymKey(viewYear, viewMonth);
+    $('month-label').textContent = `${viewYear}年${viewMonth}月`;
+    $('cat-month-sub').textContent = `${viewMonth}月の支出`;
+
+    const budgetVal = Number(localStorage.getItem(BUDGET_PREFIX + ym) || 0);
+    $('month-budget').value = budgetVal > 0 ? budgetVal : '';
+
+    const fixedItems = getByPrefix(FIXED_PREFIX).sort((a, b) => (b.amount || 0) - (a.amount || 0));
+    const fixedSum = fixedItems.reduce((s, f) => s + Number(f.amount || 0), 0);
+
+    const monthTx = getByPrefix(TX_PREFIX)
+      .filter(t => (t.date || '').startsWith(ym))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.ts || 0) - (a.ts || 0));
+
+    let varSum = 0;
+    let incSum = 0;
+    const byCat = {};
+
+    fixedItems.forEach(f => {
+      byCat[f.cat] = (byCat[f.cat] || 0) + f.amount;
+    });
+    monthTx.forEach(t => {
+      if (t.type === 'income') {
+        incSum += t.amount;
+      } else {
+        varSum += t.amount;
+        byCat[t.cat] = (byCat[t.cat] || 0) + t.amount;
+      }
+    });
+
+    const totalExp = fixedSum + varSum;
+    $('hero-expense').innerHTML = `${yen(totalExp)}<span>円</span>`;
+    $('hero-fixed').textContent = `${yen(fixedSum)}円`;
+    $('hero-variable').textContent = `${yen(varSum)}円`;
+    $('income-summary').textContent = `収入 ${yen(incSum)}円`;
+    $('fixed-total-sub').textContent = `月 ${yen(fixedSum)}円`;
+
+    if (budgetVal > 0) {
+      const rem = budgetVal - varSum;
+      const pct = Math.min(100, Math.round((varSum / budgetVal) * 100));
+      $('budget-remain').textContent = rem >= 0
+        ? `やりくり予算 あと ${yen(rem)}円（${pct}%）`
+        : `やりくり予算 ${yen(Math.abs(rem))}円 オーバー`;
+      $('budget-fill').style.width = `${pct}%`;
+    } else {
+      $('budget-remain').textContent = 'やりくり予算を入れると残りが表示されます';
+      $('budget-fill').style.width = '0%';
+    }
+
+    // 固定費リスト
+    const fixedEl = $('fixed-list');
+    if (fixedItems.length === 0) {
+      fixedEl.innerHTML = '<div style="font-size:13px;color:var(--quiet);">まだ固定費はありません。家賃やスマホ代などを入れておくと便利です。</div>';
+    } else {
+      fixedEl.innerHTML = fixedItems.map(f => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div>
+              <div class="tx-title">${esc(f.cat)}${f.memo ? ' · ' + esc(f.memo) : ''}</div>
+              <div class="tx-meta"><span class="tag fixed">毎月</span></div>
+            </div>
+          </div>
+          <div class="tx-right">
+            <span class="tx-amt">${yen(f.amount)}円</span>
+            <button type="button" class="del-btn" data-key="${esc(f.key)}" aria-label="削除">
+              <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      fixedEl.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          localStorage.removeItem(btn.dataset.key);
+          render();
+        });
+      });
+    }
+
+    // カテゴリ棒グラフ
+    const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    if (catEntries.length > 0) {
+      $('cat-card').style.display = 'block';
+      const maxVal = catEntries[0][1];
+      $('cat-bars').innerHTML = catEntries.map(([c, val]) => {
+        const w = Math.round((val / maxVal) * 100);
+        return `
+          <div class="cat-row">
+            <span class="cat-name">${esc(c)}</span>
+            <div class="cat-bar-wrap"><div class="cat-bar" style="width:${w}%"></div></div>
+            <span class="cat-val">${yen(val)}円</span>
+          </div>
+        `;
+      }).join('');
+    } else {
+      $('cat-card').style.display = 'none';
+    }
+
+    // 変動明細
+    $('tx-count').textContent = `${monthTx.length}件`;
+    const listEl = $('tx-list');
+    if (monthTx.length === 0) {
+      listEl.innerHTML = '<div style="font-size:13px;color:var(--quiet);">この月の明細はまだありません。</div>';
+      return;
+    }
+
+    listEl.innerHTML = monthTx.map(t => `
+      <div class="tx-item">
+        <div class="tx-left">
+          ${t.photo ? `<img class="tx-photo" src="${t.photo}" alt="レシート" data-photo="${t.photo}">` : ''}
+          <div style="min-width:0;">
+            <div class="tx-title">${esc(t.cat)}${t.memo ? ' · ' + esc(t.memo) : ''}</div>
+            <div class="tx-meta">${esc(t.date)}</div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <span class="tx-amt ${t.type === 'income' ? 'income' : ''}">${t.type === 'income' ? '+' : '-'}${yen(t.amount)}円</span>
+          <button type="button" class="del-btn" data-key="${esc(t.key)}" aria-label="削除">
+            <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        localStorage.removeItem(btn.dataset.key);
+        render();
+      });
+    });
+    listEl.querySelectorAll('.tx-photo').forEach(img => {
+      img.addEventListener('click', () => {
+        $('modal-img').src = img.dataset.photo;
+        $('photo-modal').classList.add('open');
+      });
+    });
+  }
+
+  $('photo-modal').addEventListener('click', () => {
+    $('photo-modal').classList.remove('open');
+  });
+
+  $('receipt-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    pendingPhoto = await compressImage(file);
+    $('receipt-preview').src = pendingPhoto;
+    $('receipt-preview').style.display = 'block';
+    $('clear-photo').style.display = 'inline-block';
+  });
+
+  $('clear-photo').addEventListener('click', () => {
+    pendingPhoto = '';
+    $('receipt-input').value = '';
+    $('receipt-preview').style.display = 'none';
+    $('clear-photo').style.display = 'none';
+  });
+
+  // Init
+  $('tx-date').value = toYMD(now);
+  renderCatChips();
+
+  document.querySelectorAll('.type-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      txType = tab.dataset.type;
+      document.querySelectorAll('.type-tab').forEach(t => t.classList.toggle('active', t === tab));
+      renderCatChips();
+    });
+  });
+
+  $('add-tx').addEventListener('click', () => {
+    const amt = Math.round(Number($('tx-amount').value));
+    if (!amt || amt <= 0) {
+      $('tx-amount').focus();
+      return;
+    }
+    const memo = $('tx-memo').value.trim();
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    if (txType === 'fixed') {
+      localStorage.setItem(FIXED_PREFIX + id, JSON.stringify({
+        amount: amt,
+        cat: selectedCat,
+        memo,
+        ts: Date.now()
+      }));
+    } else {
+      const date = $('tx-date').value || toYMD(now);
+      localStorage.setItem(TX_PREFIX + id, JSON.stringify({
+        type: txType,
+        amount: amt,
+        cat: selectedCat,
+        date,
+        memo,
+        photo: txType === 'expense' ? pendingPhoto : '',
+        ts: Date.now()
+      }));
+      const [y, m] = date.split('-').map(Number);
+      if (y && m) { viewYear = y; viewMonth = m; }
+    }
+
+    $('tx-amount').value = '';
+    $('tx-memo').value = '';
+    pendingPhoto = '';
+    $('receipt-input').value = '';
+    $('receipt-preview').style.display = 'none';
+    $('clear-photo').style.display = 'none';
+    render();
+  });
+
+  $('month-budget').addEventListener('input', e => {
+    const val = Math.round(Number(e.target.value));
+    const ym = ymKey(viewYear, viewMonth);
+    if (val > 0) localStorage.setItem(BUDGET_PREFIX + ym, String(val));
+    else localStorage.removeItem(BUDGET_PREFIX + ym);
+    render();
+  });
+
+  $('prev-month').addEventListener('click', () => {
+    viewMonth--;
+    if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+    render();
+  });
+  $('next-month').addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
