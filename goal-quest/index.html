@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>未来目標・特性要因図クエスト</title>
+<style>
+  :root {
+    --ground: #F4F5FA;
+    --card: #FFFFFF;
+    --fill: #EEF1F7;
+    --text: #14161F;
+    --quiet: #5E6475;
+    --faint: #8F96A8;
+    --key: #4F46E5;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --green-bg: #DCFCE7;
+    --amber: #D97706;
+    --amber-bg: #FEF3C7;
+    --red: #E11D48;
+    --red-bg: #FFE4E6;
+    --bone: #CBD5E1;
+    --c-method: #4F46E5;
+    --c-time: #0284C7;
+    --c-self: #EA580C;
+    --c-env: #9333EA;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0F111A;
+      --card: #1A1D2B;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5FA;
+      --quiet: #B0B6C8;
+      --faint: #788096;
+      --key: #6366F1;
+      --on-key: #FFFFFF;
+      --green: #4ADE80;
+      --green-bg: rgb(74 222 128 / .16);
+      --amber: #FBBF24;
+      --amber-bg: rgb(251 191 36 / .16);
+      --red: #FB7185;
+      --red-bg: rgb(251 113 133 / .16);
+      --bone: #475569;
+      --c-method: #818CF8;
+      --c-time: #38BDF8;
+      --c-self: #FB923C;
+      --c-env: #C084FC;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 18px;
+    min-width: 0;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1E1B4B 0%, #312E81 55%, #4F46E5 100%);
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: 20px;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-date {
+    font-size: 13px;
+    color: rgb(255 255 255 / .8);
+    margin: 0 0 4px;
+  }
+  .hero-title {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .lv-bar-box {
+    background: rgb(255 255 255 / .14);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: grid;
+    gap: 6px;
+  }
+  .lv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .lv-track {
+    height: 10px;
+    background: rgb(255 255 255 / .22);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .lv-fill {
+    height: 100%;
+    background: #4ADE80;
+    border-radius: 999px;
+    transition: width 240ms ease-out;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-box {
+    background: rgb(255 255 255 / .14);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .stat-unit {
+    font-size: 12px;
+    color: rgb(255 255 255 / .8);
+    margin-left: 2px;
+  }
+  .stat-label {
+    font-size: 11.5px;
+    color: rgb(255 255 255 / .8);
+    margin-top: 3px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sec-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* 最初のクセ分析カード */
+  .quiz-q {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    line-height: 1.45;
+  }
+  .quiz-opts {
+    display: grid;
+    gap: 8px;
+  }
+  .quiz-opt {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px 14px;
+    min-height: 46px;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .quiz-opt:active { transform: scale(.98); }
+  .quiz-opt.picked {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .analysis-box {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .analysis-type {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--key);
+  }
+  .analysis-body {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .analysis-rule {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  input[type="text"], input[type="date"] {
+    appearance: none;
+    width: 100%;
+    background: var(--fill);
+    color: var(--text);
+    border: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  input[type="text"]:focus, input[type="date"]:focus {
+    box-shadow: 0 0 0 2.5px var(--key);
+  }
+  input::placeholder { color: var(--faint); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 148px;
+    gap: 8px;
+  }
+  @media (max-width: 440px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .ladder { display: grid; gap: 10px; }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 440px) {
+    .status-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .status-btn[data-status="rest"].active { background: var(--fill); color: var(--quiet); box-shadow: 0 0 0 2px var(--quiet); }
+  .status-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 12px 6px;
+    min-height: 50px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 120ms ease-out;
+  }
+  .status-btn:active { transform: scale(.96); }
+  .status-btn[data-status="done"].active { background: var(--green-bg); color: var(--green); }
+  .status-btn[data-status="partial"].active { background: var(--amber-bg); color: var(--amber); }
+  .status-btn[data-status="missed"].active { background: var(--red-bg); color: var(--red); }
+
+  .fishbone-wrap {
+    background: var(--fill);
+    border-radius: 18px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  .fishbone-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .fb-tap {
+    cursor: pointer;
+    transition: opacity 120ms ease-out;
+  }
+  .fb-tap:active { opacity: 0.72; }
+
+  .inline-editor {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+    display: none;
+    gap: 10px;
+  }
+  .inline-editor.open { display: grid; }
+  .inline-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .inline-row input { background: var(--fill); flex: 1; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 13px;
+    min-height: 38px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:active { transform: scale(.96); }
+  .chip.active { background: var(--key); color: var(--on-key); }
+
+  .btn-main {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    border-radius: 14px;
+    padding: 10px 16px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sub {
+    appearance: none;
+    border: none;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .advice-box {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 14px;
+    margin-top: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .advice-head {
+    font-size: 13.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .advice-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .advice-item {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .advice-item small {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--quiet);
+    margin-top: 3px;
+  }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .date-nav { display: flex; align-items: center; gap: 6px; }
+  .icon-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .history-list { display: grid; gap: 10px; }
+  .history-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge.done { background: var(--green-bg); color: var(--green); }
+  .badge.partial { background: var(--amber-bg); color: var(--amber); }
+  .badge.missed { background: var(--red-bg); color: var(--red); }
+  .badge.pending { background: var(--card); color: var(--quiet); }
+
+  .prompt-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 16px;
+    padding: 14px 16px;
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .saved-toast {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .saved-toast.show { opacity: 1; }
+  svg.glyph { width: 18px; height: 18px; }
+
+  .guide-steps {
+    display: grid;
+    gap: 8px;
+  }
+  .guide-step {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .guide-step strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="hero-date" id="hero-date">読み込み中...</p>
+        <h1 class="hero-title">未来目標・特性要因図クエスト</h1>
+      </div>
+      <span style="font-size:34px;line-height:1;">🎯</span>
+    </div>
+
+    <div class="lv-bar-box">
+      <div class="lv-row">
+        <span id="lv-label">Lv.1 ルーキー</span>
+        <span id="exp-label">次のLvまで 30 EXP</span>
+      </div>
+      <div class="lv-track"><div class="lv-fill" id="lv-fill" style="width: 10%;"></div></div>
+      <div style="font-size:11.5px;color:rgb(255 255 255 / .78);" id="pace-note">1〜2日空いても減点なし！できた日だけ記録でOK</div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-remain">--<span class="stat-unit">日</span></div>
+        <div class="stat-label">目標期限まで</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-rate">0<span class="stat-unit">%</span></div>
+        <div class="stat-label">目標達成率</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-done">0<span class="stat-unit">日</span></div>
+        <div class="stat-label">達成できた日</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 使い方ガイド（具体例つき） -->
+  <section class="card" id="guide-card">
+    <div class="sec-head" style="margin-bottom: 8px;">
+      <h2 class="sec-title">
+        <span>📖</span>
+        使い方の例（3ステップ）
+      </h2>
+      <button type="button" class="chip" id="toggle-guide" style="min-height:32px;padding:4px 10px;font-size:12px;">たたむ</button>
+    </div>
+    <div class="guide-steps" id="guide-body">
+      <div class="guide-step">
+        <strong>① まず「つまずきクセ」を3問で分析</strong>
+        例：「ついスマホを見てしまう」タイプと判明 → 最初のルールが自動で出ます。
+      </div>
+      <div class="guide-step">
+        <strong>② 最終目標から逆算して「今日の目標」を決める</strong>
+        例：最終「3ヶ月後に資格を取る」→ 今週「テキスト1章」→ 今日「10分だけ読む」（おさかなの頭をタップして入力）。
+      </div>
+      <div class="guide-step">
+        <strong>③ 1日の終わりに「達成できたか」選んで骨をポチッ</strong>
+        例：「💥 できなかった」→ まわりの骨「スマホに吸われた」をタップ → 対策「最初の15分スマホを離す」が出て、そのまま明日の目標にセット！
+      </div>
+    </div>
+  </section>
+
+  <!-- 0. 最初の「目標が続かないクセ」分析 -->
+  <section class="card" id="analysis-card">
+    <div class="sec-head">
+      <h2 class="sec-title">
+        <span>🔍</span>
+        まずは自分の「つまずきクセ」を分析
+      </h2>
+      <button type="button" class="chip" id="reset-quiz" style="display:none;min-height:32px;padding:4px 10px;font-size:12px;">やり直す</button>
+    </div>
+
+    <!-- 質問ステップ -->
+    <div id="quiz-area">
+      <p class="quiz-q" id="quiz-q-text"></p>
+      <div class="quiz-opts" id="quiz-opts"></div>
+    </div>
+
+    <!-- 分析結果 -->
+    <div id="analysis-result" style="display:none;">
+      <div class="analysis-box">
+        <div class="analysis-type" id="analysis-type"></div>
+        <p class="analysis-body" id="analysis-body"></p>
+        <div class="analysis-rule" id="analysis-rule"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ① 最終目標と逆算 -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">
+        <span>🚀</span>
+        ① 最終目標を決めて逆算する
+      </h2>
+      <span class="saved-toast" id="toast-plan">保存しました</span>
+    </div>
+    <div class="ladder">
+      <div class="two-col">
+        <input type="text" id="final-goal" placeholder="最終目標（いつまでに何を達成したい？）">
+        <input type="date" id="final-deadline" aria-label="達成期限">
+      </div>
+      <input type="text" id="mid-goal" placeholder="↓ 中間目標（折り返しでどうなっていたい？）">
+      <input type="text" id="week-goal" placeholder="↓ 今週の目標（そのために今週クリアすること）">
+    </div>
+  </section>
+
+  <!-- ② おさかな特性要因図（図をタップして直接打ち込む） -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">
+        <span>🏆</span>
+        <span id="selected-date-label">② 今日の目標と要因図</span>
+      </h2>
+      <div class="date-nav">
+        <button class="icon-btn" id="prev-day" aria-label="前の日">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="icon-btn" id="today-btn" aria-label="今日" title="今日">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+        <button class="icon-btn" id="next-day" aria-label="次の日">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="status-grid" id="status-grid">
+      <button type="button" class="status-btn" data-status="done">🎉 達成！</button>
+      <button type="button" class="status-btn" data-status="partial">🔥 あと少し</button>
+      <button type="button" class="status-btn" data-status="missed">💥 できなかった</button>
+      <button type="button" class="status-btn" data-status="rest">☕ おやすみ</button>
+    </div>
+
+    <p class="sec-sub" style="margin: 0 0 8px;">1〜2日飛んでも大丈夫。おさかなの「頭」や「骨ボタン」をタップして気楽に入力できます</p>
+
+    <div class="fishbone-wrap">
+      <svg class="fishbone-svg" id="fishbone-svg" viewBox="0 0 640 320" aria-label="特性要因図"></svg>
+    </div>
+
+    <div class="inline-editor" id="inline-editor">
+      <div class="row-between">
+        <strong id="editor-title" style="font-size:14px;">入力</strong>
+        <button type="button" class="icon-btn" id="editor-close" aria-label="閉じる">
+          <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="inline-row">
+        <input type="text" id="editor-input" placeholder="ここに打ち込む">
+        <button type="button" class="btn-main" id="editor-save">決定！</button>
+      </div>
+      <div id="editor-presets-wrap">
+        <div class="sec-sub" style="margin-bottom:6px;">ワンタップで刺す</div>
+        <div class="chips" id="editor-presets"></div>
+      </div>
+      <div id="editor-existing-wrap" style="display:none;">
+        <div class="sec-sub" style="margin-bottom:6px;">入っている要因（タップで削除）</div>
+        <div class="chips" id="editor-existing"></div>
+      </div>
+    </div>
+
+    <div class="advice-box">
+      <div class="advice-head">⚡ 次の改善アクション（こう変えれば達成できる！）</div>
+      <ul class="advice-list" id="advice-list"></ul>
+      <div class="inline-row" style="margin-top:4px;">
+        <input type="text" id="next-action" placeholder="明日の改善ルール（空なら自動提案）">
+        <button type="button" class="btn-sub" id="copy-to-tomorrow">明日へセット →</button>
+      </div>
+    </div>
+
+    <div class="row-between" style="margin-top: 8px;">
+      <span class="saved-toast" id="toast-day">EXP獲得＆保存しました！</span>
+    </div>
+  </section>
+
+  <!-- ③ これまでの記録 -->
+  <section class="card">
+    <div class="sec-head">
+      <h2 class="sec-title">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></svg>
+        これまでの達成ログ
+      </h2>
+      <span class="sec-sub">タップでその日を開く</span>
+    </div>
+    <div class="history-list" id="history-list"></div>
+  </section>
+
+  
+</div>
+
+<script>
+(() => {
+  const KEY_FINAL_GOAL = 'future-vision';
+  const KEY_DEADLINE = 'final-deadline';
+  const KEY_MID_GOAL = 'mid-goal';
+  const KEY_WEEK_GOAL = 'week-goal';
+  const KEY_ANALYSIS = 'habit-analysis';
+  const DAY_PREFIX = 'day-';
+
+  // 最初のつまずきクセ分析（3問）
+  const QUIZ = [
+    {
+      q: 'Q1/3：今まで「目標を立ててもうまくいかなかった」一番多いパターンは？',
+      opts: [
+        { text: '最初は気合十分だけど、目標が大きすぎて3日くらいで息切れする', type: 'method' },
+        { text: 'やろうと思っていたのに、気づいたら時間がなくなっている', type: 'time' },
+        { text: '仕事や用事で疲れて「今日はもういいや」と寝てしまう', type: 'self' },
+        { text: 'ついスマホやテレビを見てしまって手がつかない', type: 'env' }
+      ]
+    },
+    {
+      q: 'Q2/3：目標を決めるタイミングや決め方で当てはまるのは？',
+      opts: [
+        { text: '「毎日1時間やる！」みたいに高めの目標を決めがち', type: 'method' },
+        { text: '「時間が空いたらやろう」と大まかに決めがち', type: 'time' },
+        { text: 'その日の気分や体力次第でできる日とできない日がある', type: 'self' },
+        { text: 'すぐ近くにスマホや誘惑がある状態で始めようとする', type: 'env' }
+      ]
+    },
+    {
+      q: 'Q3/3：1日できなかったとき、次どうなりやすい？',
+      opts: [
+        { text: '計画が崩れた気がして、やる気ごとリセットされてしまう', type: 'method' },
+        { text: '遅れを取り戻そうとして余計に時間が足りなくなる', type: 'time' },
+        { text: '「自分は意志が弱いな…」とモヤモヤして止まりがち', type: 'self' },
+        { text: 'まあ明日やろうと思って、また同じ環境でスマホを見てしまう', type: 'env' }
+      ]
+    }
+  ];
+
+  const ANALYSIS_PROFILES = {
+    method: {
+      title: '診断結果：欲張りスタート型（やり方の骨がポイント）',
+      body: 'やる気があるぶん最初から目標を大きく組みすぎて、途中でハードルにぶつかりやすいタイプです。',
+      rule: '💡 最初のルール：今日の目標は「これなら100%できる」サイズ（10分以内）まで小さく切ってから始めよう！'
+    },
+    time: {
+      title: '診断結果：すきま時間待ち型（時間の骨がポイント）',
+      body: '「空いた時間にやろう」とすると、他の予定に押し出されて時間切れになりやすいタイプです。',
+      rule: '💡 最初のルール：目標と一緒に「何時〜何時にやるか」の枠を1つだけ先に決めてしまおう！'
+    },
+    self: {
+      title: '診断結果：夜ガス欠型（自分の骨がポイント）',
+      body: '日中の疲れが残る夜に頑張ろうとして、体力切れで止まりやすいタイプです。',
+      rule: '💡 最初のルール：重いことは夜に回さず、元気な朝〜夕方に「5分だけ」前倒しで片付けよう！'
+    },
+    env: {
+      title: '診断結果：誘惑キャッチ型（まわりの骨がポイント）',
+      body: '意志の問題ではなく、始める直前にスマホなど目に入ったものに流れやすいタイプです。',
+      rule: '💡 最初のルール：始める前の15分だけスマホを離れた場所に置いてからスタートしよう！'
+    }
+  };
+
+  const CATEGORIES = [
+    {
+      id: 'method',
+      name: 'やり方',
+      col: 'var(--c-method)',
+      presets: [
+        { label: '目標が大きすぎた', advice: '1日分を今の半分（10分以内）に小さく分ける！' },
+        { label: '手順があいまい', advice: '最初に触るもの・1手目だけ紙に書いておく！' },
+        { label: 'スタートが遅れた', advice: 'まず「2分だけやる」を合図にスタート！' }
+      ]
+    },
+    {
+      id: 'time',
+      name: '時間',
+      col: 'var(--c-time)',
+      presets: [
+        { label: '時間が足りない', advice: '「◯時〜」と先に予約枠を作って他の用事より前にやる！' },
+        { label: '急な用事が入った', advice: '忙しい日用の「5分だけクリア版」を用意しておく！' }
+      ]
+    },
+    {
+      id: 'self',
+      name: '自分',
+      col: 'var(--c-self)',
+      presets: [
+        { label: '疲れ・眠気', advice: '夜に回さず、元気な朝〜夕方に前倒しで片付ける！' },
+        { label: 'やる気が出ない', advice: '帰って座る前に1つだけ片付ける流れにする！' }
+      ]
+    },
+    {
+      id: 'env',
+      name: 'まわり',
+      col: 'var(--c-env)',
+      presets: [
+        { label: 'スマホに吸われた', advice: '最初の15分だけスマホを別の場所に置いて始める！' },
+        { label: '準備がなかった', advice: '前の晩に使う道具を机に出してスタンバイ！' }
+      ]
+    }
+  ];
+
+  const PRESET_ADVICE = {};
+  CATEGORIES.forEach(c => c.presets.forEach(p => { PRESET_ADVICE[p.label] = p.advice; }));
+
+  function toYMD(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function parseYMD(ymd) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function formatJP(ymd) {
+    const dt = parseYMD(ymd);
+    const w = ['日', '月', '火', '水', '木', '金', '土'][dt.getDay()];
+    return `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日 (${w})`;
+  }
+  function addDays(ymd, delta) {
+    const dt = parseYMD(ymd);
+    dt.setDate(dt.getDate() + delta);
+    return toYMD(dt);
+  }
+  function diffDays(fromYMD, toYMDstr) {
+    return Math.round((parseYMD(toYMDstr) - parseYMD(fromYMD)) / 86400000);
+  }
+
+  const todayYMD = toYMD(new Date());
+  let currentYMD = sessionStorage.getItem('selected-ymd') || todayYMD;
+  let activeTarget = null;
+  let quizStep = 0;
+  let quizCounts = { method: 0, time: 0, self: 0, env: 0 };
+  const $ = id => document.getElementById(id);
+
+  function showToast(id) {
+    const el = $(id);
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 1400);
+  }
+
+  function renderQuiz() {
+    const saved = localStorage.getItem(KEY_ANALYSIS);
+    if (saved && ANALYSIS_PROFILES[saved]) {
+      const prof = ANALYSIS_PROFILES[saved];
+      $('quiz-area').style.display = 'none';
+      $('analysis-result').style.display = 'block';
+      $('reset-quiz').style.display = 'inline-block';
+      $('analysis-type').textContent = prof.title;
+      $('analysis-body').textContent = prof.body;
+      $('analysis-rule').textContent = prof.rule;
+      return;
+    }
+
+    $('quiz-area').style.display = 'block';
+    $('analysis-result').style.display = 'none';
+    $('reset-quiz').style.display = 'none';
+    const item = QUIZ[quizStep];
+    $('quiz-q-text').textContent = item.q;
+    const optsEl = $('quiz-opts');
+    optsEl.innerHTML = '';
+    item.opts.forEach(o => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt';
+      btn.textContent = o.text;
+      btn.addEventListener('click', () => {
+        quizCounts[o.type] = (quizCounts[o.type] || 0) + 1;
+        quizStep++;
+        if (quizStep >= QUIZ.length) {
+          const top = Object.entries(quizCounts).sort((a, b) => b[1] - a[1])[0][0];
+          localStorage.setItem(KEY_ANALYSIS, top);
+          renderSummaryAndHistory();
+        }
+        renderQuiz();
+      });
+      optsEl.appendChild(btn);
+    });
+  }
+
+  $('reset-quiz').addEventListener('click', () => {
+    localStorage.removeItem(KEY_ANALYSIS);
+    quizStep = 0;
+    quizCounts = { method: 0, time: 0, self: 0, env: 0 };
+    renderQuiz();
+  });
+
+  function loadDay(ymd) {
+    try {
+      const raw = localStorage.getItem(DAY_PREFIX + ymd);
+      const d = raw ? JSON.parse(raw) : {};
+      return {
+        goal: d.goal || '',
+        status: d.status || '',
+        bones: d.bones || { method: [], time: [], self: [], env: [] },
+        nextAction: d.nextAction || ''
+      };
+    } catch {
+      return { goal: '', status: '', bones: { method: [], time: [], self: [], env: [] }, nextAction: '' };
+    }
+  }
+
+  function saveDay(ymd, data) {
+    localStorage.setItem(DAY_PREFIX + ymd, JSON.stringify(data));
+    showToast('toast-day');
+    renderSummaryAndHistory();
+  }
+
+  function getAllDays() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(DAY_PREFIX)) {
+        const ymd = k.slice(DAY_PREFIX.length);
+        try {
+          const d = JSON.parse(localStorage.getItem(k));
+          const hasBone = d.bones && Object.values(d.bones).some(arr => arr && arr.length > 0);
+          if (d && (d.goal || d.status || hasBone || d.nextAction)) {
+            list.push({ ymd, ...d });
+          }
+        } catch {}
+      }
+    }
+    list.sort((a, b) => b.ymd.localeCompare(a.ymd));
+    return list;
+  }
+
+  function escSvg(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderFishboneSVG(data) {
+    const svg = $('fishbone-svg');
+    const isDone = data.status === 'done';
+    const isRest = data.status === 'rest';
+    const accent = isDone ? 'var(--green)' : (data.status === 'partial' ? 'var(--amber)' : (data.status === 'missed' ? 'var(--red)' : (isRest ? 'var(--quiet)' : 'var(--key)')));
+    const statusLabel = isDone ? '🎉 達成！' : (data.status === 'partial' ? '🔥 あと少し' : (data.status === 'missed' ? '💥 未達成' : (isRest ? '☕ おやすみ' : '🎯 今回の目標')));
+
+    const boneCoords = [
+      { id: 'method', name: 'やり方', x1: 130, y1: 54,  x2: 235, y2: 160, top: true,  col: 'var(--c-method)' },
+      { id: 'time',   name: '時間',   x1: 325, y1: 54,  x2: 430, y2: 160, top: true,  col: 'var(--c-time)' },
+      { id: 'self',   name: '自分',   x1: 130, y1: 266, x2: 235, y2: 160, top: false, col: 'var(--c-self)' },
+      { id: 'env',    name: 'まわり', x1: 325, y1: 266, x2: 430, y2: 160, top: false, col: 'var(--c-env)' }
+    ];
+
+    let out = '';
+    out += `<polygon points="18,128 52,160 18,192 32,160" fill="var(--bone)" opacity="0.65"/>`;
+    out += `<line x1="44" y1="160" x2="482" y2="160" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>`;
+    out += `<polygon points="482,153 496,160 482,167" fill="var(--text)"/>`;
+
+    const headSelected = activeTarget === 'head';
+    out += `<g class="fb-tap" data-target="head">`;
+    out += `<rect x="496" y="114" width="136" height="92" rx="28" fill="var(--card)" stroke="${headSelected ? 'var(--key)' : accent}" stroke-width="${headSelected ? 3.5 : 2.5}"/>`;
+    out += `<circle cx="608" cy="136" r="6" fill="${accent}"/>`;
+    out += `<circle cx="610" cy="134" r="2" fill="#FFFFFF"/>`;
+    out += `<text x="556" y="139" text-anchor="middle" font-size="12" font-weight="800" fill="${accent}">${statusLabel}</text>`;
+    const gText = data.goal ? (data.goal.length > 8 ? data.goal.slice(0, 8) + '…' : data.goal) : 'タップで入力';
+    out += `<text x="564" y="164" text-anchor="middle" font-size="13" font-weight="800" fill="${data.goal ? 'var(--text)' : 'var(--faint)'}">${escSvg(gText)}</text>`;
+    out += `<text x="564" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="var(--quiet)">✎ ここを押す</text>`;
+    out += `</g>`;
+
+    boneCoords.forEach(b => {
+      const items = (data.bones && data.bones[b.id]) || [];
+      const hasItems = items.length > 0;
+      const isActive = activeTarget === b.id;
+      const lineCol = (hasItems || isActive) ? b.col : 'var(--bone)';
+
+      out += `<g class="fb-tap" data-target="${b.id}">`;
+      out += `<line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="transparent" stroke-width="30"/>`;
+      out += `<line x1="${b.x1}" y1="${b.y1}" x2="${b.x2}" y2="${b.y2}" stroke="${lineCol}" stroke-width="${hasItems || isActive ? 3 : 2.2}" stroke-linecap="round"/>`;
+
+      const boxY = b.top ? 14 : 276;
+      out += `<rect x="${b.x1 - 56}" y="${boxY}" width="112" height="30" rx="15" fill="${b.col}" opacity="${isActive || hasItems ? 1 : 0.85}"/>`;
+      out += `<text x="${b.x1}" y="${boxY + 19}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">${b.name} ＋</text>`;
+
+      items.slice(0, 3).forEach((txt, j) => {
+        const t = 0.28 + j * 0.28;
+        const bx = b.x1 + (b.x2 - b.x1) * t;
+        const by = b.y1 + (b.y2 - b.y1) * t;
+        const sx = bx - 84;
+        out += `<line x1="${sx}" y1="${by}" x2="${bx}" y2="${by}" stroke="${b.col}" stroke-width="2"/>`;
+        out += `<circle cx="${sx}" cy="${by}" r="3.5" fill="${b.col}"/>`;
+        const short = txt.length > 8 ? txt.slice(0, 8) + '…' : txt;
+        out += `<text x="${sx - 7}" y="${by + 4}" text-anchor="end" font-size="11.5" font-weight="800" fill="${b.col}">${escSvg(short)}</text>`;
+      });
+      out += `</g>`;
+    });
+
+    svg.innerHTML = out;
+    svg.querySelectorAll('.fb-tap').forEach(el => {
+      el.addEventListener('click', () => openEditor(el.dataset.target));
+    });
+  }
+
+  function openEditor(target) {
+    activeTarget = target;
+    const editor = $('inline-editor');
+    const data = loadDay(currentYMD);
+    renderFishboneSVG(data);
+
+    editor.classList.add('open');
+    const input = $('editor-input');
+
+    if (target === 'head') {
+      $('editor-title').textContent = '🎯 今日の目標を入力';
+      input.value = data.goal || '';
+      input.placeholder = '今日クリアしたい目標を打ち込む';
+      $('editor-save').textContent = '決定！';
+      $('editor-presets-wrap').style.display = 'none';
+      $('editor-existing-wrap').style.display = 'none';
+    } else {
+      const cat = CATEGORIES.find(c => c.id === target);
+      $('editor-title').textContent = `🦴「${cat.name}」の骨に原因を入れる`;
+      input.value = '';
+      input.placeholder = `${cat.name}の原因を打ち込む`;
+      $('editor-save').textContent = '刺す！';
+
+      $('editor-presets-wrap').style.display = 'block';
+      const presetsEl = $('editor-presets');
+      const currentList = (data.bones && data.bones[target]) || [];
+      presetsEl.innerHTML = '';
+      cat.presets.forEach(p => {
+        const ch = document.createElement('button');
+        ch.type = 'button';
+        ch.className = 'chip' + (currentList.includes(p.label) ? ' active' : '');
+        ch.textContent = p.label;
+        ch.addEventListener('click', () => toggleBoneItem(target, p.label));
+        presetsEl.appendChild(ch);
+      });
+
+      const existingEl = $('editor-existing');
+      if (currentList.length > 0) {
+        $('editor-existing-wrap').style.display = 'block';
+        existingEl.innerHTML = '';
+        currentList.forEach(txt => {
+          const ch = document.createElement('button');
+          ch.type = 'button';
+          ch.className = 'chip active';
+          ch.textContent = `${txt} ×`;
+          ch.addEventListener('click', () => toggleBoneItem(target, txt));
+          existingEl.appendChild(ch);
+        });
+      } else {
+        $('editor-existing-wrap').style.display = 'none';
+      }
+    }
+    input.focus();
+  }
+
+  function toggleBoneItem(catId, label) {
+    const d = loadDay(currentYMD);
+    if (!d.bones) d.bones = { method: [], time: [], self: [], env: [] };
+    const arr = d.bones[catId] || [];
+    const idx = arr.indexOf(label);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.push(label);
+    d.bones[catId] = arr;
+    if (!d.status) d.status = 'missed';
+    saveDay(currentYMD, d);
+    renderCurrentDay();
+    if (activeTarget) openEditor(activeTarget);
+  }
+
+  function commitEditorInput() {
+    const val = $('editor-input').value.trim();
+    const d = loadDay(currentYMD);
+    if (activeTarget === 'head') {
+      d.goal = val;
+      saveDay(currentYMD, d);
+      activeTarget = null;
+      $('inline-editor').classList.remove('open');
+      renderCurrentDay();
+    } else if (activeTarget && val) {
+      if (!d.bones) d.bones = { method: [], time: [], self: [], env: [] };
+      const arr = d.bones[activeTarget] || [];
+      if (!arr.includes(val)) arr.push(val);
+      d.bones[activeTarget] = arr;
+      if (!d.status) d.status = 'missed';
+      $('editor-input').value = '';
+      saveDay(currentYMD, d);
+      renderCurrentDay();
+      openEditor(activeTarget);
+    }
+  }
+
+  function renderAdviceList(data) {
+    const ul = $('advice-list');
+    const items = [];
+    CATEGORIES.forEach(c => {
+      ((data.bones && data.bones[c.id]) || []).forEach(txt => {
+        const adv = PRESET_ADVICE[txt] || `「${txt}」を1つ減らす工夫を明日の最初に入れる！`;
+        items.push({ cat: c.name, txt, adv });
+      });
+    });
+    if (items.length === 0) {
+      ul.innerHTML = `<li class="advice-item">おさかなの骨をタップして原因を入れると、次の改善アクションが出ます！</li>`;
+      return;
+    }
+    ul.innerHTML = items.map(it => `
+      <li class="advice-item">
+        【${escSvg(it.cat)}】${escSvg(it.adv)}
+        <small>原因：${escSvg(it.txt)}</small>
+      </li>
+    `).join('');
+  }
+
+  function renderCurrentDay() {
+    sessionStorage.setItem('selected-ymd', currentYMD);
+    $('selected-date-label').textContent = currentYMD === todayYMD ? '② 今日の目標と要因図' : `② ${formatJP(currentYMD)} の図`;
+    const data = loadDay(currentYMD);
+    $('next-action').value = data.nextAction || '';
+
+    document.querySelectorAll('#status-grid .status-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.status === data.status);
+    });
+
+    renderFishboneSVG(data);
+    renderAdviceList(data);
+  }
+
+  function renderPlanHeader() {
+    const deadline = localStorage.getItem(KEY_DEADLINE) || '';
+    if (deadline) {
+      const rem = diffDays(todayYMD, deadline);
+      $('stat-remain').innerHTML = `${Math.max(0, rem)}<span class="stat-unit">日</span>`;
+    } else {
+      $('stat-remain').innerHTML = `--<span class="stat-unit">日</span>`;
+    }
+  }
+
+  function renderSummaryAndHistory() {
+    const days = getAllDays();
+    const judged = days.filter(d => d.status === 'done' || d.status === 'partial' || d.status === 'missed');
+    const doneCount = judged.filter(d => d.status === 'done').length;
+    const okCount = judged.filter(d => d.status === 'done' || d.status === 'partial').length;
+    const rate = judged.length ? Math.round((okCount / judged.length) * 100) : 0;
+
+    let exp = localStorage.getItem(KEY_ANALYSIS) ? 20 : 0;
+    days.forEach(d => {
+      if (d.goal) exp += 10;
+      if (d.status) exp += 20;
+      if (d.status === 'done') exp += 20;
+    });
+    const lv = Math.floor(exp / 50) + 1;
+    const remExp = 50 - (exp % 50);
+    const pct = Math.max(8, Math.round(((exp % 50) / 50) * 100));
+    const ranks = ['ルーキー', 'チャレンジャー', 'ハンター', 'マスター', 'レジェンド'];
+    const rankName = ranks[Math.min(ranks.length - 1, lv - 1)];
+    $('lv-label').textContent = `Lv.${lv} ${rankName}（${exp} EXP）`;
+    $('exp-label').textContent = `次のLvまで ${remExp} EXP`;
+    $('lv-fill').style.width = `${pct}%`;
+
+    $('stat-rate').innerHTML = `${rate}<span class="stat-unit">%</span>`;
+    $('stat-done').innerHTML = `${doneCount}<span class="stat-unit">日</span>`;
+
+    const hist = $('history-list');
+    if (days.length === 0) {
+      hist.innerHTML = '<div style="font-size:14px;color:var(--quiet);">まだ記録がありません。まずは上の「つまずきクセ分析」から始めてみましょう！</div>';
+      return;
+    }
+
+    const statusText = { done: '🎉 達成', partial: '🔥 あと少し', missed: '💥 未達成', rest: '☕ おやすみ' };
+    hist.innerHTML = days.slice(0, 14).map(d => {
+      const badgeCls = d.status || 'pending';
+      const badgeLabel = statusText[d.status] || '進行中';
+      const allBones = d.bones ? Object.values(d.bones).flat() : [];
+      return `
+        <div class="history-item" data-ymd="${d.ymd}">
+          <div class="row-between">
+            <span style="font-size:13px;font-weight:700;">${formatJP(d.ymd)}</span>
+            <span class="badge ${badgeCls}">${badgeLabel}</span>
+          </div>
+          <div style="font-size:14px;font-weight:700;">${escSvg(d.goal || '（目標未入力）')}</div>
+          ${allBones.length ? `<div style="font-size:12px;color:var(--quiet);">要因: ${escSvg(allBones.join('・'))}</div>` : ''}
+          ${d.nextAction ? `<div style="font-size:12px;color:var(--text);">改善: ${escSvg(d.nextAction)}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    hist.querySelectorAll('.history-item').forEach(el => {
+      el.addEventListener('click', () => {
+        currentYMD = el.dataset.ymd;
+        activeTarget = null;
+        $('inline-editor').classList.remove('open');
+        renderCurrentDay();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  $('hero-date').textContent = formatJP(todayYMD);
+  $('final-goal').value = localStorage.getItem(KEY_FINAL_GOAL) || '';
+  $('final-deadline').value = localStorage.getItem(KEY_DEADLINE) || '';
+  $('mid-goal').value = localStorage.getItem(KEY_MID_GOAL) || '';
+  $('week-goal').value = localStorage.getItem(KEY_WEEK_GOAL) || '';
+
+  [
+    ['final-goal', KEY_FINAL_GOAL],
+    ['final-deadline', KEY_DEADLINE],
+    ['mid-goal', KEY_MID_GOAL],
+    ['week-goal', KEY_WEEK_GOAL],
+  ].forEach(([elId, key]) => {
+    $(elId).addEventListener('input', e => {
+      localStorage.setItem(key, e.target.value);
+      showToast('toast-plan');
+      renderPlanHeader();
+    });
+  });
+
+  document.querySelectorAll('#status-grid .status-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = loadDay(currentYMD);
+      d.status = btn.dataset.status;
+      saveDay(currentYMD, d);
+      renderCurrentDay();
+    });
+  });
+
+  $('editor-save').addEventListener('click', commitEditorInput);
+  $('editor-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') commitEditorInput();
+  });
+  $('editor-close').addEventListener('click', () => {
+    activeTarget = null;
+    $('inline-editor').classList.remove('open');
+    renderFishboneSVG(loadDay(currentYMD));
+  });
+
+  $('next-action').addEventListener('input', e => {
+    const d = loadDay(currentYMD);
+    d.nextAction = e.target.value;
+    saveDay(currentYMD, d);
+  });
+
+  $('copy-to-tomorrow').addEventListener('click', () => {
+    const d = loadDay(currentYMD);
+    const firstBone = d.bones ? Object.values(d.bones).flat()[0] : '';
+    const autoAdv = firstBone ? (PRESET_ADVICE[firstBone] || `「${firstBone}」を減らす`) : '';
+    const text = $('next-action').value.trim() || autoAdv;
+    if (!text) return;
+    const tomorrow = addDays(currentYMD, 1);
+    const td = loadDay(tomorrow);
+    td.goal = text;
+    saveDay(tomorrow, td);
+    currentYMD = tomorrow;
+    activeTarget = null;
+    $('inline-editor').classList.remove('open');
+    renderCurrentDay();
+  });
+
+  $('prev-day').addEventListener('click', () => {
+    currentYMD = addDays(currentYMD, -1);
+    activeTarget = null;
+    $('inline-editor').classList.remove('open');
+    renderCurrentDay();
+  });
+  $('next-day').addEventListener('click', () => {
+    currentYMD = addDays(currentYMD, 1);
+    activeTarget = null;
+    $('inline-editor').classList.remove('open');
+    renderCurrentDay();
+  });
+  $('today-btn').addEventListener('click', () => {
+    currentYMD = todayYMD;
+    activeTarget = null;
+    $('inline-editor').classList.remove('open');
+    renderCurrentDay();
+  });
+
+  $('toggle-guide').addEventListener('click', () => {
+    const body = $('guide-body');
+    const isHidden = body.style.display === 'none';
+    body.style.display = isHidden ? 'grid' : 'none';
+    $('toggle-guide').textContent = isHidden ? 'たたむ' : '例を見る';
+    sessionStorage.setItem('guide-closed', isHidden ? '0' : '1');
+  });
+  if (sessionStorage.getItem('guide-closed') === '1') {
+    $('guide-body').style.display = 'none';
+    $('toggle-guide').textContent = '例を見る';
+  }
+
+  renderQuiz();
+  renderPlanHeader();
+  renderCurrentDay();
+  renderSummaryAndHistory();
+})();
+</script>
+</body>
+</html>
