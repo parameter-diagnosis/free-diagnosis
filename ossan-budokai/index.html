@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>おっさん武道会 〜3人組の3種目オリンピック〜</title>
+<style>
+/*
+  1. 陸上競技場（赤茶のアンツーカー・トラックと芝生、電光掲示板）
+  2. 町の運動会（万国旗と白線）
+  3. レトロスポーツゲーム（ドット風）
+  Chosen: 1. 陸上競技場（赤茶トラック＋芝生＋電光掲示板）
+  Ground: Light=#F4F6F8, Dark=#101720
+  Layout: 上部に電光掲示板風スコア・競技名、中央に選手選択または競技Canvas（100m走・ハードル走・砲丸投げ）、下部に大きな操作ボタン。
+*/
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #E6EBF0;
+  --ink: #161C24;
+  --ink-muted: #5C6878;
+  --stadium: #14365D;
+  --track: #C85A3B;
+  --gold: #E5A91A;
+  --accent: #E04F33;
+  --good: #259B65;
+  --border: rgba(22, 28, 36, 0.12);
+  --shadow: 0 8px 24px rgba(22, 28, 36, 0.10);
+  --radius: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101720;
+    --surface: #1A2330;
+    --surface-2: #243142;
+    --ink: #F1F5F9;
+    --ink-muted: #98A6B8;
+    --stadium: #0B1E36;
+    --track: #B04A2E;
+    --gold: #FFD147;
+    --accent: #FF6B4A;
+    --good: #39C082;
+    --border: rgba(241, 245, 249, 0.12);
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: var(--stadium);
+  color: #FFF;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 4px solid var(--gold);
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.best-pill {
+  background: rgba(255,255,255,0.18);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 電光掲示板HUD */
+.scoreboard {
+  background: #0F1722;
+  color: #FFE066;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+  border: 2px solid #2A3B52;
+}
+
+.sb-label {
+  font-size: 0.68rem;
+  color: #9FB3C8;
+  font-weight: 700;
+}
+
+.sb-val {
+  font-size: 1.1rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-banner {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.canvas-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: #87CEEB;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.action-btn {
+  width: 100%;
+  min-height: 70px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FF7043 0%, #D84315 100%);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #9A2B0B;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.action-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #9A2B0B;
+}
+
+.action-btn:disabled {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+
+/* 選手選択・表彰台モーダル */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 26, 0.76);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 20;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 410px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.modal-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.char-btn {
+  appearance: none;
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 10px 6px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 92px;
+}
+
+.char-btn.selected {
+  border-color: var(--accent);
+  background: rgba(224, 79, 51, 0.12);
+}
+
+.char-name {
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.char-trait {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--stadium);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.result-row {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="topbar-title">🏅 おっさん武道会</h1>
+  <span class="best-pill" id="bestPill">最高 0pt</span>
+</header>
+
+<main class="wrap">
+  <div class="scoreboard">
+    <div>
+      <div class="sb-label">現在の競技</div>
+      <div class="sb-val" id="sbEvent">1/3 100m走</div>
+    </div>
+    <div>
+      <div class="sb-label">記録 / 状況</div>
+      <div class="sb-val" id="sbStat">0.00秒</div>
+    </div>
+    <div>
+      <div class="sb-label">合計スコア</div>
+      <div class="sb-val" id="sbScore">0pt</div>
+    </div>
+  </div>
+
+  <section class="stage-card">
+    <div class="event-banner" id="eventBanner">選手を選んでスタートしよう！</div>
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="480" height="300"></canvas>
+    </div>
+  </section>
+
+  <button class="action-btn" id="actionBtn" type="button" disabled>🏃 連打で走る！</button>
+</main>
+
+<!-- 選手選択 / リザルトモーダル -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div style="font-size:2.4rem; line-height:1;" id="modalEmoji">🏅</div>
+    <h2 class="modal-title" id="modalTitle">おっさん武道会 開幕！</h2>
+    <p class="modal-desc" id="modalDesc">100m走・ハードル・砲丸投げの3種目で、金メダルを目指そう！</p>
+
+    <div class="char-grid" id="charGrid">
+      <button class="char-btn selected" data-char="masao" type="button">
+        <span style="font-size:1.6rem;">👓</span>
+        <span class="char-name">まさお</span>
+        <span class="char-trait">52歳・根性</span>
+      </button>
+      <button class="char-btn" data-char="sugihara" type="button">
+        <span style="font-size:1.6rem;">👕</span>
+        <span class="char-name">杉原</span>
+        <span class="char-trait">お調子者</span>
+      </button>
+      <button class="char-btn" data-char="ishida" type="button">
+        <span style="font-size:1.6rem;">🧥</span>
+        <span class="char-name">石田</span>
+        <span class="char-trait">大ちゃん</span>
+      </button>
+    </div>
+
+    <div class="result-list" id="resultList" style="display:none;"></div>
+
+    <button class="primary-btn" id="modalBtn" type="button">第1競技：100m走 スタート！</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY_BEST = "molympic_best";
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = 480;
+  const H = 300;
+
+  const CHARS = {
+    masao: { name: "まさお", shirt: "#F28C28", sleeve: "#2A6FBB" },
+    sugihara: { name: "杉原", shirt: "#D93829", sleeve: "#222" },
+    ishida: { name: "石田", shirt: "#22242A", sleeve: "#EEE" }
+  };
+
+  let playerId = "masao";
+  let eventIdx = 0; // 0: 100m, 1: Hurdles, 2: ShotPut
+  let totalScore = 0;
+  let eventResults = [];
+  let running = false;
+  let audioCtx = null;
+
+  // 競技用ステート
+  let runners = [];
+  let elapsed = 0;
+  let cameraX = 0;
+  let hurdles = [];
+  let shotPower = 0;
+  let shotDir = 1;
+  let shotPhase = "aim"; // aim, fly, landed
+  let shotBall = { x: 80, y: 200, vx: 0, vy: 0 };
+  let shotDist = 0;
+
+  function playTone(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function getBest() {
+    return Number(localStorage.getItem(KEY_BEST) || "0");
+  }
+
+  function setBest(v) {
+    localStorage.setItem(KEY_BEST, String(v));
+  }
+
+  // 3キャラのミニ描画（まさお・杉原・石田）
+  function drawChar(id, x, y, legPhase, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // 足
+    const swing = Math.sin(legPhase) * 8;
+    ctx.strokeStyle = "#1E293B";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-3, 12); ctx.lineTo(-3 - swing, 24);
+    ctx.moveTo(3, 12); ctx.lineTo(3 + swing, 24);
+    ctx.stroke();
+
+    // 服
+    if (id === "masao") {
+      // オレンジポロ＋青長袖
+      ctx.fillStyle = "#2A6FBB";
+      ctx.fillRect(-10, -2, 20, 15);
+      ctx.fillStyle = "#F28C28";
+      ctx.fillRect(-8, -2, 16, 14);
+    } else if (id === "sugihara") {
+      // 赤×黒チェックシャツ
+      ctx.fillStyle = "#D93829";
+      ctx.fillRect(-9, -2, 18, 15);
+      ctx.fillStyle = "#222";
+      ctx.fillRect(-9, 3, 18, 3);
+      ctx.fillRect(-2, -2, 4, 15);
+    } else {
+      // 石田：黒ボーダーパーカー
+      ctx.fillStyle = "#22242A";
+      ctx.fillRect(-9, -2, 18, 15);
+      ctx.fillStyle = "#EEE";
+      ctx.fillRect(-9, 3, 18, 2.5);
+      ctx.fillRect(-9, 9, 18, 2.5);
+    }
+
+    // 頭
+    ctx.fillStyle = "#FAD2B4";
+    ctx.beginPath();
+    ctx.arc(0, -13, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 髪＆メガネ
+    if (id === "masao") {
+      // バーコードヘア＆頭頂ピカッ
+      ctx.fillStyle = "#444";
+      ctx.fillRect(-11, -18, 4, 6);
+      ctx.fillRect(7, -18, 4, 6);
+      ctx.strokeStyle = "#222";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -22); ctx.lineTo(6, -21);
+      ctx.moveTo(-5, -20); ctx.lineTo(5, -19);
+      ctx.stroke();
+      // メガネ
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-7, -15, 6, 4);
+      ctx.strokeRect(1, -15, 6, 4);
+    } else if (id === "sugihara") {
+      // 短髪
+      ctx.fillStyle = "#222";
+      ctx.beginPath();
+      ctx.arc(0, -17, 10, Math.PI, 0);
+      ctx.fill();
+    } else {
+      // 石田：前髪長め
+      ctx.fillStyle = "#332820";
+      ctx.beginPath();
+      ctx.arc(0, -16, 11, Math.PI, 0);
+      ctx.lineTo(9, -10);
+      ctx.lineTo(2, -13);
+      ctx.lineTo(-4, -9);
+      ctx.lineTo(-10, -13);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function initEvent(idx) {
+    eventIdx = idx;
+    elapsed = 0;
+    cameraX = 0;
+    running = true;
+
+    const btn = document.getElementById("actionBtn");
+    btn.disabled = false;
+
+    const order = [playerId, ...Object.keys(CHARS).filter(k => k !== playerId)];
+    if (idx === 0) {
+      // 100m走
+      document.getElementById("sbEvent").textContent = "1/3 100m走";
+      document.getElementById("eventBanner").textContent = "🔥 ボタンをひたすら連打して1着でゴールしろ！";
+      btn.textContent = "🏃 連打でダッシュ！！";
+      runners = order.map((id, lane) => ({
+        id,
+        lane,
+        dist: 0, // 0..100m
+        speed: 0,
+        phase: 0,
+        finished: false,
+        time: 0
+      }));
+    } else if (idx === 1) {
+      // ハードル走
+      document.getElementById("sbEvent").textContent = "2/3 ハードル走";
+      document.getElementById("eventBanner").textContent = "🦘 ハードルが来たらタイミングよくジャンプ！";
+      btn.textContent = "🦘 ジャンプ！！";
+      hurdles = [24, 44, 64, 84];
+      runners = order.map((id, lane) => ({
+        id,
+        lane,
+        dist: 0,
+        yOffset: 0,
+        vy: 0,
+        stun: 0,
+        phase: 0,
+        finished: false,
+        time: 0
+      }));
+    } else {
+      // 砲丸投げ
+      document.getElementById("sbEvent").textContent = "3/3 砲丸投げ";
+      document.getElementById("eventBanner").textContent = "💪 パワーゲージが満タン近くでタップして投げろ！";
+      btn.textContent = "💥 パワー決定・投げる！";
+      shotPower = 10;
+      shotDir = 1;
+      shotPhase = "aim";
+      shotBall = { x: 85, y: 205, vx: 0, vy: 0 };
+      shotDist = 0;
+    }
+    updateScoreboard();
+  }
+
+  function updateScoreboard() {
+    document.getElementById("sbScore").textContent = `${totalScore}pt`;
+    document.getElementById("bestPill").textContent = `最高 ${getBest()}pt`;
+    if (eventIdx === 0 || eventIdx === 1) {
+      document.getElementById("sbStat").textContent = `${elapsed.toFixed(2)}秒`;
+    } else {
+      document.getElementById("sbStat").textContent = `${shotDist.toFixed(1)}m`;
+    }
+  }
+
+  function handleAction() {
+    if (!running) return;
+    if (eventIdx === 0) {
+      // 100m連打
+      const p = runners[0];
+      p.speed = Math.min(13.5, p.speed + 2.4);
+      playTone(440 + p.speed * 20, 0.04);
+    } else if (eventIdx === 1) {
+      // ハードルジャンプ
+      const p = runners[0];
+      if (p.yOffset === 0 && p.stun <= 0) {
+        p.vy = -8.5;
+        playTone(580, 0.08);
+      }
+    } else if (eventIdx === 2 && shotPhase === "aim") {
+      // 砲丸投げ発射
+      shotPhase = "fly";
+      document.getElementById("actionBtn").disabled = true;
+      const pwr = shotPower / 100;
+      shotBall.vx = 4 + pwr * 9.5;
+      shotBall.vy = -(5 + pwr * 8.5);
+      playTone(320 + pwr * 400, 0.16);
+    }
+  }
+
+  function finishEvent(points, summaryText) {
+    running = false;
+    document.getElementById("actionBtn").disabled = true;
+    totalScore += points;
+    eventResults.push(summaryText);
+    if (totalScore > getBest()) setBest(totalScore);
+    updateScoreboard();
+
+    setTimeout(() => {
+      if (eventIdx < 2) {
+        const nextNames = ["", "第2競技：ハードル走", "第3競技：砲丸投げ"];
+        document.getElementById("modalEmoji").textContent = "🎉";
+        document.getElementById("modalTitle").textContent = `${summaryText}`;
+        document.getElementById("modalDesc").textContent = `獲得：+${points}pt（合計 ${totalScore}pt）`;
+        document.getElementById("charGrid").style.display = "none";
+        document.getElementById("resultList").style.display = "none";
+        const btn = document.getElementById("modalBtn");
+        btn.textContent = `${nextNames[eventIdx + 1]} へ！`;
+        btn.onclick = () => {
+          document.getElementById("overlay").classList.add("hidden");
+          initEvent(eventIdx + 1);
+        };
+        document.getElementById("overlay").classList.remove("hidden");
+      } else {
+        // 全3種目終了・表彰台！
+        let medal = "🥉 銅メダル";
+        if (totalScore >= 250) medal = "🥇 金メダル！！";
+        else if (totalScore >= 180) medal = "🥈 銀メダル！";
+
+        document.getElementById("modalEmoji").textContent = totalScore >= 250 ? "🥇" : (totalScore >= 180 ? "🥈" : "🥉");
+        document.getElementById("modalTitle").textContent = `結果発表：${medal}`;
+        document.getElementById("modalDesc").textContent = `${CHARS[playerId].name}の総合スコア：${totalScore}pt`;
+        document.getElementById("charGrid").style.display = "none";
+
+        const list = document.getElementById("resultList");
+        list.innerHTML = eventResults.map(r => `<div class="result-row"><span>${r}</span></div>`).join("");
+        list.style.display = "flex";
+
+        const btn = document.getElementById("modalBtn");
+        btn.textContent = "選手を選び直してもう一回！";
+        btn.onclick = () => {
+          totalScore = 0;
+          eventResults = [];
+          document.getElementById("modalEmoji").textContent = "🏅";
+          document.getElementById("modalTitle").textContent = "おっさん武道会 開幕！";
+          document.getElementById("modalDesc").textContent = "100m走・ハードル・砲丸投げの3種目で、金メダルを目指そう！";
+          document.getElementById("charGrid").style.display = "grid";
+          list.style.display = "none";
+          btn.textContent = "第1競技：100m走 スタート！";
+          btn.onclick = startTournament;
+        };
+        document.getElementById("overlay").classList.remove("hidden");
+      }
+    }, 550);
+  }
+
+  function update() {
+    if (!running) return;
+    const dt = 1 / 60;
+    elapsed += dt;
+
+    if (eventIdx === 0) {
+      // 100m走
+      const p = runners[0];
+      p.speed = Math.max(0, p.speed - 0.14);
+      for (let i = 1; i < runners.length; i++) {
+        const cpu = runners[i];
+        cpu.speed = 7.6 + Math.sin(elapsed * 2 + i) * 1.1;
+      }
+      for (const r of runners) {
+        if (!r.finished) {
+          r.dist += r.speed * dt;
+          r.phase += r.speed * 0.08;
+          if (r.dist >= 100) {
+            r.dist = 100;
+            r.finished = true;
+            r.time = elapsed;
+          }
+        }
+      }
+      cameraX = Math.min(70, p.dist * 0.7);
+      if (p.finished) {
+        const rank = runners.filter(r => r.finished && r.time <= p.time).length;
+        const pts = rank === 1 ? 100 : (rank === 2 ? 70 : 40);
+        finishEvent(pts, `100m走：${rank}着（${p.time.toFixed(2)}秒）`);
+      }
+    } else if (eventIdx === 1) {
+      // ハードル走
+      const p = runners[0];
+      if (p.stun > 0) {
+        p.stun -= dt;
+      } else {
+        p.dist += 9.5 * dt;
+        p.phase += 0.35;
+      }
+      if (p.yOffset < 0 || p.vy < 0) {
+        p.yOffset += p.vy;
+        p.vy += 0.48;
+        if (p.yOffset >= 0) {
+          p.yOffset = 0;
+          p.vy = 0;
+        }
+      }
+      for (const hx of hurdles) {
+        if (Math.abs(p.dist - hx) < 1.2 && p.yOffset > -14 && p.stun <= 0) {
+          p.stun = 0.55;
+          p.dist += 1.6;
+          playTone(160, 0.2);
+        }
+      }
+      // CPU
+      for (let i = 1; i < runners.length; i++) {
+        const cpu = runners[i];
+        cpu.dist += (8.3 + i * 0.3) * dt;
+        cpu.phase += 0.32;
+      }
+      if (p.dist >= 100) {
+        const rank = runners.filter(r => r.dist >= 100).length;
+        const pts = rank === 1 ? 100 : (rank === 2 ? 70 : 40);
+        finishEvent(pts, `ハードル走：${rank}着（${elapsed.toFixed(2)}秒）`);
+      }
+    } else if (eventIdx === 2) {
+      // 砲丸投げ
+      if (shotPhase === "aim") {
+        shotPower += shotDir * 3.1;
+        if (shotPower >= 100) { shotPower = 100; shotDir = -1; }
+        if (shotPower <= 5) { shotPower = 5; shotDir = 1; }
+      } else if (shotPhase === "fly") {
+        shotBall.x += shotBall.vx;
+        shotBall.y += shotBall.vy;
+        shotBall.vy += 0.34;
+        shotDist = Math.max(0, (shotBall.x - 85) * 0.065);
+        if (shotBall.y >= 245) {
+          shotBall.y = 245;
+          shotPhase = "landed";
+          playTone(220, 0.15);
+          const pts = Math.min(100, Math.round(shotDist * 4.5));
+          finishEvent(pts, `砲丸投げ：${shotDist.toFixed(1)}m`);
+        }
+      }
+    }
+    updateScoreboard();
+  }
+
+  function draw() {
+    // 空＆観客席
+    ctx.fillStyle = "#7CC6FE";
+    ctx.fillRect(0, 0, W, 110);
+    ctx.fillStyle = "#3E8E41";
+    ctx.fillRect(0, 110, W, 45);
+    // 観客の点々
+    for (let i = 10; i < W; i += 22) {
+      ctx.fillStyle = i % 44 === 10 ? "#FFD166" : "#EF476F";
+      ctx.beginPath();
+      ctx.arc(i, 95 + (i % 3) * 4, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 赤茶トラック
+    ctx.fillStyle = "#C85A3B";
+    ctx.fillRect(0, 155, W, H - 155);
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 2;
+    for (let ly = 195; ly <= 275; ly += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, ly);
+      ctx.lineTo(W, ly);
+      ctx.stroke();
+    }
+
+    if (eventIdx === 0) {
+      // 100m ゴールライン
+      const goalX = 430;
+      ctx.fillStyle = "#FFF";
+      ctx.fillRect(goalX, 155, 5, H - 155);
+      for (const r of runners) {
+        const rx = 40 + (r.dist / 100) * (goalX - 40);
+        const ry = 175 + r.lane * 40;
+        drawChar(r.id, rx, ry, r.phase, 0.95);
+      }
+    } else if (eventIdx === 1) {
+      // ハードル走（スクロール）
+      const p = runners[0];
+      const baseDist = p.dist;
+      for (const hx of hurdles) {
+        const sx = 90 + (hx - baseDist) * 14;
+        if (sx > -20 && sx < W + 20) {
+          ctx.strokeStyle = "#FFF";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(sx, 190);
+          ctx.lineTo(sx, 165);
+          ctx.stroke();
+          ctx.fillStyle = "#F4C430";
+          ctx.fillRect(sx - 6, 162, 12, 5);
+        }
+      }
+      // CPU
+      for (let i = 1; i < runners.length; i++) {
+        const cpu = runners[i];
+        const sx = 90 + (cpu.dist - baseDist) * 14;
+        if (sx > -30 && sx < W + 30) {
+          drawChar(cpu.id, sx, 175 + cpu.lane * 40, cpu.phase, 0.95);
+        }
+      }
+      drawChar(p.id, 90, 175 + p.yOffset, p.phase, 0.95);
+    } else if (eventIdx === 2) {
+      // 砲丸投げ
+      drawChar(playerId, 70, 222, 0, 1.15);
+      // 投擲サークル
+      ctx.strokeStyle = "#FFF";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(72, 246, 26, 7, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 砲丸
+      ctx.fillStyle = "#2D3748";
+      ctx.beginPath();
+      ctx.arc(shotBall.x, shotBall.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // パワーバー
+      if (shotPhase === "aim") {
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillRect(28, 30, 180, 22);
+        ctx.fillStyle = shotPower > 82 ? "#FFD147" : "#39C082";
+        ctx.fillRect(30, 32, (shotPower / 100) * 176, 18);
+        ctx.fillStyle = "#FFF";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(`POWER ${Math.round(shotPower)}%`, 36, 45);
+      }
+    }
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function startTournament() {
+    totalScore = 0;
+    eventResults = [];
+    document.getElementById("overlay").classList.add("hidden");
+    initEvent(0);
+  }
+
+  document.querySelectorAll(".char-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".char-btn").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      playerId = b.dataset.char;
+    });
+  });
+
+  document.getElementById("modalBtn").onclick = startTournament;
+  document.getElementById("actionBtn").addEventListener("click", handleAction);
+
+  updateScoreboard();
+  loop();
+})();
+</script>
+</body>
+</html>
