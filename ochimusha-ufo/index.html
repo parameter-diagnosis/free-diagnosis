@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>落ち武者UFOキャッチャー 〜強制入浴チャレンジ〜</title>
+<style>
+/*
+  1. ゲームセンターのUFOキャッチャー筐体（ネオン枠＋ガラスケース＋温泉ポスター）
+  2. 江戸のからくり屋台（木枠と提灯）
+  3. 銭湯の脱衣所（ロッカーと番台）
+  Chosen: 1. ゲームセンターのUFOキャッチャー筐体（温泉コラボ版）
+  Ground: Light=#F2EFE9 (明るい筐体パネル), Dark=#121824 (ネオンが映えるゲーセン夜)
+  Layout: 上部に挑戦回数(3回)・クリア数・最高記録、中央にクレーンと湯船と落ち武者が動くHTML5 Canvas筐体、下部に左右移動と「⬇️ つかむ！」操作パネル。
+*/
+:root {
+  --bg: #F2EFE9;
+  --surface: #FFFFFF;
+  --surface-2: #E5E0D5;
+  --ink: #1B1E24;
+  --ink-muted: #5F6673;
+  --cabinet: #1F3A5F;
+  --accent: #FF5A36;
+  --bath: #1E7A8C;
+  --good: #259B65;
+  --danger: #D93829;
+  --border: rgba(27, 30, 36, 0.12);
+  --shadow: 0 8px 24px rgba(27, 30, 36, 0.12);
+  --radius: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121824;
+    --surface: #1B2434;
+    --surface-2: #253247;
+    --ink: #F1F4F8;
+    --ink-muted: #9AA6B8;
+    --cabinet: #0D1A2B;
+    --accent: #FF6F4F;
+    --bath: #32A3B8;
+    --good: #39C082;
+    --danger: #F05446;
+    --border: rgba(241, 244, 248, 0.12);
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: var(--cabinet);
+  color: #FFF;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 4px solid var(--accent);
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.best-pill {
+  background: rgba(255,255,255,0.18);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ステータスバー */
+.hud {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+}
+
+.hud-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.hud-val {
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+/* 筐体ガラスエリア */
+.machine-card {
+  background: var(--surface);
+  border: 3px solid var(--cabinet);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.status-banner {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-align: center;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #DCEEF4;
+  border: 2px solid var(--border);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+/* コントロールパネル */
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 8px;
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: none;
+  border-radius: 16px;
+  min-height: 64px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.06s ease;
+}
+
+.ctrl-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-move {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  box-shadow: 0 4px 0 var(--surface-2);
+}
+
+.btn-drop {
+  background: linear-gradient(180deg, #FF774B 0%, #E84A22 100%);
+  color: #FFF;
+  box-shadow: 0 5px 0 #A82E10;
+}
+
+/* モーダル */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 18, 28, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 390px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.modal-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--bath);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="topbar-title">🕹️ 落ち武者UFOキャッチャー</h1>
+  <span class="best-pill" id="bestPill">連続入浴 最高0回</span>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">のこりチャンス</div>
+      <div class="hud-val" id="triesVal">♨️♨️♨️</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">今の汚れ度</div>
+      <div class="hud-val" id="dirtLevelVal">Lv.1</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">入浴成功</div>
+      <div class="hud-val" id="clearVal">0回</div>
+    </div>
+  </div>
+
+  <section class="machine-card">
+    <div class="status-banner" id="statusBanner">◀️ ▶️ で狙って、⬇️ で落ち武者をキャッチ！</div>
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="480" height="360"></canvas>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="ctrl-btn btn-move" id="btnLeft" type="button">
+      <span>◀️</span>
+      <span style="font-size:0.75rem;">ひだり</span>
+    </button>
+    <button class="ctrl-btn btn-drop" id="btnDrop" type="button">
+      <span>⬇️ つかむ！</span>
+      <span style="font-size:0.75rem;">アーム降下</span>
+    </button>
+    <button class="ctrl-btn btn-move" id="btnRight" type="button">
+      <span>▶️</span>
+      <span style="font-size:0.75rem;">みぎ</span>
+    </button>
+  </div>
+</main>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">✨</div>
+    <h2 class="modal-title" id="modalTitle">きれいさっぱり！</h2>
+    <p class="modal-desc" id="modalDesc"></p>
+    <button class="primary-btn" id="modalBtn" type="button">次の落ち武者へ！</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY_BEST = "oufo_best";
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const W = 480;
+  const H = 360;
+  const FLOOR_Y = 310;
+  const BATH_X = 355;
+  const BATH_W = 110;
+  const BATH_Y = 248;
+
+  let tries = 3;
+  let fails = 0; // 0 -> Lv1, 1 -> Lv2, 2 -> Lv3, 3 -> Game Over
+  let clears = 0;
+  let audioCtx = null;
+
+  // クレーン状態
+  const crane = {
+    x: 150,
+    y: 52,
+    minX: 55,
+    maxX: 330,
+    open: 1.0, // 1=開, 0=閉
+    state: "idle", // idle, down, grab, up, carry, drop, return
+    grabbed: false,
+    slipAtY: 0,
+    willSlip: false
+  };
+
+  // 落ち武者状態
+  const samurai = {
+    x: 180,
+    y: FLOOR_Y - 38,
+    baseY: FLOOR_Y - 38,
+    vx: 0,
+    cleaned: false,
+    inBath: false,
+    splashTimer: 0
+  };
+
+  let moveDir = 0;
+  let particles = [];
+
+  function playTone(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function getBest() {
+    return Number(localStorage.getItem(KEY_BEST) || "0");
+  }
+
+  function setBest(v) {
+    localStorage.setItem(KEY_BEST, String(v));
+  }
+
+  function updateHud() {
+    const icons = "♨️".repeat(tries) + "💀".repeat(3 - tries);
+    document.getElementById("triesVal").textContent = icons;
+    const dirtLabels = ["Lv.1 ちょい汚", "Lv.2 落ち武者", "Lv.3 ドブ限界", "MAX 風呂キャン"];
+    document.getElementById("dirtLevelVal").textContent = dirtLabels[Math.min(fails, 3)];
+    document.getElementById("clearVal").textContent = `${clears}回`;
+    document.getElementById("bestPill").textContent = `連続入浴 最高${getBest()}回`;
+  }
+
+  function setBanner(txt) {
+    document.getElementById("statusBanner").textContent = txt;
+  }
+
+  function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -Math.random() * 6 - 1,
+        r: 3 + Math.random() * 4,
+        color,
+        life: 30 + Math.random() * 20
+      });
+    }
+  }
+
+  function resetRound(keepClears) {
+    if (!keepClears) {
+      clears = 0;
+    }
+    tries = 3;
+    fails = 0;
+    crane.x = 120;
+    crane.y = 52;
+    crane.open = 1.0;
+    crane.state = "idle";
+    crane.grabbed = false;
+    samurai.x = 80 + Math.random() * 190;
+    samurai.y = samurai.baseY;
+    samurai.cleaned = false;
+    samurai.inBath = false;
+    // 2回目以降は少し左右にうろうろして面白くする
+    samurai.vx = clears > 0 ? (Math.random() > 0.5 ? 1 : -1) * Math.min(2.2, 0.7 + clears * 0.3) : 0;
+    document.getElementById("overlay").classList.add("hidden");
+    setBanner("◀️ ▶️ で狙って、⬇️ で落ち武者をキャッチ！");
+    setControlsEnabled(true);
+    updateHud();
+  }
+
+  function setControlsEnabled(on) {
+    document.getElementById("btnLeft").disabled = !on;
+    document.getElementById("btnRight").disabled = !on;
+    document.getElementById("btnDrop").disabled = !on;
+  }
+
+  function showModal(emoji, title, desc, btnText, isGameOver) {
+    document.getElementById("modalEmoji").textContent = emoji;
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalDesc").innerHTML = desc;
+    const btn = document.getElementById("modalBtn");
+    btn.textContent = btnText;
+    btn.onclick = () => resetRound(!isGameOver);
+    document.getElementById("overlay").classList.remove("hidden");
+  }
+
+  function startDrop() {
+    if (crane.state !== "idle") return;
+    crane.state = "down";
+    setControlsEnabled(false);
+    setBanner("⬇️ アーム降下中…！");
+    playTone(300, 0.1);
+  }
+
+  function drawBackground() {
+    // 銭湯タイル風背景
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#D3EDF5");
+    grad.addColorStop(1, "#F7F3E9");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 富士山イラスト（壁）
+    ctx.fillStyle = "rgba(85, 145, 195, 0.25)";
+    ctx.beginPath();
+    ctx.moveTo(70, FLOOR_Y);
+    ctx.lineTo(175, 140);
+    ctx.lineTo(215, 140);
+    ctx.lineTo(320, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
+    // 雪
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.beginPath();
+    ctx.moveTo(153, 175);
+    ctx.lineTo(175, 140);
+    ctx.lineTo(215, 140);
+    ctx.lineTo(237, 175);
+    ctx.lineTo(218, 168);
+    ctx.lineTo(195, 178);
+    ctx.lineTo(172, 168);
+    ctx.closePath();
+    ctx.fill();
+
+    // 床
+    ctx.fillStyle = "#D8C8B0";
+    ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+    ctx.strokeStyle = "#B8A488";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, FLOOR_Y);
+    ctx.lineTo(W, FLOOR_Y);
+    ctx.stroke();
+
+    // 上部レール
+    ctx.fillStyle = "#2E3A4D";
+    ctx.fillRect(0, 14, W, 12);
+  }
+
+  function drawBath() {
+    // 檜風呂（右）
+    // 湯気
+    const t = Date.now() * 0.003;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const sx = BATH_X + 25 + i * 30;
+      ctx.beginPath();
+      ctx.moveTo(sx, BATH_Y - 8);
+      ctx.quadraticCurveTo(sx + Math.sin(t + i) * 8, BATH_Y - 26, sx, BATH_Y - 42);
+      ctx.stroke();
+    }
+
+    // お湯
+    ctx.fillStyle = "#48BFE3";
+    ctx.fillRect(BATH_X + 6, BATH_Y + 8, BATH_W - 12, 22);
+
+    // 檜の枠
+    ctx.fillStyle = "#C68B59";
+    ctx.strokeStyle = "#7D4E2D";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(BATH_X, BATH_Y + 14, BATH_W, FLOOR_Y - BATH_Y - 10, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // 看板
+    ctx.fillStyle = "#1F3A5F";
+    ctx.beginPath();
+    ctx.roundRect(BATH_X + 18, BATH_Y + 30, 74, 24, 6);
+    ctx.fill();
+    ctx.fillStyle = "#FFF";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("♨️ 極楽湯", BATH_X + 55, BATH_Y + 47);
+  }
+
+  function drawSamurai(x, y, dirtLv, cleaned) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const t = Date.now() * 0.005;
+
+    // 悪臭＆ハエ（汚れLvに応じて）
+    if (!cleaned && dirtLv >= 1) {
+      ctx.strokeStyle = dirtLv >= 2 ? "#7A8E38" : "#9AA65B";
+      ctx.lineWidth = 2.5;
+      for (let i = -1; i <= 1; i += 2) {
+        ctx.beginPath();
+        ctx.moveTo(i * 34, -10);
+        ctx.quadraticCurveTo(i * 38 + Math.sin(t) * 4, -26, i * 32, -40);
+        ctx.stroke();
+      }
+      // ハエ
+      if (dirtLv >= 1) {
+        ctx.fillStyle = "#222";
+        ctx.beginPath();
+        ctx.arc(-32 + Math.cos(t * 2) * 6, -34 + Math.sin(t * 2) * 5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (dirtLv >= 2) {
+        ctx.beginPath();
+        ctx.arc(34 + Math.sin(t * 2.3) * 6, -30 + Math.cos(t * 2.3) * 5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 綺麗ならキラキラ
+    if (cleaned) {
+      ctx.fillStyle = "#F4C430";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨", -36, -30 + Math.sin(t) * 3);
+      ctx.fillText("✨", 36, -34 - Math.sin(t) * 3);
+    }
+
+    // 体
+    ctx.fillStyle = cleaned ? "#2A4B7C" : (dirtLv >= 2 ? "#423933" : "#354F6B");
+    ctx.beginPath();
+    ctx.moveTo(-24, 38);
+    ctx.quadraticCurveTo(-20, 12, 0, 12);
+    ctx.quadraticCurveTo(20, 12, 24, 38);
+    ctx.closePath();
+    ctx.fill();
+
+    // ボサボサ後ろ髪（汚れ）
+    if (!cleaned && dirtLv >= 1) {
+      ctx.fillStyle = "#24201E";
+      ctx.beginPath();
+      ctx.arc(-26, -6, 9, 0, Math.PI * 2);
+      ctx.arc(26, -6, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 矢（Lv2以上）
+    if (!cleaned && dirtLv >= 2) {
+      ctx.strokeStyle = "#8C5A32";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(20, -24);
+      ctx.lineTo(44, -40);
+      ctx.stroke();
+      ctx.fillStyle = "#D9534F";
+      ctx.beginPath();
+      ctx.arc(44, -40, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 顔
+    const faceColors = ["#FAD2B4", "#E6BC9E", "#CBB3A0"];
+    ctx.fillStyle = cleaned ? "#FAD2B4" : faceColors[Math.min(dirtLv, 2)];
+    ctx.beginPath();
+    ctx.roundRect(-24, -34, 48, 48, 20);
+    ctx.fill();
+
+    // 月代
+    ctx.fillStyle = "#E8C2A4";
+    ctx.beginPath();
+    ctx.roundRect(-12, -34, 24, 12, 6);
+    ctx.fill();
+
+    // ちょんまげ
+    ctx.fillStyle = "#222021";
+    if (cleaned || dirtLv === 0) {
+      ctx.beginPath();
+      ctx.roundRect(-5, -46, 10, 14, 4);
+      ctx.fill();
+    } else {
+      // クタッとした落ち武者まげ
+      ctx.beginPath();
+      ctx.moveTo(-4, -34);
+      ctx.quadraticCurveTo(10, -46, 20, -30);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#222021";
+      ctx.stroke();
+    }
+
+    // 目
+    ctx.fillStyle = "#222021";
+    if (!cleaned && dirtLv >= 2) {
+      // 限界 ×目
+      ctx.strokeStyle = "#222021";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, -14); ctx.lineTo(-6, -8);
+      ctx.moveTo(-6, -14); ctx.lineTo(-14, -8);
+      ctx.moveTo(6, -14); ctx.lineTo(14, -8);
+      ctx.moveTo(14, -14); ctx.lineTo(6, -8);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-10, -11, 3.5, 0, Math.PI * 2);
+      ctx.arc(10, -11, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 顔の汚れ
+    if (!cleaned && dirtLv >= 1) {
+      ctx.fillStyle = "rgba(90, 68, 50, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(12, -2, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 口
+    ctx.strokeStyle = "#222021";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (cleaned) {
+      ctx.arc(0, -1, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+    } else {
+      ctx.arc(0, 6, 6, 1.15 * Math.PI, 1.85 * Math.PI);
+    }
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCrane() {
+    // ワイヤー
+    ctx.strokeStyle = "#4A5568";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(crane.x, 26);
+    ctx.lineTo(crane.x, crane.y);
+    ctx.stroke();
+
+    // 台車
+    ctx.fillStyle = "#E84A22";
+    ctx.beginPath();
+    ctx.roundRect(crane.x - 18, 12, 36, 16, 6);
+    ctx.fill();
+
+    // アーム本体
+    ctx.fillStyle = "#2E3A4D";
+    ctx.beginPath();
+    ctx.arc(crane.x, crane.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 左右のアーム爪
+    const spread = 10 + crane.open * 22;
+    ctx.strokeStyle = "#64748B";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // 左爪
+    ctx.beginPath();
+    ctx.moveTo(crane.x - 6, crane.y + 4);
+    ctx.lineTo(crane.x - spread, crane.y + 24);
+    ctx.lineTo(crane.x - spread * 0.45, crane.y + 42);
+    ctx.stroke();
+
+    // 右爪
+    ctx.beginPath();
+    ctx.moveTo(crane.x + 6, crane.y + 4);
+    ctx.lineTo(crane.x + spread, crane.y + 24);
+    ctx.lineTo(crane.x + spread * 0.45, crane.y + 42);
+    ctx.stroke();
+  }
+
+  function update() {
+    // 左右移動
+    if (crane.state === "idle") {
+      crane.x = Math.max(crane.minX, Math.min(crane.maxX, crane.x + moveDir * 3.8));
+      // 落ち武者もステージ2以降は動く
+      if (samurai.vx !== 0) {
+        samurai.x += samurai.vx;
+        if (samurai.x < 55 || samurai.x > 295) samurai.vx *= -1;
+      }
+    } else if (crane.state === "down") {
+      crane.y += 4.5;
+      if (crane.y >= FLOOR_Y - 62) {
+        crane.y = FLOOR_Y - 62;
+        crane.state = "grab";
+      }
+    } else if (crane.state === "grab") {
+      crane.open = Math.max(0.15, crane.open - 0.12);
+      if (crane.open <= 0.16) {
+        const dist = Math.abs(crane.x - samurai.x);
+        if (dist <= 28) {
+          crane.grabbed = true;
+          // 中心に近いほどしっかり掴める！少しズレてると途中で落ちるスリル
+          crane.willSlip = dist > 18 && Math.random() < 0.7;
+          crane.slipAtY = 120 + Math.random() * 60;
+          setBanner("⤴️ つかんだ！！持ち上げろ！！");
+          playTone(520, 0.12);
+        } else {
+          crane.grabbed = false;
+          setBanner("スカッ… 外した！！");
+          playTone(180, 0.2);
+        }
+        crane.state = "up";
+      }
+    } else if (crane.state === "up") {
+      crane.y -= 3.5;
+      if (crane.grabbed) {
+        samurai.x = crane.x;
+        samurai.y = crane.y + 42;
+        if (crane.willSlip && crane.y <= crane.slipAtY) {
+          crane.grabbed = false;
+          crane.open = 0.9;
+          setBanner("😱 あっ！！手が滑った！！");
+          playTone(150, 0.25);
+        }
+      }
+      if (!crane.grabbed && samurai.y < samurai.baseY) {
+        samurai.y = Math.min(samurai.baseY, samurai.y + 7);
+      }
+      if (crane.y <= 52) {
+        crane.y = 52;
+        if (crane.grabbed) {
+          crane.state = "carry";
+          setBanner("♨️ そのまま湯船へ運ぶぞ〜！");
+        } else {
+          handleFail();
+        }
+      }
+    } else if (crane.state === "carry") {
+      const targetX = BATH_X + BATH_W / 2;
+      if (crane.x < targetX) {
+        crane.x = Math.min(targetX, crane.x + 3.5);
+        samurai.x = crane.x;
+        samurai.y = crane.y + 42;
+      } else {
+        crane.state = "drop";
+        crane.open = 1.0;
+        playTone(620, 0.1);
+      }
+    } else if (crane.state === "drop") {
+      samurai.y += 6.5;
+      if (samurai.y >= BATH_Y + 12) {
+        samurai.y = BATH_Y + 12;
+        samurai.cleaned = true;
+        samurai.inBath = true;
+        crane.state = "done";
+        spawnParticles(samurai.x, BATH_Y + 10, "#FFFFFF", 18);
+        spawnParticles(samurai.x, BATH_Y + 10, "#48BFE3", 14);
+        playTone(880, 0.25);
+        clears++;
+        if (clears > getBest()) setBest(clears);
+        updateHud();
+        setBanner("✨ きれいさっぱり！！極楽でござる〜！");
+        setTimeout(() => {
+          showModal(
+            "✨",
+            "入浴成功！きれいさっぱり！",
+            `落ち武者をピッカピカ若武者に更生させました！<br><strong>連続成功：${clears}回目</strong>`,
+            "次の落ち武者へ！",
+            false
+          );
+        }, 700);
+      }
+    }
+
+    // 失敗で落ち武者が落下中なら着地させる
+    if (!crane.grabbed && !samurai.inBath && samurai.y < samurai.baseY) {
+      samurai.y = Math.min(samurai.baseY, samurai.y + 7);
+    }
+
+    // パーティクル更新
+    particles = particles.filter(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.25;
+      p.life--;
+      return p.life > 0;
+    });
+  }
+
+  function handleFail() {
+    tries--;
+    fails++;
+    updateHud();
+    if (tries <= 0) {
+      crane.state = "gameover";
+      setBanner("💀 3回失敗… 完全にドブ落ち武者になった！");
+      setTimeout(() => {
+        showModal(
+          "💀",
+          "風呂キャン確定…",
+          `3回ともお風呂に入れられませんでした…<br>今回の記録：<strong>${clears}回成功</strong>`,
+          "もう一回リベンジ！",
+          true
+        );
+      }, 650);
+    } else {
+      crane.state = "return";
+      setBanner(`💀 失敗！落ち武者がさらに汚くなった…（残り${tries}回）`);
+    }
+  }
+
+  function loop() {
+    if (crane.state === "return") {
+      crane.open = 1.0;
+      if (samurai.y >= samurai.baseY) {
+        crane.state = "idle";
+        setControlsEnabled(true);
+      } else {
+        samurai.y = Math.min(samurai.baseY, samurai.y + 7);
+      }
+    } else {
+      update();
+    }
+
+    drawBackground();
+    drawBath();
+    drawSamurai(samurai.x, samurai.y, fails, samurai.cleaned);
+    drawCrane();
+
+    for (const p of particles) {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // ボタン操作（長押し対応）
+  const btnLeft = document.getElementById("btnLeft");
+  const btnRight = document.getElementById("btnRight");
+  const btnDrop = document.getElementById("btnDrop");
+
+  function bindHold(el, dir) {
+    const start = (e) => { e.preventDefault(); moveDir = dir; };
+    const stop = () => { if (moveDir === dir) moveDir = 0; };
+    el.addEventListener("pointerdown", start);
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointerleave", stop);
+    el.addEventListener("pointercancel", stop);
+  }
+
+  bindHold(btnLeft, -1);
+  bindHold(btnRight, 1);
+  btnDrop.addEventListener("click", startDrop);
+
+  resetRound(false);
+  loop();
+})();
+</script>
+</body>
+</html>
