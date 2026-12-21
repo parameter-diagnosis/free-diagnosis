@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>あきこのお芋ほりアトラクション 〜焼き芋パーク〜</title>
+<style>
+  :root {
+    --bg: #fff7eb;
+    --card: #ffffff;
+    --ink: #2b1628;
+    --muted: #6f5268;
+    --imo: #8e2462;
+    --imo-dark: #5b113d;
+    --gold: #f59e0b;
+    --gold-bright: #ffd166;
+    --leaf: #2e8b57;
+    --sky: #ffe8c8;
+    --border: #ecd7c3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, #ffefd8 0%, #fff8ef 100%);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 10px 12px calc(18px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--imo-dark);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(91,17,61,0.22);
+  }
+  .title-area h1 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 800;
+  }
+  .title-area .sub {
+    font-size: 11px;
+    color: var(--gold-bright);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hud-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 7px 10px;
+    text-align: center;
+  }
+  .hud-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .hud-val { font-size: 18px; font-weight: 900; color: var(--imo-dark); line-height: 1.2; }
+  .hud-val.gold { color: #c96a00; }
+  .stage-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 2px solid var(--imo);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--imo-dark);
+  }
+  .fever-badge {
+    background: linear-gradient(90deg, #ff6b00, #ffb703);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    display: none;
+    animation: pulse 0.5s infinite alternate;
+  }
+  .fever-badge.on { display: inline-block; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .playfield {
+    position: relative;
+    background: var(--card);
+    border: 3px solid var(--imo-dark);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(91,17,61,0.14);
+    min-height: 360px;
+  }
+  canvas#coasterCanvas {
+    display: block;
+    width: 100%;
+    height: 360px;
+    touch-action: none;
+    background: linear-gradient(180deg, #ffdfb5 0%, #ffeec9 34%, #8d5524 34%, #6e3f18 100%);
+  }
+  .coaster-controls {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 8px;
+    padding: 10px;
+    background: #fff5e6;
+    border-top: 2px solid var(--border);
+  }
+  .ctrl-btn {
+    min-height: 52px;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    background: var(--imo);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--imo-dark);
+    transition: transform 0.06s;
+  }
+  .ctrl-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--imo-dark); }
+  .ctrl-btn.jump {
+    background: linear-gradient(180deg, #ffb703, #e67e00);
+    color: #2b1628;
+    box-shadow: 0 4px 0 #a35200;
+  }
+  .ctrl-btn.jump:active { box-shadow: 0 1px 0 #a35200; }
+
+  /* Stage 2: 9-hole field */
+  .field-stage {
+    display: none;
+    padding: 12px;
+    background: linear-gradient(180deg, #e7f6dc 0%, #c8e6b5 26%, #7b4b26 26%, #5c3518 100%);
+    min-height: 390px;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .field-stage.active { display: flex; }
+  .field-banner {
+    background: rgba(255,255,255,0.94);
+    border: 2px solid var(--leaf);
+    border-radius: 14px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .holes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .hole {
+    height: 92px;
+    border-radius: 18px;
+    border: 3px solid #4a2810;
+    background: radial-gradient(circle at 50% 70%, #3a1e0a 0%, #593215 70%, #6d4120 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: inset 0 5px 10px rgba(0,0,0,0.45);
+  }
+  .hole:active { transform: scale(0.95); }
+  .hole .item {
+    font-size: 36px;
+    line-height: 1;
+    transition: transform 0.12s;
+  }
+  .hole.shaking .item {
+    animation: wiggle 0.28s infinite alternate;
+  }
+  @keyframes wiggle { from { transform: rotate(-10deg) scale(1.04); } to { transform: rotate(10deg) scale(1.1); } }
+  .hole .tag {
+    font-size: 11px;
+    font-weight: 900;
+    color: #fff;
+    background: rgba(0,0,0,0.55);
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-top: 3px;
+  }
+
+  /* Stage 3: Giant Imo Pull */
+  .pull-stage {
+    display: none;
+    padding: 16px 14px;
+    min-height: 390px;
+    background: radial-gradient(circle at 50% 30%, #fff0c2 0%, #ffd08a 45%, #7c4923 45%, #552f13 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .pull-stage.active { display: flex; }
+  .pull-title {
+    background: var(--imo-dark);
+    color: var(--gold-bright);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .giant-imo-box {
+    position: relative;
+    width: 210px;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .pull-bar-wrap {
+    width: 100%;
+    max-width: 340px;
+    height: 22px;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid var(--imo-dark);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .pull-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #d81b60);
+    transition: width 0.08s;
+  }
+  .pull-btn {
+    width: 100%;
+    min-height: 58px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ff3d7f, #b80d48);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 5px 0 #700328;
+    cursor: pointer;
+  }
+  .pull-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #700328; }
+
+  /* Overlay Start / Result */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(43, 22, 40, 0.88);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .overlay-card {
+    background: #fffaf2;
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 18px 16px;
+    width: 100%;
+    max-width: 360px;
+    border: 3px solid var(--gold);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .overlay-card h2 {
+    margin: 6px 0 4px;
+    font-size: 20px;
+    color: var(--imo-dark);
+  }
+  .overlay-card p {
+    margin: 6px 0 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .rule-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .chip {
+    background: #ffe8cc;
+    color: #5b113d;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .start-btn {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #a82b73, #6d1045);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #420628;
+  }
+  .start-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #420628; }
+
+  .akiko-talk {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .float-msg {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.6);
+    pointer-events: none;
+    z-index: 9;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.35s;
+  }
+  .float-msg.show {
+    opacity: 1;
+    transform: translate(-50%, -70%);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="title-area">
+      <h1>🍠 あきこのお芋ほりアトラクション</h1>
+      <div class="sub">トロッコ × スコップ掘り × 巨大お芋引っこ抜き！</div>
+    </div>
+    <div style="font-size:24px;">🎢</div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">焼き芋スコア</div>
+      <div class="hud-val gold" id="scoreVal">0</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">のこり時間</div>
+      <div class="hud-val" id="timeVal">45</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">自己ベスト</div>
+      <div class="hud-val" id="bestVal">0</div>
+    </div>
+  </div>
+
+  <div class="stage-pill">
+    <span id="stageName">🎢 第1部：お芋トロッコ・コースター</span>
+    <span class="fever-badge" id="feverBadge">🔥 焼き芋フィーバー 2倍！</span>
+  </div>
+
+  <div class="playfield" id="playfield">
+    <div class="float-msg" id="floatMsg"></div>
+
+    <!-- Stage 1 -->
+    <div id="coasterWrap">
+      <canvas id="coasterCanvas" width="520" height="360"></canvas>
+      <div class="coaster-controls">
+        <button class="ctrl-btn" id="leftBtn" type="button">◀ ひだり</button>
+        <button class="ctrl-btn jump" id="jumpBtn" type="button">🦘 ジャンプ！</button>
+        <button class="ctrl-btn" id="rightBtn" type="button">みぎ ▶</button>
+      </div>
+    </div>
+
+    <!-- Stage 2 -->
+    <div class="field-stage" id="fieldStage">
+      <div class="field-banner">
+        <span style="font-size:22px;">🌱</span>
+        <span>揺れる葉っぱをタップして芋掘り！おじゃま石田＆まさおは避けてね！</span>
+      </div>
+      <div class="holes-grid" id="holesGrid"></div>
+      <div style="text-align:center;color:#fff;font-size:12px;font-weight:800;">コンボで焼き芋ボーナスUP！</div>
+    </div>
+
+    <!-- Stage 3 -->
+    <div class="pull-stage" id="pullStage">
+      <div class="pull-title">💪 フィニッシュ！巨大お芋を引っこ抜け！</div>
+      <div class="giant-imo-box" id="giantImoBox">
+        <svg id="giantSvg" width="180" height="160" viewBox="0 0 180 160">
+          <!-- Leaves -->
+          <path d="M90 55 C65 20, 35 28, 52 58 Z" fill="#2e8b57" stroke="#1b5e38" stroke-width="3"/>
+          <path d="M90 55 C115 16, 145 28, 128 58 Z" fill="#3cb371" stroke="#1b5e38" stroke-width="3"/>
+          <path d="M90 55 C80 12, 100 12, 90 55 Z" fill="#48c774" stroke="#1b5e38" stroke-width="3"/>
+          <!-- Giant Sweet Potato -->
+          <ellipse id="imoBody" cx="90" cy="112" rx="52" ry="38" fill="#8e2462" stroke="#4a0d31" stroke-width="4"/>
+          <ellipse cx="75" cy="100" rx="14" ry="8" fill="#c24c91" opacity="0.55"/>
+          <circle cx="110" cy="120" r="3" fill="#ffd166"/>
+          <circle cx="65" cy="118" r="2.5" fill="#ffd166"/>
+        </svg>
+      </div>
+      <div class="pull-bar-wrap"><div class="pull-bar" id="pullBar"></div></div>
+      <button class="pull-btn" id="pullBtn" type="button">🍠 連打で引っこ抜く！！</button>
+    </div>
+
+    <!-- Start / Result Overlay -->
+    <div class="overlay" id="overlay">
+      <div class="overlay-card" id="overlayCard">
+        <div id="akikoAvatar"></div>
+        <h2 id="ovTitle">あきこの焼き芋パークへようこそ！</h2>
+        <p id="ovDesc">お芋大好きなあきこと一緒に、3つのアトラクションで焼き芋を大収穫しよう！</p>
+        <div class="rule-chips" id="ovChips">
+          <span class="chip">🎢 ①トロッコで収穫</span>
+          <span class="chip">🌱 ②畑でコンボ掘り</span>
+          <span class="chip">💪 ③巨大芋スポーン！</span>
+        </div>
+        <button class="start-btn" id="startBtn" type="button">🍠 アトラクションに出発！</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="akiko-talk">
+    <div id="akikoMini"></div>
+    <div id="talkText">あきこ「きょうは甘〜い焼き芋を山ほど掘るぞ〜っ！」</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const BEST_KEY = "akiko_imo_park_best_v1";
+  let best = Number(localStorage.getItem(BEST_KEY) || "0");
+  document.getElementById("bestVal").textContent = best.toLocaleString();
+
+  // Cute SVG of Akiko (light brown wavy long hair with bangs, red long-sleeve top, houndstooth mini skirt vibe)
+  function akikoSvg(size = 76) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#ffe3b8" stroke="#8e2462" stroke-width="3"/>
+      <!-- Back wavy brown hair -->
+      <path d="M22 44 Q16 74 28 86 L72 86 Q84 74 78 44 Q74 16 50 16 Q26 16 22 44 Z" fill="#9c6239"/>
+      <!-- Red top -->
+      <path d="M28 86 Q32 68 50 68 Q68 68 72 86 Z" fill="#d92638"/>
+      <!-- Face -->
+      <circle cx="50" cy="48" r="20" fill="#ffe0c8"/>
+      <!-- Bangs -->
+      <path d="M30 44 Q38 26 50 28 Q62 26 70 44 Q60 35 50 38 Q40 35 30 44 Z" fill="#a86b3e"/>
+      <!-- Eyes & rosy cheeks -->
+      <circle cx="42" cy="48" r="2.8" fill="#2b1628"/>
+      <circle cx="58" cy="48" r="2.8" fill="#2b1628"/>
+      <circle cx="37" cy="53" r="3.2" fill="#ff9aa2" opacity="0.7"/>
+      <circle cx="63" cy="53" r="3.2" fill="#ff9aa2" opacity="0.7"/>
+      <!-- Big smile -->
+      <path d="M43 55 Q50 62 57 55" fill="none" stroke="#b8324c" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Tiny sweet potato badge -->
+      <ellipse cx="75" cy="75" rx="9" ry="6" transform="rotate(-25 75 75)" fill="#8e2462" stroke="#ffd166" stroke-width="2"/>
+    </svg>`;
+  }
+  document.getElementById("akikoAvatar").innerHTML = akikoSvg(82);
+  document.getElementById("akikoMini").innerHTML = akikoSvg(46);
+
+  // Safe WebAudio
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function tone(freq, dur = 0.08, type = "sine", vol = 0.09) {
+    if (!AudioCtx) return;
+    try {
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  const scoreEl = document.getElementById("scoreVal");
+  const timeEl = document.getElementById("timeVal");
+  const stageNameEl = document.getElementById("stageName");
+  const feverEl = document.getElementById("feverBadge");
+  const talkEl = document.getElementById("talkText");
+  const floatEl = document.getElementById("floatMsg");
+  const overlay = document.getElementById("overlay");
+
+  const coasterWrap = document.getElementById("coasterWrap");
+  const fieldStage = document.getElementById("fieldStage");
+  const pullStage = document.getElementById("pullStage");
+
+  let score = 0;
+  let combo = 0;
+  let timeLeft = 45;
+  let stage = 0; // 1=coaster, 2=field, 3=pull
+  let running = false;
+  let timerId = null;
+  let rafId = null;
+
+  function showFloat(txt) {
+    floatEl.textContent = txt;
+    floatEl.classList.add("show");
+    clearTimeout(showFloat._t);
+    showFloat._t = setTimeout(() => floatEl.classList.remove("show"), 420);
+  }
+
+  function addScore(pts, msg) {
+    const mult = combo >= 8 ? 2 : 1;
+    score = Math.max(0, score + pts * mult);
+    scoreEl.textContent = score.toLocaleString();
+    if (combo >= 8) feverEl.classList.add("on");
+    else feverEl.classList.remove("on");
+    if (msg) showFloat(msg);
+  }
+
+  // ===== STAGE 1: COASTER =====
+  const canvas = document.getElementById("coasterCanvas");
+  const ctx = canvas.getContext("2d");
+  const lanes = [105, 260, 415];
+  let playerLane = 1;
+  let jumpY = 0;
+  let jumpVel = 0;
+  let items = [];
+  let spawnTick = 0;
+  let trackOffset = 0;
+
+  function moveLane(dir) {
+    if (!running || stage !== 1) return;
+    playerLane = Math.max(0, Math.min(2, playerLane + dir));
+    tone(420, 0.04, "triangle", 0.06);
+  }
+  function doJump() {
+    if (!running || stage !== 1) return;
+    if (jumpY === 0) {
+      jumpVel = -13.5;
+      tone(580, 0.09, "sine", 0.08);
+    }
+  }
+  document.getElementById("leftBtn").addEventListener("click", () => moveLane(-1));
+  document.getElementById("rightBtn").addEventListener("click", () => moveLane(1));
+  document.getElementById("jumpBtn").addEventListener("click", doJump);
+
+  // Swipe support on canvas
+  let touchX = null;
+  canvas.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  canvas.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 25) moveLane(dx > 0 ? 1 : -1);
+    else doJump();
+    touchX = null;
+  }, { passive: true });
+
+  function spawnCoasterItem() {
+    const r = Math.random();
+    let kind = "imo"; // +120
+    if (r < 0.16) kind = "gold"; // +350
+    else if (r < 0.40) kind = "rock"; // obstacle
+    items.push({
+      lane: Math.floor(Math.random() * 3),
+      y: 118,
+      kind,
+      hit: false
+    });
+  }
+
+  function updateCoaster() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Sky & Sun & Mountains
+    ctx.fillStyle = "#ffe5b8";
+    ctx.fillRect(0, 0, 520, 122);
+    ctx.fillStyle = "#ff9f1c";
+    ctx.beginPath(); ctx.arc(450, 48, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#52b788";
+    ctx.beginPath(); ctx.moveTo(0, 122); ctx.lineTo(130, 55); ctx.lineTo(270, 122); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(210, 122); ctx.lineTo(360, 48); ctx.lineTo(520, 122); ctx.fill();
+
+    // Soil field
+    ctx.fillStyle = "#7a4419";
+    ctx.fillRect(0, 122, 520, 238);
+
+    // 3 Rail Tracks (perspective lines)
+    trackOffset = (trackOffset + 6) % 30;
+    for (let i = 0; i < 3; i++) {
+      const topX = 180 + i * 80;
+      const botX = lanes[i];
+      ctx.strokeStyle = "#4a2508";
+      ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(topX, 122); ctx.lineTo(botX, 360); ctx.stroke();
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 18]);
+      ctx.lineDashOffset = -trackOffset;
+      ctx.beginPath(); ctx.moveTo(topX, 122); ctx.lineTo(botX, 360); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Jump physics
+    if (jumpY < 0 || jumpVel < 0) {
+      jumpY += jumpVel;
+      jumpVel += 0.85;
+      if (jumpY >= 0) { jumpY = 0; jumpVel = 0; }
+    }
+
+    // Spawn & move items
+    spawnTick++;
+    if (spawnTick % 24 === 0) spawnCoasterItem();
+
+    const pX = lanes[playerLane];
+    const pY = 300 + jumpY;
+
+    for (const it of items) {
+      it.y += 5.4;
+      const t = (it.y - 122) / (360 - 122);
+      const topX = 180 + it.lane * 80;
+      const x = topX + (lanes[it.lane] - topX) * t;
+      const scale = 0.45 + t * 0.75;
+
+      ctx.save();
+      ctx.translate(x, it.y);
+      ctx.scale(scale, scale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "36px sans-serif";
+      if (it.kind === "imo") ctx.fillText("🍠", 0, 0);
+      else if (it.kind === "gold") ctx.fillText("✨", 0, -14), ctx.fillText("🍠", 0, 4);
+      else ctx.fillText("🪨", 0, 0);
+      ctx.restore();
+
+      if (!it.hit && it.y > 268 && it.y < 328 && it.lane === playerLane) {
+        if (it.kind === "rock") {
+          if (jumpY > -24) {
+            it.hit = true;
+            combo = 0;
+            addScore(-80, "イタッ！🪨");
+            talkEl.textContent = "あきこ「うわっ！石だ〜！ジャンプで避けよ！」";
+            tone(160, 0.16, "sawtooth", 0.08);
+          }
+        } else {
+          it.hit = true;
+          combo++;
+          const pts = it.kind === "gold" ? 350 : 120;
+          addScore(pts, it.kind === "gold" ? "黄金お芋！+350✨" : "お芋GET！🍠");
+          talkEl.textContent = it.kind === "gold" ? "あきこ「キャー！黄金のスイートポテトだぁ！」" : "あきこ「おいしそうなお芋がいっぱい！」";
+          tone(it.kind === "gold" ? 880 : 660, 0.08, "triangle", 0.08);
+        }
+      }
+    }
+    items = items.filter(it => it.y < 375 && !it.hit);
+
+    // Draw Cart + Akiko
+    ctx.save();
+    ctx.translate(pX, pY);
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath(); ctx.ellipse(0, 30 - jumpY, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
+    // Cart body
+    ctx.fillStyle = "#d92638";
+    ctx.strokeStyle = "#4a0d31";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-34, -4, 68, 30, 8); ctx.fill(); ctx.stroke();
+    // Akiko head in cart
+    ctx.fillStyle = "#9c6239";
+    ctx.beginPath(); ctx.arc(0, -18, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffe0c8";
+    ctx.beginPath(); ctx.arc(0, -16, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#a86b3e";
+    ctx.beginPath(); ctx.arc(0, -21, 15, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#2b1628";
+    ctx.beginPath(); ctx.arc(-5, -16, 2.2, 0, Math.PI * 2); ctx.arc(5, -16, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#b8324c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -13, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.restore();
+
+    if (running && stage === 1) rafId = requestAnimationFrame(updateCoaster);
+  }
+
+  // ===== STAGE 2: 9-HOLE FIELD =====
+  const holesGrid = document.getElementById("holesGrid");
+  let holeStates = [];
+  let holeLoopId = null;
+
+  function initField() {
+    holesGrid.innerHTML = "";
+    holeStates = [];
+    for (let i = 0; i < 9; i++) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "hole";
+      el.innerHTML = `<div class="item">🌱</div><div class="tag">葉っぱ</div>`;
+      el.addEventListener("click", () => tapHole(i));
+      holesGrid.appendChild(el);
+      holeStates.push({ el, kind: "leaf", timer: 0 });
+    }
+  }
+
+  function refreshHoles() {
+    if (!running || stage !== 2) return;
+    const activeCount = holeStates.filter(h => h.kind !== "leaf").length;
+    if (activeCount < 4) {
+      const candidates = holeStates.filter(h => h.kind === "leaf");
+      if (candidates.length) {
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const r = Math.random();
+        if (r < 0.48) {
+          pick.kind = "imo";
+          pick.el.classList.add("shaking");
+          pick.el.innerHTML = `<div class="item">🍠</div><div class="tag">掘れっ！</div>`;
+        } else if (r < 0.72) {
+          pick.kind = "gold";
+          pick.el.classList.add("shaking");
+          pick.el.innerHTML = `<div class="item">🧁</div><div class="tag">極上芋！</div>`;
+        } else {
+          pick.kind = "ishida";
+          pick.el.classList.remove("shaking");
+          pick.el.innerHTML = `<div class="item">🥷</div><div class="tag">石田トラップ</div>`;
+        }
+        setTimeout(() => {
+          if (pick.kind !== "leaf") {
+            pick.kind = "leaf";
+            pick.el.classList.remove("shaking");
+            pick.el.innerHTML = `<div class="item">🌱</div><div class="tag">葉っぱ</div>`;
+          }
+        }, 1250);
+      }
+    }
+    holeLoopId = setTimeout(refreshHoles, 380);
+  }
+
+  function tapHole(i) {
+    if (!running || stage !== 2) return;
+    const h = holeStates[i];
+    if (h.kind === "leaf") return;
+    if (h.kind === "ishida") {
+      combo = 0;
+      addScore(-120, "石田が出た！💦");
+      talkEl.textContent = "あきこ「ちょっ、石田くん！お芋に紛れないで〜！」";
+      tone(150, 0.16, "sawtooth", 0.08);
+    } else {
+      combo++;
+      const pts = h.kind === "gold" ? 400 : 180;
+      addScore(pts, h.kind === "gold" ? "極上スイートポテト！+400✨" : "スポッと収穫！🍠");
+      talkEl.textContent = "あきこ「すごい！土の中からゴロゴロ出てくる〜！」";
+      tone(h.kind === "gold" ? 920 : 700, 0.08, "triangle", 0.08);
+    }
+    h.kind = "leaf";
+    h.el.classList.remove("shaking");
+    h.el.innerHTML = `<div class="item">🌱</div><div class="tag">葉っぱ</div>`;
+  }
+
+  // ===== STAGE 3: GIANT IMO PULL =====
+  let pullProgress = 0;
+  let pulledCount = 0;
+  const pullBar = document.getElementById("pullBar");
+  const giantSvg = document.getElementById("giantSvg");
+
+  function doPull() {
+    if (!running || stage !== 3) return;
+    pullProgress += 14;
+    tone(480 + pullProgress * 3, 0.05, "triangle", 0.08);
+    giantSvg.style.transform = `translateY(${-Math.min(18, pullProgress * 0.18)}px) rotate(${(Math.random() - 0.5) * 8}deg)`;
+    if (pullProgress >= 100) {
+      pullProgress = 0;
+      pulledCount++;
+      combo += 2;
+      addScore(500, `スポーン！！巨大芋 #${pulledCount} 🍠✨`);
+      talkEl.textContent = "あきこ「スポーンッ！！めちゃくちゃデッカい焼き芋できた〜！」";
+      tone(980, 0.14, "sine", 0.1);
+    }
+    pullBar.style.width = `${pullProgress}%`;
+  }
+  document.getElementById("pullBtn").addEventListener("click", doPull);
+  document.getElementById("giantImoBox").addEventListener("click", doPull);
+
+  // ===== GAME FLOW =====
+  function switchStage(s) {
+    stage = s;
+    coasterWrap.style.display = s === 1 ? "block" : "none";
+    fieldStage.classList.toggle("active", s === 2);
+    pullStage.classList.toggle("active", s === 3);
+    if (s === 1) {
+      stageNameEl.textContent = "🎢 第1部：お芋トロッコ・コースター";
+      talkEl.textContent = "あきこ「トロッコ出発〜！石はジャンプで飛び越えてね！」";
+      rafId = requestAnimationFrame(updateCoaster);
+    } else if (s === 2) {
+      stageNameEl.textContent = "🌱 第2部：ほくほく畑スコップ掘り";
+      talkEl.textContent = "あきこ「農園に到着！揺れてる葉っぱをタップして掘りまくるぞ〜！」";
+      initField();
+      refreshHoles();
+    } else if (s === 3) {
+      stageNameEl.textContent = "💪 最終決戦：巨大お芋引っこ抜き！";
+      talkEl.textContent = "あきこ「ラストは巨大お芋！ボタン連打でスポーンと抜こう！」";
+    }
+  }
+
+  function finishGame() {
+    running = false;
+    clearInterval(timerId);
+    clearTimeout(holeLoopId);
+    cancelAnimationFrame(rafId);
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+      document.getElementById("bestVal").textContent = best.toLocaleString();
+    }
+
+    let rank = "🍠 お芋見習い";
+    if (score >= 5000) rank = "👑 伝説の焼き芋プリンセスあきこ！";
+    else if (score >= 3000) rank = "🔥 大行列！焼き芋屋台マスター";
+    else if (score >= 1500) rank = "✨ ほくほくスイートポテト名人";
+
+    document.getElementById("ovTitle").textContent = `大収穫！ ${score.toLocaleString()}点`;
+    document.getElementById("ovDesc").innerHTML = `称号：<strong>${rank}</strong><br>巨大お芋も <strong>${pulledCount}本</strong> スポーンと引っこ抜いたよ！`;
+    document.getElementById("ovChips").innerHTML = `<span class="chip">🏆 ベスト：${best.toLocaleString()}点</span><span class="chip">🍠 あきこ大満足！</span>`;
+    document.getElementById("startBtn").textContent = "🎢 もう1回あそぶ！";
+    overlay.classList.remove("hidden");
+  }
+
+  function startGame() {
+    score = 0; combo = 0; timeLeft = 45;
+    pullProgress = 0; pulledCount = 0;
+    items = []; playerLane = 1; jumpY = 0; jumpVel = 0;
+    scoreEl.textContent = "0";
+    timeEl.textContent = "45";
+    pullBar.style.width = "0%";
+    feverEl.classList.remove("on");
+    overlay.classList.add("hidden");
+    running = true;
+    switchStage(1);
+
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      timeLeft--;
+      timeEl.textContent = String(timeLeft);
+      if (timeLeft === 25) switchStage(2);
+      else if (timeLeft === 10) switchStage(3);
+      else if (timeLeft <= 0) finishGame();
+    }, 1000);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+})();
+</script>
+</body>
+</html>
