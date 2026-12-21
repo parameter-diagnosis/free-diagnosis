@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>あきこのお芋ボウリング 〜焼き芋ストライク〜</title>
+<style>
+  :root {
+    --bg: #fff5e6;
+    --ink: #2b1628;
+    --imo: #8e2462;
+    --imo-dark: #4f0e34;
+    --gold: #f59e0b;
+    --border: #e9d2bd;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, #ffe7c4 0%, #fff8ef 100%);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 10px calc(16px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--imo-dark);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+  .header h1 { margin: 0; font-size: 15px; font-weight: 900; }
+  .header .sub { font-size: 11px; color: #ffd166; font-weight: 700; }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .hbox {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 5px 6px;
+    text-align: center;
+  }
+  .hbox .lbl { font-size: 10px; color: #7a5c73; font-weight: 800; }
+  .hbox .val { font-size: 16px; font-weight: 900; color: var(--imo-dark); }
+  .hbox .val.gold { color: #d97706; }
+
+  .lane-wrap {
+    position: relative;
+    background: #2b1628;
+    border: 3px solid var(--imo-dark);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(79,14,52,0.22);
+  }
+  canvas#lane {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 360 / 450;
+    touch-action: none;
+  }
+  .cutin {
+    position: absolute;
+    left: 14px; right: 14px; top: 38%;
+    background: linear-gradient(90deg, #ff6b00, #d81b60);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 2px solid #ffd166;
+    text-align: center;
+    z-index: 9;
+    display: none;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+  }
+  .cutin.show { display: block; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 7px;
+  }
+  .cbtn {
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: var(--imo);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 var(--imo-dark);
+    cursor: pointer;
+  }
+  .cbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--imo-dark); }
+  .cbtn.throw { background: linear-gradient(180deg, #ffb703, #e67e00); color: #2b1628; box-shadow: 0 4px 0 #9a4d00; }
+
+  .mega-btn {
+    width: 100%;
+    min-height: 44px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 900;
+    background: #d8c8d4;
+    color: #6b5365;
+    cursor: pointer;
+  }
+  .mega-btn.ready {
+    background: linear-gradient(180deg, #ff6b00, #d81b60);
+    color: #fff;
+    box-shadow: 0 4px 0 #7a0830;
+    animation: pulse 0.55s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.03); } }
+
+  .talk {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(36, 18, 34, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .ov-card {
+    background: #fffaf2;
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    padding: 16px 14px;
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+  }
+  .ov-card h2 { margin: 6px 0 4px; font-size: 19px; color: var(--imo-dark); }
+  .ov-card p { margin: 4px 0 12px; font-size: 12px; color: #6b5365; line-height: 1.5; font-weight: 600; }
+  .start-btn {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #a82b73, #6d1045);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #3f0525;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>🎳 あきこのお芋ボウリング</h1>
+      <div class="sub">焼き釜加速 × 風カーブ × おじゃま石田 × 巨大メガ芋！</div>
+    </div>
+    <div style="font-size:22px;">🍠</div>
+  </div>
+
+  <div class="hud">
+    <div class="hbox">
+      <div class="lbl">フレーム</div>
+      <div class="val" id="frameVal">1/5</div>
+    </div>
+    <div class="hbox">
+      <div class="lbl">投球</div>
+      <div class="val" id="shotVal">1投目</div>
+    </div>
+    <div class="hbox">
+      <div class="lbl">スコア</div>
+      <div class="val gold" id="scoreVal">0</div>
+    </div>
+    <div class="hbox">
+      <div class="lbl">ベスト</div>
+      <div class="val" id="bestVal">0</div>
+    </div>
+  </div>
+
+  <div class="lane-wrap">
+    <canvas id="lane" width="360" height="450"></canvas>
+    <div class="cutin" id="cutin">🎳 ストライク！！🍠✨</div>
+    <div class="overlay" id="overlay">
+      <div class="ov-card">
+        <div id="akikoOv"></div>
+        <h2 id="ovTitle">お芋ボウリングへようこそ！</h2>
+        <p id="ovDesc">10本の「🍠お芋ピン」をなぎ倒せ！<br>画面を上へスワイプ（またはボタン）で投球！<br>🔥焼き釜ゾーンで加速、🥷石田もろとも倒すと+200点！</p>
+        <button class="start-btn" id="startBtn" type="button">🎳 5フレーム勝負スタート！</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="cbtn" id="btnLeft" type="button">◀ 左へ</button>
+    <button class="cbtn throw" id="btnThrow" type="button">🍠 投げる！</button>
+    <button class="cbtn" id="btnRight" type="button">右へ ▶</button>
+  </div>
+
+  <button class="mega-btn" id="megaBtn" type="button" disabled>⚡ 巨大お芋メガボール（0%）</button>
+
+  <div class="talk">
+    <div id="akikoMini"></div>
+    <div id="talkText">あきこ「お芋ピン10本、ぜ〜んぶストライク狙うよっ！」</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const BEST_KEY = "akiko_imo_bowling_best_v1";
+  let best = Number(localStorage.getItem(BEST_KEY) || "0");
+  document.getElementById("bestVal").textContent = best.toLocaleString();
+
+  function akikoSvg(size = 56) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#ffe3b8" stroke="#8e2462" stroke-width="3"/>
+      <path d="M22 44 Q16 74 28 86 L72 86 Q84 74 78 44 Q74 16 50 16 Q26 16 22 44 Z" fill="#9c6239"/>
+      <path d="M28 86 Q32 68 50 68 Q68 68 72 86 Z" fill="#d92638"/>
+      <circle cx="50" cy="48" r="20" fill="#ffe0c8"/>
+      <path d="M30 44 Q38 26 50 28 Q62 26 70 44 Q60 35 50 38 Q40 35 30 44 Z" fill="#a86b3e"/>
+      <circle cx="42" cy="48" r="2.8" fill="#2b1628"/>
+      <circle cx="58" cy="48" r="2.8" fill="#2b1628"/>
+      <circle cx="37" cy="53" r="3.2" fill="#ff9aa2" opacity="0.7"/>
+      <circle cx="63" cy="53" r="3.2" fill="#ff9aa2" opacity="0.7"/>
+      <path d="M43 55 Q50 62 57 55" fill="none" stroke="#b8324c" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  document.getElementById("akikoOv").innerHTML = akikoSvg(68);
+  document.getElementById("akikoMini").innerHTML = akikoSvg(40);
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function tone(freq, dur = 0.08, type = "triangle", vol = 0.09) {
+    if (!AudioCtx) return;
+    try {
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  const canvas = document.getElementById("lane");
+  const ctx = canvas.getContext("2d");
+  const frameEl = document.getElementById("frameVal");
+  const shotEl = document.getElementById("shotVal");
+  const scoreEl = document.getElementById("scoreVal");
+  const bestEl = document.getElementById("bestVal");
+  const megaBtn = document.getElementById("megaBtn");
+  const talkEl = document.getElementById("talkText");
+  const overlay = document.getElementById("overlay");
+  const cutin = document.getElementById("cutin");
+
+  let frame = 1;
+  let shot = 1;
+  let score = 0;
+  let gauge = 0;
+  let megaArmed = false;
+  let running = false;
+  let phase = "aim"; // aim, roll, settle
+
+  // Ball state
+  let ball = { x: 180, y: 392, vx: 0, vy: 0, r: 17, fire: false };
+  // Pins (10 sweet potato pins in 4 rows)
+  let pins = [];
+  // Lane gimmicks
+  let fireZone = { x: 140, y: 230, w: 80, h: 46 };
+  let windZone = { x: 75, y: 165, w: 210, h: 38, dir: 1 };
+  let ishida = { x: 180, y: 145, dir: 1, hit: false };
+
+  function resetPins() {
+    pins = [];
+    const rows = [
+      [{ dx: 0, dy: 0 }],
+      [{ dx: -22, dy: -24 }, { dx: 22, dy: -24 }],
+      [{ dx: -44, dy: -48 }, { dx: 0, dy: -48 }, { dx: 44, dy: -48 }],
+      [{ dx: -66, dy: -72 }, { dx: -22, dy: -72 }, { dx: 22, dy: -72 }, { dx: 66, dy: -72 }],
+    ];
+    for (const r of rows) {
+      for (const p of r) {
+        pins.push({
+          x: 180 + p.dx,
+          y: 112 + p.dy,
+          vx: 0, vy: 0, rot: 0,
+          down: false
+        });
+      }
+    }
+    ishida = { x: 180, y: 148, dir: Math.random() < 0.5 ? 1 : -1, hit: false };
+    fireZone = { x: 80 + Math.random() * 120, y: 235, w: 84, h: 44 };
+    windZone = { x: 68, y: 170, w: 224, h: 36, dir: Math.random() < 0.5 ? 1 : -1 };
+  }
+
+  function updateHud() {
+    frameEl.textContent = `${frame}/5`;
+    shotEl.textContent = `${shot}投目`;
+    scoreEl.textContent = score.toLocaleString();
+    if (gauge >= 100 && phase === "aim" && running) {
+      megaBtn.disabled = false;
+      megaBtn.classList.add("ready");
+      megaBtn.textContent = megaArmed ? "🔥 メガボール装填中！！投げて！" : "⚡ 巨大お芋メガボールを使う！";
+    } else {
+      megaBtn.disabled = true;
+      megaBtn.classList.remove("ready");
+      megaBtn.textContent = `⚡ 巨大お芋メガボール（${Math.min(100, Math.floor(gauge))}%）`;
+    }
+  }
+
+  megaBtn.addEventListener("click", () => {
+    if (!running || phase !== "aim" || gauge < 100) return;
+    megaArmed = true;
+    ball.r = 32;
+    tone(880, 0.12, "sine", 0.1);
+    talkEl.textContent = "あきこ「巨大スイートポテト・メガボール装填完了っ！⚡」";
+    updateHud();
+  });
+
+  function showCutin(txt) {
+    cutin.textContent = txt;
+    cutin.classList.add("show");
+    setTimeout(() => cutin.classList.remove("show"), 950);
+  }
+
+  function throwBall(vx = 0, vy = -11.5) {
+    if (!running || phase !== "aim") return;
+    phase = "roll";
+    ball.vx = vx;
+    ball.vy = vy;
+    ball.fire = megaArmed;
+    if (megaArmed) {
+      gauge = 0;
+    }
+    tone(460, 0.09, "triangle", 0.09);
+    updateHud();
+  }
+
+  // Swipe / tap on lane
+  let sx = null, sy = null;
+  canvas.addEventListener("touchstart", (e) => {
+    if (!running || phase !== "aim") return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  canvas.addEventListener("touchmove", (e) => {
+    if (!running || phase !== "aim" || sx === null) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((e.touches[0].clientX - rect.left) / rect.width) * 360;
+    ball.x = Math.max(76, Math.min(284, nx));
+  }, { passive: true });
+  canvas.addEventListener("touchend", (e) => {
+    if (!running || phase !== "aim" || sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (dy < -24) {
+      const vx = Math.max(-4.5, Math.min(4.5, dx * 0.045));
+      const vy = Math.max(-15, Math.min(-9.5, dy * 0.085));
+      throwBall(vx, vy);
+    }
+    sx = null; sy = null;
+  }, { passive: true });
+
+  document.getElementById("btnLeft").addEventListener("click", () => {
+    if (running && phase === "aim") ball.x = Math.max(76, ball.x - 18);
+  });
+  document.getElementById("btnRight").addEventListener("click", () => {
+    if (running && phase === "aim") ball.x = Math.min(284, ball.x + 18);
+  });
+  document.getElementById("btnThrow").addEventListener("click", () => throwBall(0, -12.2));
+
+  function updatePhysics() {
+    // Move Ishida guard
+    if (!ishida.hit) {
+      ishida.x += ishida.dir * 2.1;
+      if (ishida.x < 82 || ishida.x > 278) ishida.dir *= -1;
+    }
+
+    if (phase === "roll") {
+      // Fire speed zone
+      if (
+        ball.x > fireZone.x && ball.x < fireZone.x + fireZone.w &&
+        ball.y > fireZone.y && ball.y < fireZone.y + fireZone.h
+      ) {
+        if (!ball.fire) {
+          ball.fire = true;
+          ball.vy *= 1.25;
+          tone(740, 0.08, "sine", 0.08);
+        }
+      }
+      // Wind curve zone
+      if (
+        ball.x > windZone.x && ball.x < windZone.x + windZone.w &&
+        ball.y > windZone.y && ball.y < windZone.y + windZone.h
+      ) {
+        ball.vx += windZone.dir * 0.14;
+      }
+
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      // Gutter bounds
+      if (ball.x < 68 || ball.x > 292) {
+        ball.vx = 0;
+        ball.x = ball.x < 68 ? 50 : 310;
+      }
+
+      // Check Ishida collision
+      if (!ishida.hit && Math.hypot(ball.x - ishida.x, ball.y - ishida.y) < ball.r + 16) {
+        ishida.hit = true;
+        score += 200;
+        talkEl.textContent = "あきこ「石田くんごとぶっ飛ばした〜！！+200点🥷💥」";
+        tone(840, 0.1, "sine", 0.1);
+      }
+
+      // Check pin collisions
+      for (const p of pins) {
+        const dist = Math.hypot(ball.x - p.x, ball.y - p.y);
+        if (!p.down && dist < ball.r + 15) {
+          p.down = true;
+          const angle = Math.atan2(p.y - ball.y, p.x - ball.x);
+          const power = ball.fire ? 10 : 6.5;
+          p.vx = Math.cos(angle) * power + (Math.random() - 0.5) * 3;
+          p.vy = Math.sin(angle) * power - 2;
+          tone(600 + Math.random() * 200, 0.05, "triangle", 0.07);
+        }
+      }
+
+      // Pin-to-pin chain reaction
+      for (const a of pins) {
+        if (!a.down) continue;
+        a.x += a.vx; a.y += a.vy; a.rot += 0.25;
+        a.vx *= 0.94; a.vy *= 0.94;
+        for (const b of pins) {
+          if (!b.down && Math.hypot(a.x - b.x, a.y - b.y) < 26) {
+            b.down = true;
+            b.vx = a.vx * 0.8 + (Math.random() - 0.5) * 4;
+            b.vy = a.vy * 0.8 - 1.5;
+            tone(660, 0.04, "triangle", 0.05);
+          }
+        }
+      }
+
+      if (ball.y < -30) {
+        phase = "settle";
+        setTimeout(finishShot, 520);
+      }
+    } else if (phase === "settle") {
+      for (const a of pins) {
+        if (a.down) {
+          a.x += a.vx; a.y += a.vy; a.rot += 0.2;
+          a.vx *= 0.92; a.vy *= 0.92;
+        }
+      }
+    }
+  }
+
+  let knockedBefore = 0;
+  function finishShot() {
+    if (!running) return;
+    const knockedNow = pins.filter(p => p.down).length;
+    const newlyKnocked = knockedNow - knockedBefore;
+    knockedBefore = knockedNow;
+
+    let pts = newlyKnocked * 100;
+    const isStrike = shot === 1 && knockedNow === 10;
+    const isSpare = shot === 2 && knockedNow === 10;
+
+    if (isStrike) {
+      pts += 500;
+      gauge = Math.min(100, gauge + 50);
+      showCutin("🎳 焼き芋ストライク！！ +500🍠✨");
+      talkEl.textContent = "あきこ「やったー！！パーフェクトお芋ストライクっ！！🍠🔥」";
+      tone(980, 0.16, "sine", 0.12);
+    } else if (isSpare) {
+      pts += 300;
+      gauge = Math.min(100, gauge + 35);
+      showCutin("✨ スペア達成！！ +300🍠");
+      talkEl.textContent = "あきこ「ナイススペア！残りのお芋も全部倒したよ〜！」";
+      tone(840, 0.14, "sine", 0.1);
+    } else {
+      gauge = Math.min(100, gauge + newlyKnocked * 8);
+      talkEl.textContent = newlyKnocked > 0
+        ? `あきこ「お芋ピン ${newlyKnocked}本倒れたよ！」`
+        : "あきこ「あっ、ガター！次はど真ん中狙お〜！」";
+    }
+
+    score += pts;
+    megaArmed = false;
+    ball = { x: 180, y: 392, vx: 0, vy: 0, r: 17, fire: false };
+
+    if (isStrike || shot === 2) {
+      if (frame >= 5) {
+        endGame();
+        return;
+      }
+      frame++;
+      shot = 1;
+      knockedBefore = 0;
+      resetPins();
+    } else {
+      shot = 2;
+      // Remove already-down pins for shot 2
+      pins = pins.filter(p => !p.down);
+      knockedBefore = 0;
+    }
+
+    phase = "aim";
+    updateHud();
+  }
+
+  function endGame() {
+    running = false;
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+      bestEl.textContent = best.toLocaleString();
+    }
+    document.getElementById("ovTitle").textContent = `試合終了！ ${score.toLocaleString()}点`;
+    document.getElementById("ovDesc").innerHTML = `自己ベスト：<strong>${best.toLocaleString()}点</strong><br>あきこのお芋ボウリング、大盛り上がり！`;
+    document.getElementById("startBtn").textContent = "🎳 もう1ゲーム投げる！";
+    overlay.classList.remove("hidden");
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, 360, 450);
+
+    // Gutter background
+    ctx.fillStyle = "#3a1e35";
+    ctx.fillRect(0, 0, 360, 450);
+
+    // Main wooden lane
+    ctx.fillStyle = "#f4c88b";
+    ctx.fillRect(62, 0, 236, 450);
+    ctx.strokeStyle = "#d49a52";
+    ctx.lineWidth = 2;
+    for (let x = 90; x < 290; x += 30) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 450); ctx.stroke();
+    }
+
+    // Fire speed zone
+    ctx.fillStyle = "rgba(255, 87, 34, 0.25)";
+    ctx.strokeStyle = "#ff5722";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(fireZone.x, fireZone.y, fireZone.w, fireZone.h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#b71c1c"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🔥焼き釜加速", fireZone.x + fireZone.w / 2, fireZone.y + 26);
+
+    // Wind zone
+    ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+    ctx.strokeStyle = "#0284c7";
+    ctx.beginPath(); ctx.roundRect(windZone.x, windZone.y, windZone.w, windZone.h, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#0369a1";
+    ctx.fillText(windZone.dir > 0 ? "🌬️ 右風ゾーン →→" : "←← 左風ゾーン 🌬️", windZone.x + windZone.w / 2, windZone.y + 22);
+
+    // Aim guide line
+    if (running && phase === "aim") {
+      ctx.strokeStyle = "rgba(142, 36, 98, 0.45)";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(ball.x, ball.y - 20); ctx.lineTo(ball.x, 40); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Ishida guard
+    if (!ishida.hit) {
+      ctx.font = "26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🥷", ishida.x, ishida.y);
+    }
+
+    // Sweet Potato Pins (🍠)
+    for (const p of pins) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.down ? 0.65 : 1;
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🍠", 0, 0);
+      ctx.restore();
+    }
+
+    // Bowling Ball (golden sweet potato ball)
+    ctx.save();
+    ctx.translate(ball.x, ball.y);
+    if (ball.fire) {
+      ctx.fillStyle = "rgba(255, 107, 0, 0.4)";
+      ctx.beginPath(); ctx.arc(0, 0, ball.r + 8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = megaArmed || ball.fire ? "#f59e0b" : "#8e2462";
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(-5, -5, 3, 0, Math.PI * 2); ctx.arc(4, -6, 3, 0, Math.PI * 2); ctx.arc(0, 3, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function loop() {
+    if (running) updatePhysics();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    frame = 1; shot = 1; score = 0; gauge = 0; megaArmed = false; knockedBefore = 0;
+    ball = { x: 180, y: 392, vx: 0, vy: 0, r: 17, fire: false };
+    resetPins();
+    phase = "aim";
+    running = true;
+    overlay.classList.add("hidden");
+    talkEl.textContent = "あきこ「第1フレーム！お芋ピンに向かって投げてね〜！」";
+    updateHud();
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  resetPins();
+  loop();
+})();
+</script>
+</body>
+</html>
