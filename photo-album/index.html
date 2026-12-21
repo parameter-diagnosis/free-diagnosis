@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>おもいでアルバム</title>
+<style>
+  /*
+    Three things this page could be:
+    1. A linen-bound keepsake photo album with stitched spine and mounted Polaroid-style prints.
+    2. A sunlit wooden coffee table with scattered instant photos.
+    3. A darkroom light-table with glowing slides.
+    Chosen: #1 — a warm linen-bound keepsake photo album (warm linen ground #EDE5D8 / dark espresso leather #1D1612 in dark mode) with a stitched left binding, mounted photo prints with date stamps, warm instrumental BGM, and slideshow playback.
+  */
+  :root {
+    --ground: #E9DFCF;
+    --page: #FAF6EE;
+    --spine: #D7C9B3;
+    --ink: #241D18;
+    --quiet: #6E6257;
+    --faint: #9B8E81;
+    --accent: #8C3D2B;
+    --on-accent: #FAF6EE;
+    --frame: #FFFFFF;
+    --shadow: rgb(36 29 24 / .16);
+    --fill: rgb(36 29 24 / .07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #18120F;
+      --page: #241C18;
+      --spine: #120D0B;
+      --ink: #F3ECE2;
+      --quiet: #B8ABA0;
+      --faint: #7E7166;
+      --accent: #D97B62;
+      --on-accent: #18120F;
+      --frame: #2F2520;
+      --shadow: rgb(0 0 0 / .45);
+      --fill: rgb(255 255 255 / .08);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .top-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tool-btn {
+    appearance: none;
+    border: none;
+    background: var(--page);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 9px 13px;
+    min-height: 42px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .tool-btn.primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .tool-btn.active {
+    background: var(--ink);
+    color: var(--page);
+  }
+  .tool-btn:active { transform: scale(.97); }
+  .tool-btn input { display: none; }
+
+  .book-stage {
+    flex: 1;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .book-page {
+    position: relative;
+    background: var(--page);
+    border-radius: 8px 20px 20px 8px;
+    box-shadow: 0 12px 32px var(--shadow), inset 14px 0 18px -12px rgb(0 0 0 / .18);
+    padding: 24px 22px 22px 32px;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: opacity 220ms ease, transform 220ms ease;
+    user-select: none;
+  }
+
+  .book-page::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 18px;
+    bottom: 18px;
+    width: 0;
+    border-left: 2px dashed var(--spine);
+    opacity: 0.7;
+  }
+
+  .book-page.flipping {
+    opacity: 0.3;
+    transform: translateX(-8px);
+  }
+
+  .cover-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+    padding: 16px 8px;
+  }
+  .cover-badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--quiet);
+  }
+  .cover-title {
+    font-family: Hahmlet, "Hiragino Mincho ProN", serif;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 0;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 12px;
+  }
+  .cover-title:hover { background: var(--fill); }
+  .cover-sub {
+    font-size: 14px;
+    color: var(--quiet);
+    margin: 0;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .cover-sub:hover { background: var(--fill); }
+
+  .cover-preview {
+    width: 170px;
+    height: 170px;
+    border-radius: 12px;
+    background: var(--frame);
+    padding: 8px;
+    box-shadow: 0 8px 20px var(--shadow);
+    transform: rotate(-2deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cover-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .photo-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .print-frame {
+    width: 100%;
+    max-width: 480px;
+    background: var(--frame);
+    padding: 12px 12px 18px;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px var(--shadow);
+    transform: rotate(-0.6deg);
+  }
+  .print-img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    display: block;
+    border-radius: 3px;
+    background: var(--fill);
+  }
+  .print-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .print-date {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .print-caption {
+    font-family: Hahmlet, "Hiragino Sans", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 6px 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .edit-mini-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--quiet);
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-height: 32px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--fill);
+  }
+  .nav-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 10px 18px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .page-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .6);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 90;
+    padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-sheet {
+    background: var(--page);
+    color: var(--ink);
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+  }
+  input[type="text"], input[type="date"], textarea {
+    appearance: none;
+    width: 100%;
+    background: var(--fill);
+    color: var(--ink);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-full {
+    flex: 1;
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 12px;
+    padding: 13px;
+    min-height: 46px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-danger {
+    appearance: none;
+    border: none;
+    background: rgb(185 28 28 / .14);
+    color: #B91C1C;
+    border-radius: 12px;
+    padding: 13px 16px;
+    min-height: 46px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    .btn-danger { color: #F87171; }
+  }
+
+  .thumb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .thumb-card {
+    background: var(--frame);
+    border-radius: 8px;
+    padding: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .thumb-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 5px;
+    display: block;
+  }
+  .thumb-cap {
+    font-size: 11px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 4px 2px 2px;
+  }
+</style>
+</head>
+<body>
+  <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
+
+  <div class="topbar">
+    <div class="top-group">
+      <button type="button" class="tool-btn" id="open-index">一覧（<span id="total-count">0</span>）</button>
+      <button type="button" class="tool-btn" id="bgm-btn">🎵 BGM</button>
+      <button type="button" class="tool-btn" id="slide-btn">▶ 自動</button>
+    </div>
+    <label class="tool-btn primary">
+      ＋ 写真追加
+      <input type="file" id="add-photos" accept="image/*" multiple>
+    </label>
+  </div>
+
+  <div class="book-stage">
+    <main class="book-page" id="book-page"></main>
+  </div>
+
+  <div class="modal-bg" id="edit-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="edit-modal-title">思い出を編集</h3>
+        <button type="button" class="edit-mini-btn" id="close-edit">閉じる</button>
+      </div>
+      <div id="edit-fields"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="index-modal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">アルバムのページ一覧</h3>
+        <button type="button" class="edit-mini-btn" id="close-index">閉じる</button>
+      </div>
+      <div class="thumb-grid" id="thumb-grid"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const PHOTO_PREFIX = 'pa_photo-';
+  const TITLE_KEY = 'pa_album-title';
+  const SUB_KEY = 'pa_album-sub';
+  const $ = id => document.getElementById(id);
+
+  let pageIndex = 0;
+  let touchStartX = null;
+  let slideTimer = null;
+  let bgmOn = false;
+
+  function esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function getPhotos() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PHOTO_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.src) items.push({ key: k, ...obj });
+        } catch {}
+      }
+    }
+    return items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 760;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setBgm(on) {
+    const audio = $('bgm-audio');
+    bgmOn = on;
+    $('bgm-btn').classList.toggle('active', bgmOn);
+    $('bgm-btn').textContent = bgmOn ? '🔊 BGM中' : '🎵 BGM';
+    if (bgmOn) {
+      audio.volume = 0.65;
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  }
+
+  function stopSlide() {
+    if (slideTimer) {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    }
+    $('slide-btn').classList.remove('active');
+    $('slide-btn').textContent = '▶ 自動';
+  }
+
+  function startSlide() {
+    const photos = getPhotos();
+    if (photos.length === 0) return;
+    stopSlide();
+    if (!bgmOn) setBgm(true);
+    if (pageIndex === 0) goPage(1);
+    $('slide-btn').classList.add('active');
+    $('slide-btn').textContent = '⏸ 停止';
+    slideTimer = setInterval(() => {
+      const list = getPhotos();
+      if (list.length === 0) { stopSlide(); return; }
+      const next = pageIndex >= list.length ? 1 : pageIndex + 1;
+      goPage(next);
+    }, 3800);
+  }
+
+  function goPage(next) {
+    const photos = getPhotos();
+    const maxPage = photos.length;
+    const clamped = Math.max(0, Math.min(maxPage, next));
+    if (clamped === pageIndex) return;
+    const el = $('book-page');
+    el.classList.add('flipping');
+    setTimeout(() => {
+      pageIndex = clamped;
+      render();
+      el.classList.remove('flipping');
+    }, 150);
+  }
+
+  function openCoverEdit() {
+    stopSlide();
+    const title = localStorage.getItem(TITLE_KEY) || '大切な人とのアルバム';
+    const sub = localStorage.getItem(SUB_KEY) || 'タップしてタイトルやメッセージを編集できます';
+    $('edit-modal-title').textContent = '表紙の設定';
+    $('edit-fields').innerHTML = `
+      <input type="text" id="f-title" value="${esc(title)}" placeholder="アルバムのタイトル">
+      <input type="text" id="f-sub" value="${esc(sub)}" placeholder="サブタイトルや宛名">
+      <div class="btn-row">
+        <button type="button" class="btn-full" id="save-cover">保存する</button>
+      </div>
+    `;
+    $('edit-modal').classList.add('open');
+    $('save-cover').addEventListener('click', () => {
+      localStorage.setItem(TITLE_KEY, $('f-title').value.trim() || '大切な人とのアルバム');
+      localStorage.setItem(SUB_KEY, $('f-sub').value.trim());
+      $('edit-modal').classList.remove('open');
+      render();
+    });
+  }
+
+  function openPhotoEdit(item) {
+    stopSlide();
+    $('edit-modal-title').textContent = '写真の日付・メッセージ';
+    $('edit-fields').innerHTML = `
+      <input type="date" id="f-date" value="${esc(item.date || '')}">
+      <textarea id="f-cap" placeholder="この写真へのメッセージや思い出">${esc(item.caption || '')}</textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-danger" id="del-photo">削除</button>
+        <button type="button" class="btn-full" id="save-photo">保存する</button>
+      </div>
+    `;
+    $('edit-modal').classList.add('open');
+    $('save-photo').addEventListener('click', () => {
+      const updated = {
+        ...item,
+        date: $('f-date').value,
+        caption: $('f-cap').value.trim()
+      };
+      delete updated.key;
+      localStorage.setItem(item.key, JSON.stringify(updated));
+      $('edit-modal').classList.remove('open');
+      render();
+    });
+    $('del-photo').addEventListener('click', () => {
+      localStorage.removeItem(item.key);
+      $('edit-modal').classList.remove('open');
+      const remain = getPhotos().length;
+      if (pageIndex > remain) pageIndex = remain;
+      render();
+    });
+  }
+
+  function render() {
+    const photos = getPhotos();
+    $('total-count').textContent = photos.length;
+    if (pageIndex > photos.length) pageIndex = photos.length;
+
+    const el = $('book-page');
+    const title = localStorage.getItem(TITLE_KEY) || '大切な人とのアルバム';
+    const sub = localStorage.getItem(SUB_KEY) || 'タップしてタイトルやメッセージを編集できます';
+
+    if (pageIndex === 0) {
+      const firstPhoto = photos[0];
+      el.innerHTML = `
+        <div class="cover-wrap">
+          <span class="cover-badge">PHOTO ALBUM · ${photos.length} PAGES</span>
+          <div class="cover-preview">
+            ${firstPhoto
+              ? `<img src="${firstPhoto.src}" alt="表紙写真">`
+              : `<span style="font-size:56px;line-height:1;">📷</span>`}
+          </div>
+          <h1 class="cover-title" id="tap-cover-title">${esc(title)}</h1>
+          <p class="cover-sub" id="tap-cover-sub">${esc(sub)}</p>
+          ${photos.length === 0
+            ? `<label class="tool-btn primary" style="margin-top:6px;">最初の写真を選ぶ<input type="file" id="cover-add" accept="image/*" multiple></label>`
+            : `<div class="top-group" style="margin-top:6px;">
+                 <button type="button" class="tool-btn" id="start-flip">めくって見る</button>
+                 <button type="button" class="tool-btn primary" id="start-slide">▶ BGMスライドショー</button>
+               </div>`}
+        </div>
+        <div class="pager">
+          <button type="button" class="nav-btn" disabled>← 前へ</button>
+          <span class="page-num">表紙</span>
+          <button type="button" class="nav-btn" id="next-btn" ${photos.length === 0 ? 'disabled' : ''}>次へ →</button>
+        </div>
+      `;
+      $('tap-cover-title').addEventListener('click', openCoverEdit);
+      $('tap-cover-sub').addEventListener('click', openCoverEdit);
+      const startBtn = $('start-flip');
+      if (startBtn) startBtn.addEventListener('click', () => goPage(1));
+      const slideCoverBtn = $('start-slide');
+      if (slideCoverBtn) slideCoverBtn.addEventListener('click', startSlide);
+      const coverAdd = $('cover-add');
+      if (coverAdd) coverAdd.addEventListener('change', handleFiles);
+      const nextBtn = $('next-btn');
+      if (nextBtn) nextBtn.addEventListener('click', () => goPage(1));
+    } else {
+      const item = photos[pageIndex - 1];
+      el.innerHTML = `
+        <div class="photo-stage">
+          <div class="print-frame">
+            <img class="print-img" src="${item.src}" alt="思い出の写真">
+            <div class="print-meta">
+              <span class="print-date">${esc(item.date || '日付なし')}</span>
+              <button type="button" class="edit-mini-btn" id="edit-this-photo">文字・日付を編集</button>
+            </div>
+            <p class="print-caption">${item.caption ? esc(item.caption) : '<span style="color:var(--faint);font-size:14px;">（メッセージはまだありません。「編集」から書けます）</span>'}</p>
+          </div>
+        </div>
+        <div class="pager">
+          <button type="button" class="nav-btn" id="prev-btn">← 前へ</button>
+          <span class="page-num">${pageIndex} / ${photos.length}</span>
+          <button type="button" class="nav-btn" id="next-btn" ${pageIndex >= photos.length ? 'disabled' : ''}>次へ →</button>
+        </div>
+      `;
+      $('edit-this-photo').addEventListener('click', () => openPhotoEdit(item));
+      $('prev-btn').addEventListener('click', () => { stopSlide(); goPage(pageIndex - 1); });
+      $('next-btn').addEventListener('click', () => { stopSlide(); goPage(pageIndex + 1); });
+    }
+  }
+
+  async function handleFiles(e) {
+    stopSlide();
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const today = new Date().toISOString().slice(0, 10);
+
+    for (const file of files) {
+      const src = await compressImage(file);
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      localStorage.setItem(PHOTO_PREFIX + id, JSON.stringify({
+        src,
+        date: today,
+        caption: '',
+        ts: Date.now()
+      }));
+    }
+    e.target.value = '';
+    pageIndex = getPhotos().length;
+    render();
+  }
+
+  $('bgm-btn').addEventListener('click', () => setBgm(!bgmOn));
+  $('slide-btn').addEventListener('click', () => {
+    if (slideTimer) stopSlide();
+    else startSlide();
+  });
+
+  $('add-photos').addEventListener('change', handleFiles);
+  $('close-edit').addEventListener('click', () => $('edit-modal').classList.remove('open'));
+  $('edit-modal').addEventListener('click', e => {
+    if (e.target === $('edit-modal')) $('edit-modal').classList.remove('open');
+  });
+
+  $('open-index').addEventListener('click', () => {
+    stopSlide();
+    const photos = getPhotos();
+    const grid = $('thumb-grid');
+    if (photos.length === 0) {
+      grid.innerHTML = '<div style="grid-column:1/-1;font-size:13px;color:var(--quiet);">まだ写真がありません。「＋ 写真追加」から選べます。</div>';
+    } else {
+      grid.innerHTML = photos.map((p, idx) => `
+        <div class="thumb-card" data-idx="${idx + 1}">
+          <img src="${p.src}" alt="">
+          <div class="thumb-cap">${esc(p.caption || p.date || `${idx + 1}枚目`)}</div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.thumb-card').forEach(card => {
+        card.addEventListener('click', () => {
+          $('index-modal').classList.remove('open');
+          goPage(Number(card.dataset.idx));
+        });
+      });
+    }
+    $('index-modal').classList.add('open');
+  });
+  $('close-index').addEventListener('click', () => $('index-modal').classList.remove('open'));
+  $('index-modal').addEventListener('click', e => {
+    if (e.target === $('index-modal')) $('index-modal').classList.remove('open');
+  });
+
+  const bookEl = $('book-page');
+  bookEl.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  bookEl.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 45) {
+      stopSlide();
+      if (dx < 0) goPage(pageIndex + 1);
+      else goPage(pageIndex - 1);
+    }
+  }, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>
