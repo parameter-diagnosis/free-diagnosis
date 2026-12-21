@@ -8,8 +8,8 @@
 /*
   1. パチスロ・番長ストリート（黒×熱血ゴールド×ネオンレッド）
   Chosen: 1. パチスロ・番長ストリート
-  Ground: Light=#14121D (ナイトホール＆番長テイストのダーク基調で統一), Surface=#1E1B2B
-  Layout: 上部に「なつ番長」のキャラバナー＆一言、今月/通算の収支サマリー、ワンタップ機種チップ＆投資/回収入力、機種別集計、履歴リスト。
+  Ground: #14121D, Surface: #1E1B2B
+  Layout: なつ番長バナー、月切替付きサマリー、月間収支カレンダー（日別自動集計＆タップで日付セット）、累計収支折れ線グラフ（Canvas）、入力フォーム、機種別集計、履歴リスト。
 */
 :root {
   --bg: #14121D;
@@ -59,20 +59,33 @@ body {
 
 .topbar-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 900;
-  letter-spacing: 0.02em;
 }
 
-.month-select {
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-btn {
   background: var(--surface-2);
   color: var(--ink);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 6px 12px;
+  border-radius: 8px;
+  min-width: 32px;
+  min-height: 32px;
   font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.month-label {
+  font-size: 0.85rem;
+  font-weight: 900;
+  min-width: 82px;
+  text-align: center;
 }
 
 .wrap {
@@ -96,8 +109,8 @@ body {
 }
 
 .bancho-avatar {
-  width: 66px;
-  height: 66px;
+  width: 64px;
+  height: 64px;
   flex-shrink: 0;
 }
 
@@ -115,7 +128,7 @@ body {
 
 .bancho-text {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -147,7 +160,7 @@ body {
 
 .sum-val {
   margin-top: 3px;
-  font-size: 1.22rem;
+  font-size: 1.18rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -166,11 +179,108 @@ body {
   gap: 10px;
 }
 
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .card-title {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 900;
   color: var(--gold);
+}
+
+.card-sub {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* カレンダー */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-dow {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  padding-bottom: 4px;
+}
+
+.cal-dow.sun { color: var(--lose); }
+.cal-dow.sat { color: #60A5FA; }
+
+.cal-cell {
+  min-height: 52px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.cal-cell.empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+.cal-cell.selected {
+  border: 2px solid var(--gold);
+}
+
+.cal-cell.win-bg {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.cal-cell.lose-bg {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.cal-day {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.cal-amt {
+  font-size: 0.66rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.cal-amt.win { color: var(--win); }
+.cal-amt.lose { color: var(--lose); }
+
+/* グラフ */
+.chart-wrap {
+  width: 100%;
+  height: 190px;
+  background: #151221;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .chip-row {
@@ -265,10 +375,6 @@ body {
   cursor: pointer;
 }
 
-.submit-btn:active {
-  transform: translateY(2px);
-}
-
 .machine-row {
   display: flex;
   align-items: center;
@@ -341,7 +447,7 @@ body {
   text-align: center;
   color: var(--ink-muted);
   font-size: 0.85rem;
-  padding: 16px 0;
+  padding: 14px 0;
   margin: 0;
 }
 </style>
@@ -350,43 +456,38 @@ body {
 
 <header class="topbar">
   <h1 class="topbar-title">🎰 なつ番長のスロット収支帳</h1>
-  <select class="month-select" id="periodSelect">
-    <option value="month">今月</option>
-    <option value="all">全期間</option>
-  </select>
+  <div class="month-nav">
+    <button type="button" class="nav-btn" id="prevMonth">◀</button>
+    <span class="month-label" id="monthLabel">2026年12月</span>
+    <button type="button" class="nav-btn" id="nextMonth">▶</button>
+  </div>
 </header>
 
 <main class="wrap">
   <section class="bancho-card">
     <svg class="bancho-avatar" viewBox="0 0 80 80" aria-hidden="true">
       <circle cx="40" cy="40" r="38" fill="#3B2D5E" stroke="#FACC15" stroke-width="2.5"/>
-      <!-- へそチラ見せの元気っ子番長 -->
       <path d="M24 72 L28 52 L52 52 L56 72 Z" fill="#FB7185"/>
       <rect x="33" y="62" width="14" height="10" rx="4" fill="#FAD2B4"/>
       <circle cx="40" cy="67" r="1.8" fill="#FACC15"/>
-      <!-- 顔 -->
       <circle cx="40" cy="34" r="16" fill="#FAD2B4"/>
-      <!-- 茶髪ショート -->
       <path d="M22 34 C22 18 32 14 40 14 C48 14 58 18 58 34 C54 26 48 23 40 24 C32 23 26 26 22 34 Z" fill="#8B5A2B"/>
-      <!-- 番長ハチマキ -->
       <rect x="24" y="21" width="32" height="5" rx="2" fill="#FACC15"/>
-      <!-- 目・口 -->
       <circle cx="34" cy="34" r="2.2" fill="#1E1B2B"/>
       <circle cx="46" cy="34" r="2.2" fill="#1E1B2B"/>
       <path d="M35 41 Q40 46 45 41" fill="none" stroke="#1E1B2B" stroke-width="2.2" stroke-linecap="round"/>
-      <!-- ピアス -->
       <circle cx="24" cy="38" r="2" fill="#FACC15"/>
       <circle cx="56" cy="38" r="2" fill="#FACC15"/>
     </svg>
     <div class="bancho-speech">
       <div class="bancho-name">⚡ なつ番長</div>
-      <p class="bancho-text" id="banchoText">よっ！今日もホール行く？収支ちゃんとつけとけよ〜🎰</p>
+      <p class="bancho-text" id="banchoText">よっ！今日もホール行く？カレンダーで毎日バッチリつけとけよ〜🎰</p>
     </div>
   </section>
 
   <section class="summary-grid">
     <div class="sum-box">
-      <div class="sum-label">トータル収支</div>
+      <div class="sum-label">今月の収支</div>
       <div class="sum-val" id="totalDiff">0円</div>
     </div>
     <div class="sum-box">
@@ -398,13 +499,31 @@ body {
       <div class="sum-val" id="totalIn">0円</div>
     </div>
     <div class="sum-box">
-      <div class="sum-label">総回収</div>
-      <div class="sum-val" id="totalOut">0円</div>
+      <div class="sum-label">通算トータル</div>
+      <div class="sum-val" id="allTimeDiff">0円</div>
     </div>
   </section>
 
   <section class="card">
-    <h2 class="card-title">📝 今日の収支をつける</h2>
+    <div class="card-head">
+      <h2 class="card-title">📅 月間収支カレンダー</h2>
+      <span class="card-sub">日付タップで入力にセット</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">📈 累計収支グラフ</h2>
+      <span class="card-sub" id="chartSub">日ごとの推移</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="trendCanvas" width="600" height="220"></canvas>
+    </div>
+  </section>
+
+  <section class="card" id="inputCard">
+    <h2 class="card-title">📝 収支をつける</h2>
     <div class="chip-row" id="machineChips">
       <button type="button" class="chip" data-name="ジャグラー">🤡 ジャグラー</button>
       <button type="button" class="chip" data-name="スマスロ北斗">👊 スマスロ北斗</button>
@@ -451,12 +570,12 @@ body {
   </section>
 
   <section class="card">
-    <h2 class="card-title">🏆 機種別収支</h2>
+    <h2 class="card-title">🏆 今月の機種別収支</h2>
     <div id="machineStats" style="display:flex; flex-direction:column; gap:6px;"></div>
   </section>
 
   <section class="card">
-    <h2 class="card-title">📋 実戦履歴</h2>
+    <h2 class="card-title">📋 今月の実戦履歴</h2>
     <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </section>
 </main>
@@ -464,8 +583,20 @@ body {
 <script>
 (function () {
   const PREFIX = "nsl_entry_";
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth() + 1; // 1..12
+  const todayStr = now.toISOString().slice(0, 10);
+  let selectedDate = todayStr;
   document.getElementById("inDate").value = todayStr;
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function ymStr(y, m) {
+    return `${y}-${pad2(m)}`;
+  }
 
   function loadAll() {
     const list = [];
@@ -488,33 +619,136 @@ body {
     return "0円";
   }
 
-  function updateBanchoSpeech(entries, totalDiff) {
+  function formatShortK(n) {
+    if (n === 0) return "±0";
+    const sign = n > 0 ? "+" : "-";
+    const abs = Math.abs(n);
+    if (abs >= 1000) {
+      const k = Math.round(abs / 100) / 10;
+      return `${sign}${k}k`;
+    }
+    return `${sign}${abs}`;
+  }
+
+  function updateBanchoSpeech(list, monthDiff) {
     const el = document.getElementById("banchoText");
-    if (entries.length === 0) {
-      el.textContent = "よっ！今日もホール行く？収支ちゃんとつけとけよ〜🎰";
+    if (list.length === 0) {
+      el.textContent = "よっ！カレンダーの日付タップでサクッと記録できるぜ〜🎰";
       return;
     }
-    const latest = entries[0];
+    const latest = list[0];
     const latestDiff = latest.ret - latest.inv;
-    if (totalDiff >= 50000) {
-      el.textContent = `トータル ${formatYen(totalDiff, true)} ！？あんた最強じゃん！！焼肉おごってよ🔥`;
+    if (monthDiff >= 50000) {
+      el.textContent = `今月 ${formatYen(monthDiff, true)} ！？グラフ右肩上がりで最高じゃん🔥`;
     } else if (latestDiff > 0) {
-      el.textContent = `直近 ${latest.machine} で ${formatYen(latestDiff, true)} ！ナイス勝ち〜✨`;
-    } else if (latestDiff < 0 && totalDiff < 0) {
-      el.textContent = `どんまい！熱くなりすぎ注意だぞ、次はぜったい取り返すぞ💥`;
+      el.textContent = `${latest.date.slice(5)} の ${latest.machine} で ${formatYen(latestDiff, true)} ！ナイス勝ち〜✨`;
+    } else if (latestDiff < 0 && monthDiff < 0) {
+      el.textContent = `どんまい！グラフ見て冷静になろ、次はぜったい取り返すぞ💥`;
     } else {
-      el.textContent = `コツコツ記録しててエライ！データ見れば勝ち筋見えてくるぜ👊`;
+      el.textContent = `毎日コツコツ記録しててエライ！カレンダー見て波をつかめ〜👊`;
     }
   }
 
+  function drawChart(daysInMonth, dailyMap) {
+    const canvas = document.getElementById("trendCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padL = 52, padR = 16, padT = 18, padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const cumPoints = [];
+    let running = 0;
+    for (let d = 1; d <= daysInMonth; d++) {
+      running += (dailyMap[d] || 0);
+      cumPoints.push({ day: d, val: running });
+    }
+
+    let minV = Math.min(0, ...cumPoints.map(p => p.val));
+    let maxV = Math.max(0, ...cumPoints.map(p => p.val));
+    if (minV === maxV) {
+      minV = -10000;
+      maxV = 10000;
+    }
+    const range = maxV - minV;
+
+    function yOf(v) {
+      return padT + ((maxV - v) / range) * plotH;
+    }
+    function xOf(d) {
+      return padL + ((d - 1) / Math.max(1, daysInMonth - 1)) * plotW;
+    }
+
+    // 0円ライン
+    const zeroY = yOf(0);
+    ctx.strokeStyle = "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, zeroY);
+    ctx.lineTo(W - padR, zeroY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Y軸ラベル
+    ctx.fillStyle = "#A9A3C2";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(formatShortK(maxV), padL - 6, padT + 8);
+    ctx.fillText("0", padL - 6, zeroY + 4);
+    ctx.fillText(formatShortK(minV), padL - 6, H - padB);
+
+    // 折れ線
+    const lastVal = cumPoints[cumPoints.length - 1].val;
+    const lineColor = lastVal >= 0 ? "#34D399" : "#F87171";
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    cumPoints.forEach((p, idx) => {
+      const px = xOf(p.day);
+      const py = yOf(p.val);
+      if (idx === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // 記録がある日にドット
+    for (const p of cumPoints) {
+      if (dailyMap[p.day] !== undefined) {
+        ctx.fillStyle = dailyMap[p.day] >= 0 ? "#34D399" : "#F87171";
+        ctx.beginPath();
+        ctx.arc(xOf(p.day), yOf(p.val), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // X軸目盛り
+    ctx.fillStyle = "#A9A3C2";
+    ctx.textAlign = "center";
+    [1, 10, 20, daysInMonth].forEach(d => {
+      ctx.fillText(`${d}日`, xOf(d), H - 8);
+    });
+  }
+
   function render() {
-    const mode = document.getElementById("periodSelect").value;
-    const thisMonth = new Date().toISOString().slice(0, 7);
+    const ym = ymStr(viewYear, viewMonth);
+    document.getElementById("monthLabel").textContent = `${viewYear}年${viewMonth}月`;
+
     const all = loadAll();
-    const list = mode === "month" ? all.filter(x => (x.date || "").startsWith(thisMonth)) : all;
+    const list = all.filter(x => (x.date || "").startsWith(ym));
+
+    let allTimeDiff = 0;
+    for (const item of all) {
+      allTimeDiff += Number(item.ret || 0) - Number(item.inv || 0);
+    }
 
     let totalIn = 0, totalOut = 0, wins = 0, loses = 0;
     const byMachine = {};
+    const dailyMap = {};
 
     for (const item of list) {
       const inv = Number(item.inv || 0);
@@ -523,6 +757,11 @@ body {
       totalIn += inv;
       totalOut += ret;
       if (diff >= 0) wins++; else loses++;
+
+      const dayNum = Number((item.date || "").slice(8, 10));
+      if (dayNum >= 1 && dayNum <= 31) {
+        dailyMap[dayNum] = (dailyMap[dayNum] || 0) + diff;
+      }
 
       const m = item.machine || "その他";
       if (!byMachine[m]) byMachine[m] = { diff: 0, count: 0 };
@@ -535,20 +774,76 @@ body {
     diffEl.textContent = formatYen(totalDiff, true);
     diffEl.className = "sum-val " + (totalDiff > 0 ? "win" : totalDiff < 0 ? "lose" : "");
 
+    const allEl = document.getElementById("allTimeDiff");
+    allEl.textContent = formatYen(allTimeDiff, true);
+    allEl.className = "sum-val " + (allTimeDiff > 0 ? "win" : allTimeDiff < 0 ? "lose" : "");
+
     const totalGames = wins + loses;
     const rate = totalGames ? Math.round((wins / totalGames) * 100) : 0;
     document.getElementById("winRate").textContent = `${wins}勝${loses}敗 (${rate}%)`;
     document.getElementById("totalIn").textContent = formatYen(totalIn, false);
-    document.getElementById("totalOut").textContent = formatYen(totalOut, false);
 
     updateBanchoSpeech(list, totalDiff);
+
+    // カレンダー描画
+    const calEl = document.getElementById("calGrid");
+    calEl.innerHTML = "";
+    ["日", "月", "火", "水", "木", "金", "土"].forEach((d, idx) => {
+      const h = document.createElement("div");
+      h.className = "cal-dow" + (idx === 0 ? " sun" : idx === 6 ? " sat" : "");
+      h.textContent = d;
+      calEl.appendChild(h);
+    });
+
+    const firstDow = new Date(viewYear, viewMonth - 1, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+
+    for (let i = 0; i < firstDow; i++) {
+      const emp = document.createElement("div");
+      emp.className = "cal-cell empty";
+      calEl.appendChild(emp);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${ym}-${pad2(d)}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-cell";
+      if (dateStr === selectedDate) btn.classList.add("selected");
+
+      const val = dailyMap[d];
+      if (val !== undefined) {
+        btn.classList.add(val >= 0 ? "win-bg" : "lose-bg");
+      }
+
+      const daySpan = document.createElement("span");
+      daySpan.className = "cal-day";
+      daySpan.textContent = String(d);
+      btn.appendChild(daySpan);
+
+      const amtSpan = document.createElement("span");
+      amtSpan.className = "cal-amt" + (val !== undefined ? (val >= 0 ? " win" : " lose") : "");
+      amtSpan.textContent = val !== undefined ? formatShortK(val) : "";
+      btn.appendChild(amtSpan);
+
+      btn.addEventListener("click", () => {
+        selectedDate = dateStr;
+        document.getElementById("inDate").value = dateStr;
+        render();
+        document.getElementById("inputCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      calEl.appendChild(btn);
+    }
+
+    drawChart(daysInMonth, dailyMap);
 
     // 機種別
     const msEl = document.getElementById("machineStats");
     msEl.innerHTML = "";
     const mEntries = Object.entries(byMachine).sort((a, b) => b[1].diff - a[1].diff);
     if (mEntries.length === 0) {
-      msEl.innerHTML = '<p class="empty-msg">まだ記録がないよ！</p>';
+      msEl.innerHTML = '<p class="empty-msg">今月の記録はまだないよ！</p>';
     } else {
       for (const [name, st] of mEntries) {
         const row = document.createElement("div");
@@ -563,7 +858,7 @@ body {
     const hlEl = document.getElementById("historyList");
     hlEl.innerHTML = "";
     if (list.length === 0) {
-      hlEl.innerHTML = '<p class="empty-msg">上のフォームから今日の結果を記録してみよう！</p>';
+      hlEl.innerHTML = '<p class="empty-msg">カレンダーの日付をタップして記録してみよう！</p>';
     } else {
       for (const item of list) {
         const diff = item.ret - item.inv;
@@ -596,6 +891,18 @@ body {
     }
   }
 
+  document.getElementById("prevMonth").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+    render();
+  });
+
+  document.getElementById("nextMonth").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+    render();
+  });
+
   document.querySelectorAll("#machineChips .chip").forEach(ch => {
     ch.addEventListener("click", () => {
       document.querySelectorAll("#machineChips .chip").forEach(c => c.classList.remove("active"));
@@ -623,13 +930,19 @@ body {
     const entry = { id, date, machine, inv, ret, memo };
     localStorage.setItem(PREFIX + id, JSON.stringify(entry));
 
+    selectedDate = date;
+    const parts = date.split("-");
+    if (parts.length === 3) {
+      viewYear = Number(parts[0]);
+      viewMonth = Number(parts[1]);
+    }
+
     document.getElementById("inInvest").value = "";
     document.getElementById("inReturn").value = "";
     document.getElementById("inMemo").value = "";
     render();
   });
 
-  document.getElementById("periodSelect").addEventListener("change", render);
   render();
 })();
 </script>
