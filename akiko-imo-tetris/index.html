@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>あきこのお芋テトリス 〜焼き芋パニック〜</title>
+<style>
+  :root {
+    --bg: #fff5e6;
+    --ink: #2b1628;
+    --imo: #8e2462;
+    --imo-dark: #4f0e34;
+    --gold: #f59e0b;
+    --border: #e9d2bd;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: linear-gradient(180deg, #ffe7c4 0%, #fff8ef 100%);
+    color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 10px calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--imo-dark);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+  .header h1 { margin: 0; font-size: 15px; font-weight: 900; }
+  .header .sub { font-size: 11px; color: #ffd166; font-weight: 700; }
+
+  .main-row {
+    display: grid;
+    grid-template-columns: 1fr 112px;
+    gap: 8px;
+    align-items: start;
+  }
+  .board-wrap {
+    position: relative;
+    background: #241222;
+    border: 3px solid var(--imo-dark);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(79,14,52,0.22);
+  }
+  canvas#board {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 18;
+    touch-action: none;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .panel {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .panel .lbl { font-size: 10px; color: #7a5c73; font-weight: 800; }
+  .panel .val { font-size: 17px; font-weight: 900; color: var(--imo-dark); }
+  .panel .val.gold { color: #d97706; }
+  canvas#nextCanvas {
+    display: block;
+    margin: 4px auto 0;
+    background: #2b1628;
+    border-radius: 8px;
+  }
+
+  .beam-btn {
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    background: #d8c8d4;
+    color: #6b5365;
+    padding: 6px;
+    line-height: 1.25;
+  }
+  .beam-btn.ready {
+    background: linear-gradient(180deg, #ff6b00, #d81b60);
+    color: #fff;
+    box-shadow: 0 4px 0 #7a0830;
+    animation: pulse 0.55s infinite alternate;
+  }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.04); } }
+
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .cbtn {
+    min-height: 52px;
+    border: none;
+    border-radius: 13px;
+    background: var(--imo);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 var(--imo-dark);
+    cursor: pointer;
+  }
+  .cbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--imo-dark); }
+  .cbtn.rot { background: #d97706; box-shadow: 0 4px 0 #92400e; }
+  .cbtn.drop { background: #2e8b57; box-shadow: 0 4px 0 #185432; font-size: 14px; }
+
+  .talk {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(36, 18, 34, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .ov-card {
+    background: #fffaf2;
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    padding: 16px 14px;
+    width: 100%;
+    text-align: center;
+  }
+  .ov-card h2 { margin: 6px 0 4px; font-size: 18px; color: var(--imo-dark); }
+  .ov-card p { margin: 4px 0 12px; font-size: 12px; color: #6b5365; line-height: 1.5; font-weight: 600; }
+  .start-btn {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #a82b73, #6d1045);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #3f0525;
+    cursor: pointer;
+  }
+  .cutin {
+    position: absolute;
+    left: 6px; right: 6px; top: 40%;
+    background: linear-gradient(90deg, #ff6b00, #d81b60);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 2px solid #ffd166;
+    text-align: center;
+    z-index: 9;
+    display: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .cutin.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>🍠 あきこのお芋テトリス</h1>
+      <div class="sub">焼き芋消し × 必殺ビーム × おじゃま石田！</div>
+    </div>
+    <div style="font-size:22px;">🔥</div>
+  </div>
+
+  <div class="main-row">
+    <div class="board-wrap">
+      <canvas id="board" width="240" height="432"></canvas>
+      <div class="cutin" id="cutin">⚡ あきこプリティ焼き芋ビーム！！<br>下の2列を一気に焼き芋化🔥</div>
+      <div class="overlay" id="overlay">
+        <div class="ov-card">
+          <div id="akikoOv"></div>
+          <h2 id="ovTitle">お芋テトリスへようこそ！</h2>
+          <p id="ovDesc">お芋ブロックを揃えてホクホク焼き芋にしよう！<br>ゲージが溜まったら「焼き芋ビーム」発動⚡<br>たまに「🥷おじゃま石田」も混ざるよ！</p>
+          <button class="start-btn" id="startBtn" type="button">🍠 スタート！</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="lbl">つぎのお芋</div>
+        <canvas id="nextCanvas" width="84" height="72"></canvas>
+      </div>
+      <div class="panel">
+        <div class="lbl">スコア</div>
+        <div class="val gold" id="scoreVal">0</div>
+      </div>
+      <div class="panel">
+        <div class="lbl">消した列</div>
+        <div class="val" id="linesVal">0</div>
+      </div>
+      <div class="panel">
+        <div class="lbl">ベスト</div>
+        <div class="val" id="bestVal">0</div>
+      </div>
+      <button class="beam-btn" id="beamBtn" type="button" disabled>⚡ 焼き芋ビーム<br>（0%）</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="cbtn" id="btnLeft" type="button">◀</button>
+    <button class="cbtn rot" id="btnRot" type="button">↻ 回転</button>
+    <button class="cbtn" id="btnRight" type="button">▶</button>
+    <button class="cbtn drop" id="btnDrop" type="button">⤓ 落とす</button>
+  </div>
+
+  <div class="talk">
+    <div id="akikoMini"></div>
+    <div id="talkText">あきこ「お芋いっぱい並べて焼き芋パーティーしよ〜！」</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const COLS = 10, ROWS = 18, CELL = 24;
+  const BEST_KEY = "akiko_imo_tetris_best_v1";
+  let best = Number(localStorage.getItem(BEST_KEY) || "0");
+  document.getElementById("bestVal").textContent = best.toLocaleString();
+
+  function akikoSvg(size = 56) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#ffe3b8" stroke="#8e2462" stroke-width="3"/>
+      <path d="M22 44 Q16 74 28 86 L72 86 Q84 74 78 44 Q74 16 50 16 Q26 16 22 44 Z" fill="#9c6239"/>
+      <path d="M28 86 Q32 68 50 68 Q68 68 72 86 Z" fill="#d92638"/>
+      <circle cx="50" cy="48" r="20" fill="#ffe0c8"/>
+      <path d="M30 44 Q38 26 50 28 Q62 26 70 44 Q60 35 50 38 Q40 35 30 44 Z" fill="#a86b3e"/>
+      <circle cx="42" cy="48" r="2.8" fill="#2b1628"/>
+      <circle cx="58" cy="48" r="2.8" fill="#2b1628"/>
+      <circle cx="37" cy="53" r="3.2" fill="#ff9aa2" opacity="0.7"/>
+      <circle cx="63" cy="53" r="3.2" fill="#ff9aa2" opacity="0.7"/>
+      <path d="M43 55 Q50 62 57 55" fill="none" stroke="#b8324c" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  document.getElementById("akikoOv").innerHTML = akikoSvg(68);
+  document.getElementById("akikoMini").innerHTML = akikoSvg(40);
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function tone(freq, dur = 0.06, type = "triangle", vol = 0.08) {
+    if (!AudioCtx) return;
+    try {
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === "suspended") actx.resume();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  // Sweet potato block themes
+  const SHAPES = [
+    { m: [[1,1,1,1]], c: "#a82b73", rim: "#e06eb0", label: "🍠" }, // I 紅はるか
+    { m: [[1,1],[1,1]], c: "#f59e0b", rim: "#fde047", label: "🧈" }, // O バター焼き芋
+    { m: [[0,1,0],[1,1,1]], c: "#7c3aed", rim: "#c4b5fd", label: "🍠" }, // T 紫芋
+    { m: [[0,1,1],[1,1,0]], c: "#ea580c", rim: "#fdba74", label: "🔥" }, // S 安納芋
+    { m: [[1,1,0],[0,1,1]], c: "#db2777", rim: "#f9a8d4", label: "🧁" }, // Z スイートポテト
+    { m: [[1,0,0],[1,1,1]], c: "#d97706", rim: "#fcd34d", label: "🍯" }, // J 大学芋
+    { m: [[0,0,1],[1,1,1]], c: "#9333ea", rim: "#d8b4fe", label: "🍠" }, // L シルクスイート
+  ];
+
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+  const nCanvas = document.getElementById("nextCanvas");
+  const nCtx = nCanvas.getContext("2d");
+
+  const scoreEl = document.getElementById("scoreVal");
+  const linesEl = document.getElementById("linesVal");
+  const bestEl = document.getElementById("bestVal");
+  const beamBtn = document.getElementById("beamBtn");
+  const talkEl = document.getElementById("talkText");
+  const overlay = document.getElementById("overlay");
+  const cutin = document.getElementById("cutin");
+
+  let grid = [];
+  let cur = null;
+  let nextPiece = null;
+  let score = 0;
+  let lines = 0;
+  let gauge = 0;
+  let running = false;
+  let lastTime = 0;
+  let dropAcc = 0;
+  let dropInterval = 620;
+  let rafId = null;
+
+  function makeGrid() {
+    return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+  }
+
+  function randomPiece() {
+    const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    // 18% chance one cell carries an Ishida trap icon!
+    const ishida = Math.random() < 0.18;
+    return {
+      m: s.m.map(r => [...r]),
+      c: s.c,
+      rim: s.rim,
+      ishida,
+      x: Math.floor((COLS - s.m[0].length) / 2),
+      y: 0
+    };
+  }
+
+  function collide(piece, dx = 0, dy = 0, mat = piece.m) {
+    for (let y = 0; y < mat.length; y++) {
+      for (let x = 0; x < mat[y].length; x++) {
+        if (!mat[y][x]) continue;
+        const nx = piece.x + x + dx;
+        const ny = piece.y + y + dy;
+        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+        if (ny >= 0 && grid[ny][nx]) return true;
+      }
+    }
+    return false;
+  }
+
+  function rotateMat(m) {
+    const h = m.length, w = m[0].length;
+    return Array.from({ length: w }, (_, x) =>
+      Array.from({ length: h }, (_, y) => m[h - 1 - y][x])
+    );
+  }
+
+  function tryRotate() {
+    if (!running || !cur) return;
+    const rm = rotateMat(cur.m);
+    for (const kick of [0, -1, 1, -2, 2]) {
+      if (!collide(cur, kick, 0, rm)) {
+        cur.m = rm;
+        cur.x += kick;
+        tone(540, 0.04);
+        return;
+      }
+    }
+  }
+
+  function move(dx) {
+    if (!running || !cur) return;
+    if (!collide(cur, dx, 0)) {
+      cur.x += dx;
+      tone(380, 0.03);
+    }
+  }
+
+  function lockPiece() {
+    let firstCell = true;
+    for (let y = 0; y < cur.m.length; y++) {
+      for (let x = 0; x < cur.m[y].length; x++) {
+        if (!cur.m[y][x]) continue;
+        const gy = cur.y + y, gx = cur.x + x;
+        if (gy < 0) { gameOver(); return; }
+        grid[gy][gx] = { c: cur.c, rim: cur.rim, ishida: cur.ishida && firstCell };
+        firstCell = false;
+      }
+    }
+    clearLines();
+    cur = nextPiece;
+    nextPiece = randomPiece();
+    drawNext();
+    if (collide(cur, 0, 0)) gameOver();
+  }
+
+  function updateBeamBtn() {
+    if (gauge >= 100 && running) {
+      beamBtn.disabled = false;
+      beamBtn.classList.add("ready");
+      beamBtn.innerHTML = "⚡ 焼き芋ビーム<br>発動する！！";
+    } else {
+      beamBtn.disabled = true;
+      beamBtn.classList.remove("ready");
+      beamBtn.innerHTML = `⚡ 焼き芋ビーム<br>（${Math.min(100, Math.floor(gauge))}%）`;
+    }
+  }
+
+  function clearLines() {
+    let cleared = 0;
+    let ishidaBonus = 0;
+    for (let y = ROWS - 1; y >= 0; y--) {
+      if (grid[y].every(cell => cell !== null)) {
+        for (const cell of grid[y]) if (cell.ishida) ishidaBonus += 150;
+        grid.splice(y, 1);
+        grid.unshift(Array(COLS).fill(null));
+        cleared++;
+        y++;
+      }
+    }
+    if (cleared > 0) {
+      const base = [0, 150, 400, 800, 1500][cleared] || 1500;
+      score += base + ishidaBonus;
+      lines += cleared;
+      gauge = Math.min(100, gauge + cleared * 25);
+      dropInterval = Math.max(200, 620 - lines * 12);
+      scoreEl.textContent = score.toLocaleString();
+      linesEl.textContent = String(lines);
+      updateBeamBtn();
+      tone(cleared >= 3 ? 880 : 680, 0.12, "sine", 0.1);
+      if (ishidaBonus > 0) {
+        talkEl.textContent = "あきこ「石田くんごと焼き芋にしてやった〜！🔥」";
+      } else if (cleared >= 3) {
+        talkEl.textContent = "あきこ「すごーい！！ホクホク大豊作〜！！🍠✨」";
+      } else {
+        talkEl.textContent = "あきこ「ジュワ〜ッ！いい匂いの焼き芋できたよ！」";
+      }
+    }
+  }
+
+  function fireBeam() {
+    if (!running || gauge < 100) return;
+    gauge = 0;
+    updateBeamBtn();
+    // Clear bottom 2 rows!
+    grid.splice(ROWS - 2, 2);
+    grid.unshift(Array(COLS).fill(null), Array(COLS).fill(null));
+    score += 600;
+    lines += 2;
+    scoreEl.textContent = score.toLocaleString();
+    linesEl.textContent = String(lines);
+    cutin.classList.add("show");
+    setTimeout(() => cutin.classList.remove("show"), 950);
+    talkEl.textContent = "あきこ「プリティ焼き芋ビーム！！2列まとめて召し上がれ⚡」";
+    tone(960, 0.18, "sine", 0.12);
+  }
+  beamBtn.addEventListener("click", fireBeam);
+
+  function hardDrop() {
+    if (!running || !cur) return;
+    while (!collide(cur, 0, 1)) {
+      cur.y++;
+      score += 2;
+    }
+    scoreEl.textContent = score.toLocaleString();
+    tone(260, 0.05, "triangle", 0.08);
+    lockPiece();
+  }
+
+  function drawCell(context, gx, gy, c, rim, ishida = false, size = CELL, alpha = 1) {
+    context.save();
+    context.globalAlpha = alpha;
+    const px = gx * size + 1, py = gy * size + 1, s = size - 2;
+    context.fillStyle = c;
+    context.beginPath();
+    context.roundRect(px, py, s, s, 5);
+    context.fill();
+    context.strokeStyle = rim;
+    context.lineWidth = 2;
+    context.stroke();
+    if (ishida) {
+      context.font = `${Math.floor(size * 0.65)}px sans-serif`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("🥷", px + s / 2, py + s / 2 + 1);
+    } else {
+      context.fillStyle = "rgba(255,255,255,0.28)";
+      context.beginPath();
+      context.arc(px + s * 0.32, py + s * 0.32, s * 0.14, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+  }
+
+  function drawNext() {
+    nCtx.clearRect(0, 0, nCanvas.width, nCanvas.height);
+    if (!nextPiece) return;
+    const sz = 16;
+    const ox = (nCanvas.width - nextPiece.m[0].length * sz) / 2;
+    const oy = (nCanvas.height - nextPiece.m.length * sz) / 2;
+    nCtx.save();
+    nCtx.translate(ox, oy);
+    for (let y = 0; y < nextPiece.m.length; y++) {
+      for (let x = 0; x < nextPiece.m[y].length; x++) {
+        if (nextPiece.m[y][x]) {
+          drawCell(nCtx, x, y, nextPiece.c, nextPiece.rim, nextPiece.ishida && x === 0 && y === 0, sz);
+        }
+      }
+    }
+    nCtx.restore();
+  }
+
+  function drawBoard() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Subtle grid
+    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.lineWidth = 1;
+    for (let x = 1; x < COLS; x++) {
+      ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, ROWS * CELL); ctx.stroke();
+    }
+    for (let y = 1; y < ROWS; y++) {
+      ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(COLS * CELL, y * CELL); ctx.stroke();
+    }
+
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const cell = grid[y][x];
+        if (cell) drawCell(ctx, x, y, cell.c, cell.rim, cell.ishida);
+      }
+    }
+
+    if (cur) {
+      // Ghost piece
+      let gy = cur.y;
+      while (!collide(cur, 0, gy - cur.y + 1)) gy++;
+      for (let y = 0; y < cur.m.length; y++) {
+        for (let x = 0; x < cur.m[y].length; x++) {
+          if (cur.m[y][x]) drawCell(ctx, cur.x + x, gy + y, cur.c, cur.rim, false, CELL, 0.22);
+        }
+      }
+      let first = true;
+      for (let y = 0; y < cur.m.length; y++) {
+        for (let x = 0; x < cur.m[y].length; x++) {
+          if (cur.m[y][x]) {
+            drawCell(ctx, cur.x + x, cur.y + y, cur.c, cur.rim, cur.ishida && first);
+            first = false;
+          }
+        }
+      }
+    }
+  }
+
+  function loop(t) {
+    if (!running) return;
+    const dt = t - lastTime;
+    lastTime = t;
+    dropAcc += dt;
+    if (dropAcc >= dropInterval) {
+      dropAcc = 0;
+      if (!collide(cur, 0, 1)) cur.y++;
+      else lockPiece();
+    }
+    drawBoard();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function gameOver() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+      bestEl.textContent = best.toLocaleString();
+    }
+    document.getElementById("ovTitle").textContent = `焼き上がり！ ${score.toLocaleString()}点`;
+    document.getElementById("ovDesc").innerHTML = `消した列：<strong>${lines}列</strong> ／ ベスト：<strong>${best.toLocaleString()}点</strong><br>あきこも大満足のお芋パーティー！`;
+    document.getElementById("startBtn").textContent = "🍠 もう1回やる！";
+    overlay.classList.remove("hidden");
+  }
+
+  function startGame() {
+    grid = makeGrid();
+    score = 0; lines = 0; gauge = 0; dropInterval = 620; dropAcc = 0;
+    scoreEl.textContent = "0"; linesEl.textContent = "0";
+    cur = randomPiece();
+    nextPiece = randomPiece();
+    drawNext();
+    running = true;
+    updateBeamBtn();
+    overlay.classList.add("hidden");
+    talkEl.textContent = "あきこ「スタート！どんどん焼き芋にしよう〜！」";
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("btnLeft").addEventListener("click", () => move(-1));
+  document.getElementById("btnRight").addEventListener("click", () => move(1));
+  document.getElementById("btnRot").addEventListener("click", tryRotate);
+  document.getElementById("btnDrop").addEventListener("click", hardDrop);
+
+  // Touch swipe on board
+  let sx = null, sy = null;
+  canvas.addEventListener("touchstart", (e) => {
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  canvas.addEventListener("touchend", (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) tryRotate();
+    else if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+    else if (dy > 30) hardDrop();
+    sx = null; sy = null;
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
