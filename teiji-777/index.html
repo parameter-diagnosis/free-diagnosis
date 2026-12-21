@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ピカッと！定時退社777</title>
+<style>
+  :root {
+    --bg: #07130d;
+    --cab: #102418;
+    --cab-edge: #1e422c;
+    --gold: #f6c945;
+    --gold-dim: #9c7a1a;
+    --neon: #39ff88;
+    --red: #ff3b5c;
+    --text: #f3fff6;
+    --muted: #8fb89d;
+    --reel-bg: #fffdf5;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 50% 0%, #123622 0%, var(--bg) 68%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 8px calc(20px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px;
+  }
+  .brand {
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+    color: var(--gold);
+    text-shadow: 0 0 12px rgba(246, 201, 69, 0.5);
+  }
+  .top-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .chip-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 34px;
+    cursor: pointer;
+  }
+  .chip-btn:active { transform: scale(0.95); }
+  .chip-btn.active {
+    background: rgba(57, 255, 136, 0.2);
+    border-color: var(--neon);
+    color: var(--neon);
+  }
+
+  /* Cabinet */
+  .cabinet {
+    background: linear-gradient(180deg, #163322 0%, #0b1b12 100%);
+    border: 2px solid var(--gold-dim);
+    border-radius: 20px;
+    padding: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .cabinet.jt-mode {
+    border-color: var(--neon);
+    box-shadow: 0 0 28px rgba(57,255,136,0.45), 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .cabinet.cz-mode {
+    border-color: #ff5d78;
+    box-shadow: 0 0 36px rgba(255, 59, 92, 0.85), inset 0 0 24px rgba(255, 59, 92, 0.25), 0 12px 32px rgba(0,0,0,0.6);
+    animation: czBorder 0.45s infinite alternate;
+  }
+  @keyframes czBorder {
+    from { border-color: #ff5d78; }
+    to { border-color: #ffd75e; }
+  }
+  .cabinet.super-zone {
+    border-color: #fff2a6;
+    box-shadow: 0 0 38px rgba(255, 224, 102, 0.9), 0 0 60px rgba(255, 59, 92, 0.55), 0 12px 32px rgba(0,0,0,0.6);
+    animation: superBorder 0.7s infinite alternate;
+  }
+  @keyframes superBorder {
+    from { border-color: #fff2a6; }
+    to { border-color: #39ff88; }
+  }
+  /* Yuuri kukan bar */
+  .yuuri-bar-wrap {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+  }
+  .yuuri-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .yuuri-top strong { color: var(--gold); }
+  .yuuri-track {
+    height: 7px;
+    background: #0c1710;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .yuuri-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #39ff88, #f6c945, #ff3b5c);
+    transition: width 0.25s ease;
+  }
+  .yuuri-fill.max {
+    background: linear-gradient(90deg, #ff3b5c, #f6c945, #39ff88, #38bdf8, #c084fc);
+    animation: rainbowGlow 0.6s linear infinite;
+  }
+  .cabinet.shake {
+    animation: cabShake 0.35s ease;
+  }
+  @keyframes cabShake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-5px, 2px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, 3px); }
+    80% { transform: translate(4px, -2px); }
+  }
+
+  /* Lamp panel */
+  .lamp-panel {
+    position: relative;
+    height: 112px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #060a08 0%, #0e1912 100%);
+    border: 2px solid #2b4a36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .masao-head-wrap {
+    position: relative;
+    z-index: 2;
+    width: 84px;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: brightness(0.45) grayscale(0.4);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .masao-rays {
+    position: absolute;
+    inset: -30px;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.45) 0deg 10deg, transparent 10deg 24deg);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .lamp-core {
+    position: relative;
+    z-index: 2;
+    text-align: left;
+    opacity: 0.25;
+    transform: scale(0.95);
+    transition: all 0.15s ease;
+  }
+  .lamp-text {
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #fff;
+  }
+  .lamp-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+  .lamp-panel.peka-red {
+    background: radial-gradient(circle at 32% 45%, #fff5f7 0%, #ff3b5c 35%, #6e001b 75%, #120004 100%);
+    border-color: #ff99ab;
+    box-shadow: 0 0 36px rgba(255,59,92,0.9), inset 0 0 24px rgba(255,255,255,0.5);
+    animation: flashPulse 0.4s infinite alternate;
+  }
+  .lamp-panel.peka-gold {
+    background: radial-gradient(circle at 32% 45%, #ffffff 0%, #fff08a 28%, #f6b700 58%, #4d3000 100%);
+    border-color: #fff2a6;
+    box-shadow: 0 0 46px rgba(246,201,69,0.98), inset 0 0 28px rgba(255,255,255,0.8);
+    animation: flashPulse 0.3s infinite alternate;
+  }
+  .lamp-panel.peka-rainbow {
+    background: conic-gradient(from 0deg, #ff3b5c, #f6c945, #39ff88, #38bdf8, #c084fc, #ff3b5c);
+    border-color: #fff;
+    box-shadow: 0 0 52px rgba(255,255,255,0.95);
+    animation: rainbowGlow 0.5s linear infinite;
+  }
+  .lamp-panel.peka-strobe {
+    background: radial-gradient(circle at 32% 45%, #ffffff 0%, #39ff88 35%, #064e3b 78%, #000 100%);
+    border-color: #fff;
+    box-shadow: 0 0 58px rgba(57,255,136,1), inset 0 0 28px #fff;
+    animation: strobeFlash 0.14s steps(2, start) infinite;
+  }
+  .lamp-panel.peka-strobe .masao-head-wrap {
+    filter: brightness(1.5) drop-shadow(0 0 22px #fff) drop-shadow(0 0 32px #39ff88);
+    transform: scale(1.12);
+  }
+  .lamp-panel.peka-strobe .masao-rays {
+    opacity: 0.9;
+    animation: spinRays 1.2s linear infinite;
+  }
+  .lamp-panel.peka-strobe .lamp-core {
+    opacity: 1;
+    transform: scale(1.08);
+    text-shadow: 0 0 18px #fff, 0 2px 6px rgba(0,0,0,0.85);
+  }
+  @keyframes strobeFlash {
+    0% { filter: brightness(1.7); }
+    100% { filter: brightness(0.75); }
+  }
+  .lamp-panel.peka-red .masao-head-wrap,
+  .lamp-panel.peka-gold .masao-head-wrap,
+  .lamp-panel.peka-rainbow .masao-head-wrap {
+    filter: brightness(1.35) drop-shadow(0 0 18px #fff) drop-shadow(0 0 28px #ffe066);
+    transform: scale(1.08);
+  }
+  .lamp-panel.peka-red .masao-rays,
+  .lamp-panel.peka-gold .masao-rays,
+  .lamp-panel.peka-rainbow .masao-rays {
+    opacity: 0.75;
+    animation: spinRays 3s linear infinite;
+  }
+  .lamp-panel.peka-red .lamp-core,
+  .lamp-panel.peka-gold .lamp-core,
+  .lamp-panel.peka-rainbow .lamp-core {
+    opacity: 1;
+    transform: scale(1.05);
+    text-shadow: 0 0 16px #fff, 0 2px 6px rgba(0,0,0,0.8);
+  }
+  @keyframes spinRays {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes flashPulse {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.38); }
+  }
+  @keyframes rainbowGlow {
+    0% { filter: hue-rotate(0deg) brightness(1.25); }
+    100% { filter: hue-rotate(360deg) brightness(1.25); }
+  }
+
+  /* JT Badge */
+  .status-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 5px 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .status-badge {
+    color: var(--muted);
+  }
+  .status-badge.hot {
+    color: var(--neon);
+    text-shadow: 0 0 8px rgba(57,255,136,0.7);
+  }
+  .status-badge.win {
+    color: var(--gold);
+    text-shadow: 0 0 8px rgba(246,201,69,0.8);
+  }
+
+  /* Reels */
+  .reel-frame {
+    position: relative;
+    background: #050b07;
+    border: 3px solid #3a5e44;
+    border-radius: 14px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 8px 18px rgba(0,0,0,0.8);
+  }
+  .reel-col {
+    background: linear-gradient(180deg, #e5e0cf 0%, var(--reel-bg) 25%, var(--reel-bg) 75%, #e5e0cf 100%);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.25);
+  }
+  .cell {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    position: relative;
+  }
+  .cell.center {
+    background: rgba(246, 201, 69, 0.12);
+    border-top: 1px dashed rgba(200, 140, 0, 0.35);
+    border-bottom: 1px dashed rgba(200, 140, 0, 0.35);
+  }
+  .cell.win-sym {
+    animation: symPulse 0.35s infinite alternate;
+  }
+  @keyframes symPulse {
+    from { transform: scale(1); filter: drop-shadow(0 0 0px transparent); }
+    to { transform: scale(1.18); filter: drop-shadow(0 0 10px rgba(255,59,92,0.9)); }
+  }
+  .sym-7 {
+    color: #e6002b;
+    font-size: 40px;
+    text-shadow: 0 2px 0 #8a0018, 0 0 8px rgba(255, 60, 90, 0.45);
+    font-family: "Arial Black", Impact, sans-serif;
+  }
+  .sym-bar {
+    background: #141414;
+    color: #ffd75e;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 2px solid #d4a62a;
+    letter-spacing: 0.08em;
+  }
+  .payline {
+    position: absolute;
+    left: 4px; right: 4px;
+    top: 50%;
+    height: 2px;
+    background: rgba(255, 59, 92, 0.35);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .reel-col.spinning .cell {
+    filter: blur(2.2px);
+    opacity: 0.9;
+  }
+
+  /* Character cut-in */
+  .cutin {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.86);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    border-radius: 18px;
+  }
+  .cutin.show {
+    display: flex;
+    animation: popIn 0.22s ease;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .cutin-emoji { font-size: 56px; margin-bottom: 6px; filter: drop-shadow(0 0 18px rgba(246,201,69,0.9)); }
+  .cutin-name { font-size: 14px; font-weight: 800; color: var(--neon); letter-spacing: 0.1em; }
+  .cutin-line { font-size: 22px; font-weight: 900; color: #fff; margin: 6px 0 8px; text-shadow: 0 0 14px rgba(246,201,69,0.8); }
+  .cutin-tag {
+    background: linear-gradient(90deg, #ff3b5c, #f6c945);
+    color: #111;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 6px 16px;
+    border-radius: 999px;
+  }
+
+  /* Flash overlay */
+  .dark-flash {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 15;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 18px;
+  }
+  .dark-flash.go {
+    animation: blackOut 0.6s ease;
+  }
+  @keyframes blackOut {
+    0% { opacity: 0; }
+    20% { opacity: 0.96; }
+    65% { opacity: 0.96; }
+    100% { opacity: 0; }
+  }
+
+  /* Counters */
+  .counters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .ctr {
+    background: #060e09;
+    border: 1px solid #244530;
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .ctr-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .ctr-val {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  .ctr-val.red { color: #ff6b85; }
+  .ctr-val.green { color: var(--neon); }
+
+  /* Controls */
+  .stop-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stop-btn {
+    height: 52px;
+    border-radius: 999px;
+    border: 2px solid #7fb7ff;
+    background: radial-gradient(circle at 35% 30%, #4d9cff 0%, #0d47a1 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  .stop-btn:disabled {
+    opacity: 0.35;
+    filter: grayscale(0.7);
+    cursor: default;
+  }
+  .stop-btn:active:not(:disabled) { transform: scale(0.94); }
+
+  .play-row {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 8px;
+  }
+  .auto-btn {
+    height: 54px;
+    border-radius: 14px;
+    border: 2px solid var(--neon);
+    background: rgba(57, 255, 136, 0.14);
+    color: var(--neon);
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .auto-btn:active { transform: scale(0.96); }
+  .lever-btn {
+    height: 54px;
+    border-radius: 14px;
+    border: 2px solid #fff3a1;
+    background: linear-gradient(180deg, #ff5d78 0%, #c80e31 100%);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(255,59,92,0.5);
+  }
+  .lever-btn:active:not(:disabled) { transform: scale(0.96); }
+  .lever-btn:disabled { opacity: 0.55; cursor: default; }
+
+  /* Tabs / Data drawer */
+  .card {
+    background: rgba(16, 36, 24, 0.92);
+    border: 1px solid #295238;
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--gold);
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  canvas#graph {
+    width: 100%;
+    height: 110px;
+    display: block;
+    background: #060e09;
+    border-radius: 8px;
+    border: 1px solid #1e3e29;
+  }
+  .setting-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .set-btn {
+    flex: 1;
+    min-width: 40px;
+    padding: 7px 0;
+    border-radius: 8px;
+    border: 1px solid #386346;
+    background: #0b1b12;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .set-btn.active {
+    background: var(--gold);
+    color: #111;
+    border-color: #fff2a6;
+  }
+  .hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 150px;
+    overflow-y: auto;
+    font-size: 12px;
+  }
+  .hist-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.32);
+  }
+  .hist-item.big { border-left: 3px solid var(--red); }
+  .hist-item.reg { border-left: 3px solid var(--gold); }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .st-box {
+    background: rgba(0,0,0,0.35);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+  .st-box strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .danger-btn {
+    background: transparent;
+    border: 1px solid rgba(255,93,120,0.5);
+    color: #ff99ab;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hint-msg {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 16px;
+  }
+  .custom-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .custom-row {
+    display: grid;
+    grid-template-columns: 56px 1fr 1.6fr;
+    gap: 5px;
+    align-items: center;
+  }
+  .c-input {
+    width: 100%;
+    background: #060e09;
+    border: 1px solid #2e593d;
+    border-radius: 8px;
+    color: var(--text);
+    padding: 7px 8px;
+    font-size: 12px;
+    min-width: 0;
+  }
+  .c-input:focus { outline: none; border-color: var(--gold); }
+  .lamp-picker {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 4px 0 8px;
+  }
+  .lp-btn {
+    flex: 1;
+    min-width: 68px;
+    background: #0b1b12;
+    border: 1px solid #355e43;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lp-btn.active {
+    background: var(--gold);
+    color: #111;
+    border-color: #fff2a6;
+  }
+  .save-custom-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: linear-gradient(90deg, #39ff88, #f6c945);
+    color: #0b1b12;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .save-custom-btn:active { transform: scale(0.98); }
+  .lamp-emoji-big {
+    font-size: 56px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand" id="topBrand">✨ ピカッと！定時退社777</div>
+    <div class="top-btns">
+      <button class="chip-btn active" id="soundBtn">🔊 音ON</button>
+      <button class="chip-btn" id="chargeBtn">+500枚</button>
+    </div>
+  </div>
+
+  <div class="cabinet" id="cabinet">
+    <div class="dark-flash" id="darkFlash"></div>
+    <div class="cutin" id="cutin">
+      <div class="cutin-emoji" id="cutinEmoji">🎰</div>
+      <div class="cutin-name" id="cutinName">なつ番長</div>
+      <div class="cutin-line" id="cutinLine">ペカッたー！</div>
+      <div class="cutin-tag" id="cutinTag">BIG BONUS +300枚！</div>
+    </div>
+
+    <div class="lamp-panel" id="lampPanel">
+      <div class="masao-rays"></div>
+      <div class="masao-head-wrap" id="lampVisual">
+        <svg viewBox="0 0 100 108" width="80" height="86" aria-label="課長の頭ランプ">
+          <circle cx="50" cy="34" r="32" fill="#fff8b0" opacity="0.55"/>
+          <ellipse cx="18" cy="60" rx="7" ry="10" fill="#f5c6a5" stroke="#5a3825" stroke-width="2"/>
+          <ellipse cx="82" cy="60" rx="7" ry="10" fill="#f5c6a5" stroke="#5a3825" stroke-width="2"/>
+          <ellipse cx="50" cy="54" rx="31" ry="38" fill="#fbd2b4" stroke="#5a3825" stroke-width="2.5"/>
+          <path d="M21 56 C18 44, 21 34, 26 30" fill="none" stroke="#262626" stroke-width="4" stroke-linecap="round"/>
+          <path d="M79 56 C82 44, 79 34, 74 30" fill="none" stroke="#262626" stroke-width="4" stroke-linecap="round"/>
+          <path d="M28 28 Q48 16 69 27" fill="none" stroke="#2b2b2b" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M31 32 Q50 22 68 32" fill="none" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="42" cy="30" rx="14" ry="8" transform="rotate(-14 42 30)" fill="#ffffff" opacity="0.92"/>
+          <circle cx="61" cy="27" r="3.5" fill="#ffffff" opacity="0.9"/>
+          <path d="M50 3 L53 12 L62 15 L53 18 L50 27 L47 18 L38 15 L47 12 Z" fill="#fff"/>
+          <rect x="28" y="51" width="18" height="12" rx="3" fill="rgba(255,255,255,0.45)" stroke="#1a1a1a" stroke-width="2.5"/>
+          <rect x="54" y="51" width="18" height="12" rx="3" fill="rgba(255,255,255,0.45)" stroke="#1a1a1a" stroke-width="2.5"/>
+          <line x1="46" y1="56" x2="54" y2="56" stroke="#1a1a1a" stroke-width="2.5"/>
+          <circle cx="37" cy="57" r="2.2" fill="#1a1a1a"/>
+          <circle cx="63" cy="57" r="2.2" fill="#1a1a1a"/>
+          <path d="M50 61 Q53 67 48 69" fill="none" stroke="#8a5a3c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 76 Q50 84 60 76" fill="none" stroke="#5a2e1f" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="lamp-core">
+        <div class="lamp-text" id="lampText">ピカッ!!</div>
+        <div class="lamp-sub" id="lampSub">TEIJI CHANCE</div>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <span class="status-badge" id="modeBadge">通常モード</span>
+      <span id="msgText">レバーONでスタート！（3枚賭け）</span>
+    </div>
+
+    <div class="yuuri-bar-wrap">
+      <div class="yuuri-top">
+        <span>⚡ 有利区間 差枚</span>
+        <span id="yuuriText"><strong>0</strong> / +2,000枚（ツラヌキ: 0回）</span>
+      </div>
+      <div class="yuuri-track"><div class="yuuri-fill" id="yuuriFill"></div></div>
+    </div>
+
+    <div class="reel-frame">
+      <div class="payline"></div>
+      <div class="reel-col" id="reel0">
+        <div class="cell" id="r0t">🍌</div>
+        <div class="cell center" id="r0c"><span class="sym-7">7</span></div>
+        <div class="cell" id="r0b">🍇</div>
+      </div>
+      <div class="reel-col" id="reel1">
+        <div class="cell" id="r1t">🍇</div>
+        <div class="cell center" id="r1c"><span class="sym-7">7</span></div>
+        <div class="cell" id="r1b">🍒</div>
+      </div>
+      <div class="reel-col" id="reel2">
+        <div class="cell" id="r2t">🍉</div>
+        <div class="cell center" id="r2c"><span class="sym-7">7</span></div>
+        <div class="cell" id="r2b">🐒</div>
+      </div>
+    </div>
+
+    <div class="counters">
+      <div class="ctr">
+        <div class="ctr-label">持ちメダル</div>
+        <div class="ctr-val" id="medalVal">300</div>
+      </div>
+      <div class="ctr">
+        <div class="ctr-label">G数</div>
+        <div class="ctr-val green" id="gVal">0</div>
+      </div>
+      <div class="ctr">
+        <div class="ctr-label">BIG</div>
+        <div class="ctr-val red" id="bigVal">0</div>
+      </div>
+      <div class="ctr">
+        <div class="ctr-label">REG</div>
+        <div class="ctr-val" id="regVal">0</div>
+      </div>
+    </div>
+
+    <div class="stop-row">
+      <button class="stop-btn" id="stop0" disabled>STOP 左</button>
+      <button class="stop-btn" id="stop1" disabled>STOP 中</button>
+      <button class="stop-btn" id="stop2" disabled>STOP 右</button>
+    </div>
+
+    <div class="play-row">
+      <button class="auto-btn" id="quickBtn">⚡ おまかせ1G</button>
+      <button class="lever-btn" id="leverBtn">レバーON（回す）</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>📈 スランプグラフ &amp; 記録</span>
+      <span id="probText" style="font-size:11px; color:var(--muted);">合算: -</span>
+    </div>
+    <div class="stats-grid">
+      <div class="st-box">総回転<strong id="totalGVal">0G</strong></div>
+      <div class="st-box">差枚<strong id="diffVal">0枚</strong></div>
+      <div class="st-box">最高持ち<strong id="bestVal">300枚</strong></div>
+    </div>
+    <canvas id="graph" width="380" height="110"></canvas>
+    <div style="font-size:11px; color:var(--muted); margin:8px 0 4px;">⚙️ 設定変更（タップした瞬間から確率が変わります）</div>
+    <div class="setting-row" id="settingRow"></div>
+    <div class="hint-msg" id="settingHint">※設定6がいちばんピカります！「？」で秘密の設定推測モード</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>🏆 ボーナス履歴（最新20件）</span>
+      <button class="danger-btn" id="resetBtn">データリセット</button>
+    </div>
+    <div class="hist-list" id="histList">
+      <div style="color:var(--muted); text-align:center; padding:8px;">まだボーナスがありません。ピカらせよう！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>🎨 ランプ・名前・セリフをカスタム</span>
+      <button class="danger-btn" id="resetCustomBtn">初期設定に戻す</button>
+    </div>
+    <div style="font-size:11px; color:var(--muted);">ランプを選ぶ</div>
+    <div class="lamp-picker" id="lampPicker">
+      <button class="lp-btn active" data-lamp="head">👨‍🦲 課長の頭</button>
+      <button class="lp-btn" data-lamp="cat">🐱 ネコ</button>
+      <button class="lp-btn" data-lamp="crown">👑 王冠</button>
+      <button class="lp-btn" data-lamp="gem">💎 ダイヤ</button>
+    </div>
+    <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">ランプの名前（例：課長の頭、自分の推し、部長など）</div>
+    <input class="c-input" id="customLampName" maxlength="16" placeholder="課長の頭">
+    <div style="font-size:11px; color:var(--muted); margin:8px 0 4px;">カットイン4人（絵文字・名前・当たりセリフ）</div>
+    <div class="custom-grid" id="customCharsWrap"></div>
+    <button class="save-custom-btn" id="saveCustomBtn">この内容でカスタム保存する ✨</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>🎮 遊び方・搭載要素まとめ</span>
+    </div>
+    <div style="font-size:12px; line-height:1.65; color:var(--text);">
+      <div>・<strong>光るランプ</strong>：当たると暗転→赤／金／虹／高速ストロボにピカーッ！</div>
+      <div>・<strong>カスタム機能</strong>：上の枠でランプの種類・名前・カットイン4人の名前とセリフを自由に書き換えOK（友達・上司・推し仕様に！）</div>
+      <div>・<strong>当たり方5種類</strong>：先ピカ／後ピカ／🍒重複／予告リーチ／激アツフリーズ（超BIG +500枚）</div>
+      <div>・<strong>設定変更</strong>：「設定1〜6」で確率変更。「？」は秘密の設定推測モード</div>
+      <div>・<strong>スマスロ・ツラヌキ</strong>：有利区間の差枚が <strong>+2,000枚突破</strong> → <strong>上位CZ（5G限定）</strong>突入！5G以内に光らせれば（突破率 約63%）、特別演出から <strong>超ピカピカゾーン（32G ST・継続率91%）</strong>へ！当たるたび32Gにリセットされます</div>
+      <div style="color:var(--muted); font-size:11px; margin-top:4px;">※カスタム内容も記録もすべてお使いの端末内だけに保存され、外には送信されません。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Symbols
+  const SYMS = [
+    { id: '7', label: '<span class="sym-7">7</span>', text: '7' },
+    { id: 'BAR', label: '<span class="sym-bar">BAR</span>', text: 'BAR' },
+    { id: 'grape', label: '🍇', text: '🍇' },
+    { id: 'banana', label: '🍌', text: '🍌' },
+    { id: 'melon', label: '🍉', text: '🍉' },
+    { id: 'cherry', label: '🍒', text: '🍒' },
+    { id: 'monkey', label: '🐒', text: '🐒' },
+  ];
+  const SYM_MAP = Object.fromEntries(SYMS.map(s => [s.id, s]));
+
+  // Settings 1..6 (generous arcade-fun rates!)
+  const SETTINGS = {
+    1: { big: 1/90,  reg: 1/120, grape: 1/5.8, cherry: 1/28, jt: 1/22 },
+    2: { big: 1/82,  reg: 1/108, grape: 1/5.5, cherry: 1/27, jt: 1/20 },
+    3: { big: 1/74,  reg: 1/96,  grape: 1/5.2, cherry: 1/26, jt: 1/18 },
+    4: { big: 1/65,  reg: 1/85,  grape: 1/4.9, cherry: 1/25, jt: 1/16 },
+    5: { big: 1/56,  reg: 1/75,  grape: 1/4.6, cherry: 1/24, jt: 1/14 },
+    6: { big: 1/48,  reg: 1/62,  grape: 1/4.2, cherry: 1/22, jt: 1/12 },
+  };
+
+  const DEFAULT_CUSTOM = {
+    lampType: 'head',
+    lampName: '課長の頭',
+    chars: [
+      { emoji: '👔', name: '社長',   bigLine: '今日は定時で帰ってよし！',   regLine: '残業はほどほどにな！' },
+      { emoji: '😎', name: '先輩',   bigLine: 'あとは任せろ！定時ダッシュ！', regLine: 'いい流れだ、このまま行こう' },
+      { emoji: '🙌', name: '後輩',   bigLine: '先輩！定時退社確定です！',   regLine: '有給も通っちゃいました！' },
+      { emoji: '🧮', name: '経理さん', bigLine: '経費も残業もオールクリア！', regLine: 'ほっと一息、定時ですね' },
+    ],
+  };
+
+  const HEAD_SVG = `<svg viewBox="0 0 100 108" width="80" height="86" aria-label="頭ランプ">
+    <circle cx="50" cy="34" r="32" fill="#fff8b0" opacity="0.55"/>
+    <ellipse cx="18" cy="60" rx="7" ry="10" fill="#f5c6a5" stroke="#5a3825" stroke-width="2"/>
+    <ellipse cx="82" cy="60" rx="7" ry="10" fill="#f5c6a5" stroke="#5a3825" stroke-width="2"/>
+    <ellipse cx="50" cy="54" rx="31" ry="38" fill="#fbd2b4" stroke="#5a3825" stroke-width="2.5"/>
+    <path d="M21 56 C18 44, 21 34, 26 30" fill="none" stroke="#262626" stroke-width="4" stroke-linecap="round"/>
+    <path d="M79 56 C82 44, 79 34, 74 30" fill="none" stroke="#262626" stroke-width="4" stroke-linecap="round"/>
+    <path d="M28 28 Q48 16 69 27" fill="none" stroke="#2b2b2b" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M31 32 Q50 22 68 32" fill="none" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="42" cy="30" rx="14" ry="8" transform="rotate(-14 42 30)" fill="#ffffff" opacity="0.92"/>
+    <circle cx="61" cy="27" r="3.5" fill="#ffffff" opacity="0.9"/>
+    <path d="M50 3 L53 12 L62 15 L53 18 L50 27 L47 18 L38 15 L47 12 Z" fill="#fff"/>
+    <rect x="28" y="51" width="18" height="12" rx="3" fill="rgba(255,255,255,0.45)" stroke="#1a1a1a" stroke-width="2.5"/>
+    <rect x="54" y="51" width="18" height="12" rx="3" fill="rgba(255,255,255,0.45)" stroke="#1a1a1a" stroke-width="2.5"/>
+    <line x1="46" y1="56" x2="54" y2="56" stroke="#1a1a1a" stroke-width="2.5"/>
+    <circle cx="37" cy="57" r="2.2" fill="#1a1a1a"/>
+    <circle cx="63" cy="57" r="2.2" fill="#1a1a1a"/>
+    <path d="M50 61 Q53 67 48 69" fill="none" stroke="#8a5a3c" stroke-width="2" stroke-linecap="round"/>
+    <path d="M40 76 Q50 84 60 76" fill="none" stroke="#5a2e1f" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
+
+  let custom = JSON.parse(JSON.stringify(DEFAULT_CUSTOM));
+  try {
+    const savedC = localStorage.getItem('t777_custom');
+    if (savedC) {
+      const parsed = JSON.parse(savedC);
+      if (parsed && Array.isArray(parsed.chars) && parsed.chars.length === 4) custom = parsed;
+    }
+  } catch {}
+  let CHARS = custom.chars;
+
+  // Storage keys (separate prefix from masao app!)
+  const K = {
+    medals: 't777_medals',
+    g: 't777_g',
+    totalG: 't777_totalG',
+    big: 't777_big',
+    reg: 't777_reg',
+    diff: 't777_diff',
+    best: 't777_best',
+    jt: 't777_jt',
+    setting: 't777_setting',
+    secret: 't777_secret',
+    graph: 't777_graph',
+    hist: 't777_hist',
+    sound: 't777_sound',
+    secDiff: 't777_secDiff',
+    czG: 't777_czG',
+    superG: 't777_superG',
+    tsuranuki: 't777_tsuranuki',
+  };
+
+  const loadNum = (k, d) => {
+    const v = localStorage.getItem(k);
+    if (v === null) return d;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : d;
+  };
+  const loadJson = (k, d) => {
+    try {
+      const v = localStorage.getItem(k);
+      return v ? JSON.parse(v) : d;
+    } catch { return d; }
+  };
+
+  let state = {
+    medals: loadNum(K.medals, 300),
+    g: loadNum(K.g, 0),
+    totalG: loadNum(K.totalG, 0),
+    big: loadNum(K.big, 0),
+    reg: loadNum(K.reg, 0),
+    diff: loadNum(K.diff, 0),
+    best: loadNum(K.best, 300),
+    jt: loadNum(K.jt, 0),
+    setting: loadNum(K.setting, 4),
+    secret: localStorage.getItem(K.secret) === '1',
+    graph: loadJson(K.graph, [0]),
+    hist: loadJson(K.hist, []),
+    sound: localStorage.getItem(K.sound) !== '0',
+    secDiff: loadNum(K.secDiff, 0),
+    czG: loadNum(K.czG, 0),
+    superG: loadNum(K.superG, 0),
+    tsuranuki: loadNum(K.tsuranuki, 0),
+  };
+
+  function saveState() {
+    localStorage.setItem(K.medals, String(state.medals));
+    localStorage.setItem(K.g, String(state.g));
+    localStorage.setItem(K.totalG, String(state.totalG));
+    localStorage.setItem(K.big, String(state.big));
+    localStorage.setItem(K.reg, String(state.reg));
+    localStorage.setItem(K.diff, String(state.diff));
+    localStorage.setItem(K.best, String(state.best));
+    localStorage.setItem(K.jt, String(state.jt));
+    localStorage.setItem(K.setting, String(state.setting));
+    localStorage.setItem(K.secret, state.secret ? '1' : '0');
+    localStorage.setItem(K.graph, JSON.stringify(state.graph.slice(-120)));
+    localStorage.setItem(K.hist, JSON.stringify(state.hist.slice(0, 20)));
+    localStorage.setItem(K.sound, state.sound ? '1' : '0');
+    localStorage.setItem(K.secDiff, String(state.secDiff));
+    localStorage.setItem(K.czG, String(state.czG));
+    localStorage.setItem(K.superG, String(state.superG));
+    localStorage.setItem(K.tsuranuki, String(state.tsuranuki));
+  }
+
+  // Audio
+  let actx = null;
+  function getAudio() {
+    if (!state.sound) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
+    return actx;
+  }
+  function beep(freq, dur = 0.08, type = 'square', vol = 0.08, slideTo = null) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur);
+  }
+  function playKyuin() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    [660, 880, 1320, 1760].forEach((f, i) => {
+      setTimeout(() => beep(f, 0.14, 'sawtooth', 0.09, f * 1.45), i * 55);
+    });
+  }
+  function playBigFanfare() {
+    const notes = [523, 659, 784, 1046, 784, 1046, 1318];
+    notes.forEach((f, i) => setTimeout(() => beep(f, 0.16, 'triangle', 0.12), i * 95));
+  }
+
+  // DOM
+  const $ = id => document.getElementById(id);
+  const cabinet = $('cabinet');
+  const lampPanel = $('lampPanel');
+  const lampText = $('lampText');
+  const lampSub = $('lampSub');
+  const modeBadge = $('modeBadge');
+  const msgText = $('msgText');
+  const cutin = $('cutin');
+  const darkFlash = $('darkFlash');
+
+  let spinning = false;
+  let stopped = [true, true, true];
+  let spinTimers = [null, null, null];
+  let outcome = null; // { type: 'big'|'reg'|'grape'|'cherry'|'banana'|'miss', center: [s,s,s], pekaStyle }
+  let quickMode = false;
+
+  function setCell(reel, pos, symId, win = false) {
+    const el = $(`r${reel}${pos}`);
+    el.innerHTML = SYM_MAP[symId].label;
+    el.classList.toggle('win-sym', win);
+  }
+  function randSym() {
+    return SYMS[Math.floor(Math.random() * SYMS.length)].id;
+  }
+
+  function renderHUD() {
+    $('medalVal').textContent = state.medals;
+    $('gVal').textContent = state.g;
+    $('bigVal').textContent = state.big;
+    $('regVal').textContent = state.reg;
+    $('totalGVal').textContent = `${state.totalG}G`;
+    $('diffVal').textContent = `${state.diff >= 0 ? '+' : ''}${state.diff}枚`;
+    $('diffVal').style.color = state.diff >= 0 ? 'var(--neon)' : '#ff6b85';
+    $('bestVal').textContent = `${state.best}枚`;
+
+    const totalBonus = state.big + state.reg;
+    $('probText').textContent = totalBonus > 0
+      ? `合算: 1/${(state.totalG / totalBonus).toFixed(1)}`
+      : '合算: -';
+
+    if (state.czG > 0) {
+      cabinet.classList.remove('jt-mode', 'super-zone');
+      cabinet.classList.add('cz-mode');
+      modeBadge.className = 'status-badge win';
+      modeBadge.textContent = `⚔️ 上位CZ 残${state.czG}G（光らせろ！）`;
+    } else if (state.superG > 0) {
+      cabinet.classList.remove('jt-mode', 'cz-mode');
+      cabinet.classList.add('super-zone');
+      modeBadge.className = 'status-badge win';
+      modeBadge.textContent = `🌈 超ピカピカ残${state.superG}G`;
+    } else if (state.jt > 0) {
+      cabinet.classList.remove('super-zone', 'cz-mode');
+      cabinet.classList.add('jt-mode');
+      modeBadge.className = 'status-badge hot';
+      modeBadge.textContent = `🔥 ジャングルタイム残${state.jt}G`;
+    } else {
+      cabinet.classList.remove('jt-mode', 'super-zone', 'cz-mode');
+      modeBadge.className = 'status-badge';
+      modeBadge.textContent = '通常モード';
+    }
+
+    // Yuuri kukan bar
+    const pct = Math.max(0, Math.min(100, (state.secDiff / 2000) * 100));
+    const yFill = $('yuuriFill');
+    yFill.style.width = (state.superG > 0 || state.czG > 0 ? 100 : pct) + '%';
+    yFill.classList.toggle('max', state.superG > 0 || state.czG > 0 || state.secDiff >= 2000);
+    const sdText = `${state.secDiff >= 0 ? '+' : ''}${state.secDiff}`;
+    $('yuuriText').innerHTML = state.czG > 0
+      ? `<strong>上位CZ 残${state.czG}G！</strong> ${custom.lampName}を光らせろ！`
+      : (state.superG > 0
+        ? `<strong>ツラヌキ発動中！</strong>（計${state.tsuranuki}回）`
+        : `<strong>${sdText}</strong> / +2,000枚（ツラヌキ: ${state.tsuranuki}回）`);
+
+    $('soundBtn').textContent = state.sound ? '🔊 音ON' : '🔇 音OFF';
+    $('soundBtn').classList.toggle('active', state.sound);
+
+    drawGraph();
+    renderHist();
+    renderSettingBtns();
+  }
+
+  function renderSettingBtns() {
+    const row = $('settingRow');
+    row.innerHTML = '';
+    for (let i = 1; i <= 6; i++) {
+      const b = document.createElement('button');
+      b.className = 'set-btn' + (!state.secret && state.setting === i ? ' active' : '');
+      b.textContent = `設定${i}`;
+      b.onclick = () => {
+        state.secret = false;
+        state.setting = i;
+        saveState();
+        msgText.textContent = `設定${i}に変更しました`;
+        renderHUD();
+      };
+      row.appendChild(b);
+    }
+    const q = document.createElement('button');
+    q.className = 'set-btn' + (state.secret ? ' active' : '');
+    q.textContent = '？';
+    q.onclick = () => {
+      state.secret = true;
+      state.setting = Math.floor(Math.random() * 6) + 1;
+      saveState();
+      msgText.textContent = '秘密の設定を抽選しました！履歴から推測しよう';
+      renderHUD();
+    };
+    row.appendChild(q);
+    $('settingHint').textContent = state.secret
+      ? '現在：秘密モード（設定1〜6のどれかで稼働中！）'
+      : `現在：設定${state.setting}（台データを変えて遊べます）`;
+  }
+
+  function renderHist() {
+    const list = $('histList');
+    if (!state.hist.length) {
+      list.innerHTML = '<div style="color:var(--muted); text-align:center; padding:8px;">まだボーナスがありません。ピカらせよう！</div>';
+      return;
+    }
+    list.innerHTML = state.hist.map(h => `
+      <div class="hist-item ${h.type === 'REG' ? 'reg' : 'big'}">
+        <span><strong>${h.type}</strong> ${h.hitType ? `[${h.hitType}]` : ''} (${h.char})</span>
+        <span>${h.g}G / ${h.jt ? '🔥JT' : '通常'}</span>
+      </div>
+    `).join('');
+  }
+
+  function drawGraph() {
+    const cv = $('graph');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060e09';
+    ctx.fillRect(0, 0, W, H);
+
+    const pts = state.graph.length ? state.graph : [0];
+    const minV = Math.min(-300, ...pts);
+    const maxV = Math.max(300, ...pts);
+    const span = maxV - minV || 1;
+    const toY = v => H - 10 - ((v - minV) / span) * (H - 20);
+
+    // Zero line
+    const zy = toY(0);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, zy); ctx.lineTo(W, zy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Data line
+    ctx.strokeStyle = pts[pts.length - 1] >= 0 ? '#39ff88' : '#ff5d78';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach((v, idx) => {
+      const x = pts.length === 1 ? W / 2 : (idx / (pts.length - 1)) * (W - 12) + 6;
+      const y = toY(v);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function clearLamp() {
+    lampPanel.className = 'lamp-panel';
+    lampText.textContent = 'ピカッ!!';
+    lampSub.textContent = `${custom.lampName} LAMP`;
+  }
+
+  function applyCustomVisuals() {
+    CHARS = custom.chars;
+    const lv = $('lampVisual');
+    if (custom.lampType === 'head') lv.innerHTML = HEAD_SVG;
+    else if (custom.lampType === 'cat') lv.innerHTML = '<div class="lamp-emoji-big">🐱</div>';
+    else if (custom.lampType === 'crown') lv.innerHTML = '<div class="lamp-emoji-big">👑</div>';
+    else lv.innerHTML = '<div class="lamp-emoji-big">💎</div>';
+
+    document.querySelectorAll('#lampPicker .lp-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lamp === custom.lampType);
+    });
+    $('customLampName').value = custom.lampName;
+    if (!spinning) clearLamp();
+
+    const wrap = $('customCharsWrap');
+    wrap.innerHTML = '';
+    custom.chars.forEach((c, i) => {
+      const row = document.createElement('div');
+      row.className = 'custom-row';
+      row.innerHTML = `
+        <input class="c-input" data-idx="${i}" data-field="emoji" value="${c.emoji}" maxlength="4" style="text-align:center;">
+        <input class="c-input" data-idx="${i}" data-field="name" value="${c.name}" maxlength="10" placeholder="名前">
+        <input class="c-input" data-idx="${i}" data-field="bigLine" value="${c.bigLine}" maxlength="24" placeholder="当たりセリフ">
+      `;
+      wrap.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll('#lampPicker .lp-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      custom.lampType = b.dataset.lamp;
+      applyCustomVisuals();
+    });
+  });
+  $('saveCustomBtn').addEventListener('click', () => {
+    custom.lampName = $('customLampName').value.trim() || '課長の頭';
+    document.querySelectorAll('#customCharsWrap .c-input').forEach(inp => {
+      const idx = Number(inp.dataset.idx);
+      const f = inp.dataset.field;
+      const val = inp.value.trim();
+      if (f === 'emoji') custom.chars[idx].emoji = val || '✨';
+      if (f === 'name') custom.chars[idx].name = val || `キャラ${idx+1}`;
+      if (f === 'bigLine') custom.chars[idx].bigLine = val || 'ピカッたー！確定！';
+    });
+    localStorage.setItem('t777_custom', JSON.stringify(custom));
+    applyCustomVisuals();
+    msgText.textContent = `✨「${custom.lampName}」カスタムを保存しました！`;
+    beep(784, 0.08, 'sine', 0.09, 1046);
+  });
+  $('resetCustomBtn').addEventListener('click', () => {
+    custom = JSON.parse(JSON.stringify(DEFAULT_CUSTOM));
+    localStorage.setItem('t777_custom', JSON.stringify(custom));
+    applyCustomVisuals();
+    msgText.textContent = '初期設定（定時退社777）に戻しました！';
+  });
+
+  function pickBonusMeta(isBig) {
+    const r = Math.random();
+    if (isBig && r < 0.16) {
+      return {
+        isSuper: true,
+        hitType: 'フリーズ',
+        pekaStyle: 'peka-rainbow',
+        lampTitle: 'フリーズ超BIG!!',
+        lampSub: '🌈 伝説のまさお頭 +500枚 🌈',
+        payout: 500,
+        jtLen: 15,
+      };
+    }
+    if (r < 0.36) {
+      return {
+        isSuper: false,
+        hitType: '先ピカ',
+        pekaStyle: isBig ? 'peka-gold' : 'peka-strobe',
+        lampTitle: '先ピカ!!',
+        lampSub: isBig ? 'レバーON即光り！BIG確定' : 'レバーON即光り！REG確定',
+        payout: isBig ? 300 : 100,
+        jtLen: 10,
+      };
+    }
+    if (r < 0.58) {
+      return {
+        isSuper: false,
+        hitType: '🍒重複',
+        pekaStyle: 'peka-red',
+        lampTitle: '🍒重複ピカ!!',
+        lampSub: isBig ? 'チェリーからBIG確定！' : 'チェリーからREG確定！',
+        payout: isBig ? 300 : 100,
+        jtLen: 10,
+      };
+    }
+    if (r < 0.78) {
+      return {
+        isSuper: false,
+        hitType: '予告リーチ',
+        pekaStyle: isBig ? 'peka-strobe' : 'peka-red',
+        lampTitle: 'リーチ目ピカ!!',
+        lampSub: isBig ? '激アツ予告からBIG確定！' : '予告からREG確定！',
+        payout: isBig ? 300 : 100,
+        jtLen: 10,
+      };
+    }
+    return {
+      isSuper: false,
+      hitType: '後ピカ',
+      pekaStyle: isBig ? 'peka-gold' : 'peka-red',
+      lampTitle: '後ピカ!!',
+      lampSub: isBig ? '🎉 第3停止で暗転→BIG 🎉' : '✨ 第3停止で光った！REG ✨',
+      payout: isBig ? 300 : 100,
+      jtLen: 10,
+    };
+  }
+
+  function rollOutcome() {
+    const cfg = SETTINGS[state.setting] || SETTINGS[4];
+    const r = Math.random();
+    const isCZ = state.czG > 0;
+    const isSuperZone = state.superG > 0;
+
+    if (isCZ) {
+      // 5G Upper CZ: ~18% per spin -> ~63% overall chance to break through!
+      if (r < 0.18) {
+        return {
+          type: 'cz_win',
+          center: ['7', '7', '7'],
+          pekaStyle: 'peka-rainbow',
+          hitType: '上位CZ突破',
+          lampTitle: '開眼ツラヌキ!!',
+          lampSub: '🌈 超まさおピカピカ32G(継続91%)突入 🌈',
+          payout: 300,
+          jtLen: 32,
+        };
+      }
+      // Small consolation replay/grape during CZ so tension stays high
+      if (r < 0.42) return { type: 'grape', center: ['grape', 'grape', 'grape'] };
+      const a = randSym(), b = randSym();
+      return { type: 'miss', center: [a === 'cherry' ? 'melon' : a, b, 'melon'] };
+    }
+
+    // 32G Super Masao Pikapika Zone: 1 - (1 - 0.0725)^32 ≈ 91.0% continuation rate!
+    const bigP = isSuperZone ? 0.058 : (state.jt > 0 ? cfg.jt * 0.65 : cfg.big);
+    const regP = isSuperZone ? 0.0145 : (state.jt > 0 ? cfg.jt * 0.35 : cfg.reg);
+
+    if (r < bigP) {
+      const meta = pickBonusMeta(true);
+      if (isSuperZone) {
+        meta.pekaStyle = 'peka-rainbow';
+        meta.hitType = '超ピカピカ';
+        meta.lampTitle = '超ピカピカ!!';
+        meta.lampSub = '🌈 超まさおピカピカゾーン中！ 🌈';
+      }
+      const center = meta.hitType === '🍒重複' ? ['cherry', '7', '7'] : ['7', '7', '7'];
+      return { type: meta.isSuper ? 'super' : 'big', center, ...meta };
+    }
+    if (r < bigP + regP) {
+      const meta = pickBonusMeta(false);
+      const center = meta.hitType === '🍒重複' ? ['cherry', '7', 'BAR'] : ['7', '7', 'BAR'];
+      return { type: 'reg', center, ...meta };
+    }
+    if (r < bigP + regP + cfg.grape) {
+      return { type: 'grape', center: ['grape', 'grape', 'grape'] };
+    }
+    if (r < bigP + regP + cfg.grape + cfg.cherry) {
+      return { type: 'cherry', center: ['cherry', randSym(), randSym()] };
+    }
+    if (r < bigP + regP + cfg.grape + cfg.cherry + 0.08) {
+      return { type: 'banana', center: ['banana', 'banana', 'banana'] };
+    }
+    // Miss: ensure not accidentally 3 matching
+    const a = randSym(), b = randSym();
+    let c = randSym();
+    if (a === b && b === c) c = SYMS[(SYMS.findIndex(s => s.id === c) + 1) % SYMS.length].id;
+    if (a === '7' && b === '7' && c === 'BAR') c = 'melon';
+    if (a === 'cherry') c = 'melon';
+    return { type: 'miss', center: [a === 'cherry' ? 'melon' : a, b, c] };
+  }
+
+  function startSpin(auto = false) {
+    if (spinning) return;
+    if (state.medals < 3) {
+      msgText.textContent = 'メダル不足！右上の「+500枚」を押してね';
+      return;
+    }
+    quickMode = auto;
+    spinning = true;
+    stopped = [false, false, false];
+    clearLamp();
+    for (let i = 0; i < 3; i++) {
+      $(`reel${i}`).classList.add('spinning');
+      $(`stop${i}`).disabled = false;
+      setCell(i, 'c', outcome?.center[i] || '7', false);
+    }
+
+    state.medals -= 3;
+    state.diff -= 3;
+    if (state.superG <= 0 && state.czG <= 0) state.secDiff -= 3;
+    state.g += 1;
+    state.totalG += 1;
+    if (state.czG > 0) {
+      state.czG -= 1;
+    } else if (state.superG > 0) {
+      state.superG -= 1;
+      if (state.superG === 0) {
+        state.secDiff = 0; // Reset Yuuri kukan after Tsuranuki zone!
+      }
+    } else if (state.jt > 0) {
+      state.jt -= 1;
+    }
+
+    outcome = rollOutcome();
+    const isBonus = outcome.type === 'big' || outcome.type === 'reg' || outcome.type === 'super';
+
+    if (outcome.type === 'cz_win') {
+      beep(330, 0.12, 'sawtooth', 0.11, 660);
+      msgText.textContent = '⚔️ 運命のボタン！第3停止で光るか…！？';
+    } else if (isBonus && outcome.hitType === '先ピカ') {
+      // Instant head lamp on lever ON!
+      lampPanel.className = `lamp-panel ${outcome.pekaStyle}`;
+      lampText.textContent = outcome.lampTitle;
+      lampSub.textContent = outcome.lampSub;
+      playKyuin();
+      if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
+      msgText.textContent = '⚡ 先ピカ確定！！止めて揃えよう！';
+    } else if (isBonus && outcome.hitType === '予告リーチ') {
+      const teaser = CHARS[Math.floor(Math.random() * CHARS.length)];
+      msgText.textContent = `${teaser.emoji} ${teaser.name}「おっ…まさおの頭がアツいかも…？」`;
+      beep(240, 0.09, 'sawtooth', 0.08, 380);
+    } else {
+      beep(180, 0.07, 'square', 0.07, 290);
+      msgText.textContent = auto ? '回転中…' : 'STOPボタンを3つ押してね！';
+    }
+
+    for (let i = 0; i < 3; i++) {
+      spinTimers[i] = setInterval(() => {
+        setCell(i, 't', randSym(), false);
+        setCell(i, 'c', randSym(), false);
+        setCell(i, 'b', randSym(), false);
+      }, 60);
+    }
+    $('leverBtn').disabled = true;
+    renderHUD();
+
+    if (auto) {
+      setTimeout(() => stopReel(0), 170);
+      setTimeout(() => stopReel(1), 330);
+      setTimeout(() => stopReel(2), 500);
+    }
+  }
+
+  function stopReel(i) {
+    if (!spinning || stopped[i]) return;
+    stopped[i] = true;
+    clearInterval(spinTimers[i]);
+    $(`reel${i}`).classList.remove('spinning');
+    $(`stop${i}`).disabled = true;
+
+    const cSym = outcome.center[i];
+    setCell(i, 't', randSym(), false);
+    setCell(i, 'c', cSym, false);
+    setCell(i, 'b', randSym(), false);
+    beep(420 - i * 40, 0.05, 'triangle', 0.1);
+
+    if (stopped.every(Boolean)) {
+      finishSpin();
+    }
+  }
+
+  function showCutin(char, tagText, isBig) {
+    $('cutinEmoji').textContent = char.emoji;
+    $('cutinName').textContent = char.name;
+    $('cutinLine').textContent = isBig ? char.bigLine : char.regLine;
+    $('cutinTag').textContent = tagText;
+    cutin.classList.add('show');
+    setTimeout(() => cutin.classList.remove('show'), 1800);
+  }
+
+  function finishSpin() {
+    spinning = false;
+    $('leverBtn').disabled = false;
+    const t = outcome.type;
+
+    if (t === 'cz_win') {
+      darkFlash.classList.remove('go');
+      void darkFlash.offsetWidth;
+      darkFlash.classList.add('go');
+      setTimeout(() => {
+        state.czG = 0;
+        state.superG = 32;
+        state.secDiff = 0;
+        state.tsuranuki += 1;
+        state.medals += 300;
+        state.diff += 300;
+        state.big += 1;
+        if (state.medals > state.best) state.best = state.medals;
+        state.hist.unshift({ type: '超BIG', hitType: '上位CZ突破', g: state.g, char: 'まさお覚醒', jt: true });
+        state.g = 0;
+        lampPanel.className = 'lamp-panel peka-rainbow';
+        lampText.textContent = '開眼ツラヌキ!!';
+        lampSub.textContent = '🌈 超まさおピカピカ32G（継続91%） 🌈';
+        cabinet.classList.add('shake');
+        setTimeout(() => cabinet.classList.remove('shake'), 750);
+        for (let i = 0; i < 3; i++) setCell(i, 'c', '7', true);
+        if (navigator.vibrate) navigator.vibrate([150, 40, 150, 40, 300]);
+        playKyuin();
+        setTimeout(playBigFanfare, 200);
+        showCutin(
+          { name: 'まさおの頭（超覚醒）', emoji: '👑', bigLine: '上位CZ突破!! 継続91%ピカピカゾーン!!', regLine: '' },
+          'ツラヌキ成功！+300枚 & 32G ST(91%)!!',
+          true
+        );
+        msgText.textContent = '🎉 上位CZ突破！超まさおピカピカゾーン32G（継続91%）突入!!';
+        state.graph.push(state.diff);
+        saveState();
+        renderHUD();
+      }, 650);
+      return;
+    }
+
+    if (t === 'big' || t === 'reg' || t === 'super') {
+      // Dramatic blackout / freeze + PEKA!
+      darkFlash.classList.remove('go');
+      void darkFlash.offsetWidth;
+      darkFlash.classList.add('go');
+
+      const isSuper = t === 'super';
+      const isBig = t === 'big' || isSuper;
+      const labelType = isSuper ? '超BIG' : (isBig ? 'BIG' : 'REG');
+      const payout = outcome.payout || (isSuper ? 500 : (isBig ? 300 : 100));
+      const jtLen = outcome.jtLen || 10;
+      const char = CHARS[Math.floor(Math.random() * CHARS.length)];
+      const delayMs = isSuper ? 680 : 280;
+
+      setTimeout(() => {
+        lampPanel.className = `lamp-panel ${outcome.pekaStyle}`;
+        lampText.textContent = outcome.lampTitle || (isBig ? 'ピカーッ!! BIG!' : 'ピカッ!! REG!');
+        lampSub.textContent = outcome.lampSub || (isBig ? `🎉 まさお頭全開 +${payout}枚 🎉` : `✨ +${payout}枚確定 ✨`);
+        cabinet.classList.add('shake');
+        setTimeout(() => cabinet.classList.remove('shake'), isSuper ? 650 : 400);
+
+        for (let i = 0; i < 3; i++) setCell(i, 'c', outcome.center[i], true);
+
+        if (navigator.vibrate) navigator.vibrate(isSuper ? [120, 40, 120, 40, 260] : (isBig ? [100, 50, 180] : [90]));
+        playKyuin();
+        if (isBig) setTimeout(playBigFanfare, isSuper ? 180 : 250);
+
+        const wasJT = state.jt > 0 || state.superG > 0;
+        state.medals += payout;
+        state.diff += payout;
+        if (state.superG <= 0) state.secDiff += payout;
+        if (state.medals > state.best) state.best = state.medals;
+        if (isBig) state.big += 1; else state.reg += 1;
+
+        state.hist.unshift({ type: labelType, hitType: outcome.hitType || '後ピカ', g: state.g, char: char.name, jt: wasJT });
+        state.g = 0;
+
+        // Check Yuuri Kukan +2000 breakthrough -> Enter 5G Upper CZ!
+        let triggeredCZ = false;
+        if (state.superG > 0) {
+          state.superG = 32; // ST Reset to 32G! (91% loop!)
+        } else if (state.superG <= 0 && state.czG <= 0 && state.secDiff >= 2000) {
+          triggeredCZ = true;
+          state.czG = 5;
+          state.secDiff = 0;
+          state.jt = 0;
+        } else if (state.superG <= 0 && state.czG <= 0) {
+          state.jt = Math.max(state.jt, jtLen);
+        }
+
+        if (triggeredCZ) {
+          modeBadge.className = 'status-badge win';
+          modeBadge.textContent = '⚔️ 上位CZ突入!!';
+          msgText.textContent = '差枚+2,000枚突破！5G以内にまさおの頭を光らせろ！';
+          lampPanel.className = 'lamp-panel peka-red';
+          lampText.textContent = '上位CZ突入!!';
+          lampSub.textContent = '⚔️ 5G以内に光らせれば超ピカピカ！ ⚔️';
+          showCutin(
+            { name: 'ツラヌキチャレンジ', emoji: '⚔️', bigLine: '5G以内にまさおの頭を光らせろ！', regLine: '' },
+            '上位CZ（5G）突入！突破率 約63%！',
+            true
+          );
+          playBigFanfare();
+        } else {
+          modeBadge.className = 'status-badge win';
+          modeBadge.textContent = `${labelType}!! [${outcome.hitType}]`;
+          msgText.textContent = state.superG > 0
+            ? `超ピカピカ中！${labelType} +${payout}枚！（残${state.superG}G）`
+            : `${outcome.hitType}で${labelType}！+${payout}枚 & JT ${jtLen}G突入！`;
+          showCutin(char, `${outcome.hitType} / ${labelType} +${payout}枚！`, isBig);
+        }
+
+        state.graph.push(state.diff);
+        saveState();
+        renderHUD();
+      }, delayMs);
+      return;
+    }
+
+    if (t === 'grape') {
+      state.medals += 8; state.diff += 8;
+      if (state.superG <= 0 && state.czG <= 0) state.secDiff += 8;
+      for (let i = 0; i < 3; i++) setCell(i, 'c', 'grape', true);
+      msgText.textContent = state.czG > 0 ? `🍇 ブドウ +8枚！上位CZ残り${state.czG}G！` : '🍇 ブドウ揃い！ +8枚';
+      beep(660, 0.09, 'sine', 0.08, 880);
+    } else if (t === 'cherry') {
+      state.medals += 4; state.diff += 4;
+      if (state.superG <= 0 && state.czG <= 0) state.secDiff += 4;
+      setCell(0, 'c', 'cherry', true);
+      msgText.textContent = '🍒 チェリー！ +4枚';
+      beep(580, 0.08, 'sine', 0.08);
+    } else if (t === 'banana') {
+      state.medals += 3; state.diff += 3;
+      if (state.superG <= 0 && state.czG <= 0) state.secDiff += 3;
+      for (let i = 0; i < 3; i++) setCell(i, 'c', 'banana', true);
+      msgText.textContent = '🍌 バナナ（リプレイ）！ +3枚';
+      beep(500, 0.06, 'triangle', 0.07);
+    } else {
+      if (state.czG > 0) {
+        msgText.textContent = `⚔️ 上位CZ 残り${state.czG}G！気合で光らせろ！`;
+        beep(220, 0.09, 'square', 0.08);
+      } else if (outcome.type === 'miss' && state.czG === 0 && cabinet.classList.contains('cz-mode')) {
+        state.secDiff = 0;
+        msgText.textContent = '😢 上位CZ終了…次回また+2,000枚を目指そう！';
+        showCutin(
+          { name: '石田', emoji: '🚬', bigLine: '惜しかったな…また次や！', regLine: '' },
+          '上位CZ 失敗（有利区間リセット）',
+          false
+        );
+      } else {
+        msgText.textContent = state.superG > 0
+          ? `🌈 超ピカピカゾーン残${state.superG}G！`
+          : (state.jt > 0 ? `ハズレ… JT残り${state.jt}G！` : 'ハズレ！次でピカらせよう！');
+      }
+    }
+
+    if (state.medals > state.best) state.best = state.medals;
+    if (state.totalG % 2 === 0 || t !== 'miss') {
+      state.graph.push(state.diff);
+    }
+    saveState();
+    renderHUD();
+  }
+
+  // Events
+  $('leverBtn').addEventListener('click', () => startSpin(false));
+  $('quickBtn').addEventListener('click', () => startSpin(true));
+  $('stop0').addEventListener('click', () => stopReel(0));
+  $('stop1').addEventListener('click', () => stopReel(1));
+  $('stop2').addEventListener('click', () => stopReel(2));
+  $('soundBtn').addEventListener('click', () => {
+    state.sound = !state.sound;
+    saveState();
+    renderHUD();
+  });
+  $('chargeBtn').addEventListener('click', () => {
+    state.medals += 500;
+    if (state.medals > state.best) state.best = state.medals;
+    msgText.textContent = '+500枚チャージしました！';
+    beep(740, 0.08, 'sine', 0.08, 980);
+    saveState();
+    renderHUD();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if (spinning) return;
+    state.medals = 300;
+    state.g = 0;
+    state.totalG = 0;
+    state.big = 0;
+    state.reg = 0;
+    state.diff = 0;
+    state.best = 300;
+    state.jt = 0;
+    state.secDiff = 0;
+    state.czG = 0;
+    state.superG = 0;
+    state.tsuranuki = 0;
+    state.graph = [0];
+    state.hist = [];
+    clearLamp();
+    msgText.textContent = 'データをリセットしました！';
+    saveState();
+    renderHUD();
+  });
+
+  applyCustomVisuals();
+  renderHUD();
+})();
+</script>
+</body>
+</html>
