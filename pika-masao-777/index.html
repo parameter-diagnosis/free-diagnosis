@@ -90,6 +90,57 @@
     border-color: var(--neon);
     box-shadow: 0 0 28px rgba(57,255,136,0.45), 0 12px 32px rgba(0,0,0,0.6);
   }
+  .cabinet.cz-mode {
+    border-color: #ff5d78;
+    box-shadow: 0 0 36px rgba(255, 59, 92, 0.85), inset 0 0 24px rgba(255, 59, 92, 0.25), 0 12px 32px rgba(0,0,0,0.6);
+    animation: czBorder 0.45s infinite alternate;
+  }
+  @keyframes czBorder {
+    from { border-color: #ff5d78; }
+    to { border-color: #ffd75e; }
+  }
+  .cabinet.super-zone {
+    border-color: #fff2a6;
+    box-shadow: 0 0 38px rgba(255, 224, 102, 0.9), 0 0 60px rgba(255, 59, 92, 0.55), 0 12px 32px rgba(0,0,0,0.6);
+    animation: superBorder 0.7s infinite alternate;
+  }
+  @keyframes superBorder {
+    from { border-color: #fff2a6; }
+    to { border-color: #39ff88; }
+  }
+  /* Yuuri kukan bar */
+  .yuuri-bar-wrap {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+  }
+  .yuuri-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .yuuri-top strong { color: var(--gold); }
+  .yuuri-track {
+    height: 7px;
+    background: #0c1710;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .yuuri-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #39ff88, #f6c945, #ff3b5c);
+    transition: width 0.25s ease;
+  }
+  .yuuri-fill.max {
+    background: linear-gradient(90deg, #ff3b5c, #f6c945, #39ff88, #38bdf8, #c084fc);
+    animation: rainbowGlow 0.6s linear infinite;
+  }
   .cabinet.shake {
     animation: cabShake 0.35s ease;
   }
@@ -171,6 +222,29 @@
     border-color: #fff;
     box-shadow: 0 0 52px rgba(255,255,255,0.95);
     animation: rainbowGlow 0.5s linear infinite;
+  }
+  .lamp-panel.peka-strobe {
+    background: radial-gradient(circle at 32% 45%, #ffffff 0%, #39ff88 35%, #064e3b 78%, #000 100%);
+    border-color: #fff;
+    box-shadow: 0 0 58px rgba(57,255,136,1), inset 0 0 28px #fff;
+    animation: strobeFlash 0.14s steps(2, start) infinite;
+  }
+  .lamp-panel.peka-strobe .masao-head-wrap {
+    filter: brightness(1.5) drop-shadow(0 0 22px #fff) drop-shadow(0 0 32px #39ff88);
+    transform: scale(1.12);
+  }
+  .lamp-panel.peka-strobe .masao-rays {
+    opacity: 0.9;
+    animation: spinRays 1.2s linear infinite;
+  }
+  .lamp-panel.peka-strobe .lamp-core {
+    opacity: 1;
+    transform: scale(1.08);
+    text-shadow: 0 0 18px #fff, 0 2px 6px rgba(0,0,0,0.85);
+  }
+  @keyframes strobeFlash {
+    0% { filter: brightness(1.7); }
+    100% { filter: brightness(0.75); }
   }
   .lamp-panel.peka-red .masao-head-wrap,
   .lamp-panel.peka-gold .masao-head-wrap,
@@ -604,6 +678,14 @@
       <span id="msgText">レバーONでスタート！（3枚賭け）</span>
     </div>
 
+    <div class="yuuri-bar-wrap">
+      <div class="yuuri-top">
+        <span>⚡ 有利区間 差枚</span>
+        <span id="yuuriText"><strong>0</strong> / +2,000枚（ツラヌキ: 0回）</span>
+      </div>
+      <div class="yuuri-track"><div class="yuuri-fill" id="yuuriFill"></div></div>
+    </div>
+
     <div class="reel-frame">
       <div class="payline"></div>
       <div class="reel-col" id="reel0">
@@ -679,6 +761,20 @@
       <div style="color:var(--muted); text-align:center; padding:8px;">まだボーナスがありません。ピカらせよう！</div>
     </div>
   </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>🎮 遊び方・搭載要素まとめ</span>
+    </div>
+    <div style="font-size:12px; line-height:1.65; color:var(--text);">
+      <div>・<strong>まさおの頭ランプ</strong>：当たると暗転→頭が赤／金／虹／高速ストロボにピカーッ！</div>
+      <div>・<strong>カットイン4人</strong>：石田・なつ番長・亀田・河野さんが盛り上げます</div>
+      <div>・<strong>当たり方5種類</strong>：先ピカ／後ピカ／🍒重複／予告リーチ／激アツフリーズ（超BIG +500枚）</div>
+      <div>・<strong>設定変更</strong>：上の「設定1〜6」をタップすると確率変更。「？」は秘密の設定推測モード</div>
+      <div>・<strong>スマスロ・ツラヌキ</strong>：有利区間の差枚が <strong>+2,000枚突破</strong> → <strong>上位CZ（5G限定）</strong>突入！5G以内に頭を光らせれば（突破率 約63%）、特別演出から <strong>超まさおピカピカゾーン（32G ST・継続率91%）</strong>へ！当たるたび32Gにリセットされます</div>
+      <div style="color:var(--muted); font-size:11px; margin-top:4px;">※記録はすべてお使いの端末内だけに保存され、外には送信されません。</div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -728,6 +824,10 @@
     graph: 'pj7_graph',
     hist: 'pj7_hist',
     sound: 'pj7_sound',
+    secDiff: 'pj7_secDiff',
+    czG: 'pj7_czG',
+    superG: 'pj7_superG',
+    tsuranuki: 'pj7_tsuranuki',
   };
 
   const loadNum = (k, d) => {
@@ -757,6 +857,10 @@
     graph: loadJson(K.graph, [0]),
     hist: loadJson(K.hist, []),
     sound: localStorage.getItem(K.sound) !== '0',
+    secDiff: loadNum(K.secDiff, 0),
+    czG: loadNum(K.czG, 0),
+    superG: loadNum(K.superG, 0),
+    tsuranuki: loadNum(K.tsuranuki, 0),
   };
 
   function saveState() {
@@ -773,6 +877,10 @@
     localStorage.setItem(K.graph, JSON.stringify(state.graph.slice(-120)));
     localStorage.setItem(K.hist, JSON.stringify(state.hist.slice(0, 20)));
     localStorage.setItem(K.sound, state.sound ? '1' : '0');
+    localStorage.setItem(K.secDiff, String(state.secDiff));
+    localStorage.setItem(K.czG, String(state.czG));
+    localStorage.setItem(K.superG, String(state.superG));
+    localStorage.setItem(K.tsuranuki, String(state.tsuranuki));
   }
 
   // Audio
@@ -851,15 +959,38 @@
       ? `合算: 1/${(state.totalG / totalBonus).toFixed(1)}`
       : '合算: -';
 
-    if (state.jt > 0) {
+    if (state.czG > 0) {
+      cabinet.classList.remove('jt-mode', 'super-zone');
+      cabinet.classList.add('cz-mode');
+      modeBadge.className = 'status-badge win';
+      modeBadge.textContent = `⚔️ 上位CZ 残${state.czG}G（光らせろ！）`;
+    } else if (state.superG > 0) {
+      cabinet.classList.remove('jt-mode', 'cz-mode');
+      cabinet.classList.add('super-zone');
+      modeBadge.className = 'status-badge win';
+      modeBadge.textContent = `🌈 超まさおピカピカ残${state.superG}G`;
+    } else if (state.jt > 0) {
+      cabinet.classList.remove('super-zone', 'cz-mode');
       cabinet.classList.add('jt-mode');
       modeBadge.className = 'status-badge hot';
       modeBadge.textContent = `🔥 ジャングルタイム残${state.jt}G`;
     } else {
-      cabinet.classList.remove('jt-mode');
+      cabinet.classList.remove('jt-mode', 'super-zone', 'cz-mode');
       modeBadge.className = 'status-badge';
       modeBadge.textContent = '通常モード';
     }
+
+    // Yuuri kukan bar
+    const pct = Math.max(0, Math.min(100, (state.secDiff / 2000) * 100));
+    const yFill = $('yuuriFill');
+    yFill.style.width = (state.superG > 0 || state.czG > 0 ? 100 : pct) + '%';
+    yFill.classList.toggle('max', state.superG > 0 || state.czG > 0 || state.secDiff >= 2000);
+    const sdText = `${state.secDiff >= 0 ? '+' : ''}${state.secDiff}`;
+    $('yuuriText').innerHTML = state.czG > 0
+      ? `<strong>上位CZ 残${state.czG}G！</strong> まさおの頭を光らせろ！`
+      : (state.superG > 0
+        ? `<strong>ツラヌキ発動中！</strong>（計${state.tsuranuki}回）`
+        : `<strong>${sdText}</strong> / +2,000枚（ツラヌキ: ${state.tsuranuki}回）`);
 
     $('soundBtn').textContent = state.sound ? '🔊 音ON' : '🔇 音OFF';
     $('soundBtn').classList.toggle('active', state.sound);
@@ -908,8 +1039,8 @@
       return;
     }
     list.innerHTML = state.hist.map(h => `
-      <div class="hist-item ${h.type === 'BIG' ? 'big' : 'reg'}">
-        <span><strong>${h.type}</strong> (${h.char})</span>
+      <div class="hist-item ${h.type === 'REG' ? 'reg' : 'big'}">
+        <span><strong>${h.type}</strong> ${h.hitType ? `[${h.hitType}]` : ''} (${h.char})</span>
         <span>${h.g}G / ${h.jt ? '🔥JT' : '通常'}</span>
       </div>
     `).join('');
@@ -957,26 +1088,108 @@
     lampSub.textContent = 'MASAO HEAD LAMP';
   }
 
+  function pickBonusMeta(isBig) {
+    const r = Math.random();
+    if (isBig && r < 0.16) {
+      return {
+        isSuper: true,
+        hitType: 'フリーズ',
+        pekaStyle: 'peka-rainbow',
+        lampTitle: 'フリーズ超BIG!!',
+        lampSub: '🌈 伝説のまさお頭 +500枚 🌈',
+        payout: 500,
+        jtLen: 15,
+      };
+    }
+    if (r < 0.36) {
+      return {
+        isSuper: false,
+        hitType: '先ピカ',
+        pekaStyle: isBig ? 'peka-gold' : 'peka-strobe',
+        lampTitle: '先ピカ!!',
+        lampSub: isBig ? 'レバーON即光り！BIG確定' : 'レバーON即光り！REG確定',
+        payout: isBig ? 300 : 100,
+        jtLen: 10,
+      };
+    }
+    if (r < 0.58) {
+      return {
+        isSuper: false,
+        hitType: '🍒重複',
+        pekaStyle: 'peka-red',
+        lampTitle: '🍒重複ピカ!!',
+        lampSub: isBig ? 'チェリーからBIG確定！' : 'チェリーからREG確定！',
+        payout: isBig ? 300 : 100,
+        jtLen: 10,
+      };
+    }
+    if (r < 0.78) {
+      return {
+        isSuper: false,
+        hitType: '予告リーチ',
+        pekaStyle: isBig ? 'peka-strobe' : 'peka-red',
+        lampTitle: 'リーチ目ピカ!!',
+        lampSub: isBig ? '激アツ予告からBIG確定！' : '予告からREG確定！',
+        payout: isBig ? 300 : 100,
+        jtLen: 10,
+      };
+    }
+    return {
+      isSuper: false,
+      hitType: '後ピカ',
+      pekaStyle: isBig ? 'peka-gold' : 'peka-red',
+      lampTitle: '後ピカ!!',
+      lampSub: isBig ? '🎉 第3停止で暗転→BIG 🎉' : '✨ 第3停止で光った！REG ✨',
+      payout: isBig ? 300 : 100,
+      jtLen: 10,
+    };
+  }
+
   function rollOutcome() {
     const cfg = SETTINGS[state.setting] || SETTINGS[4];
     const r = Math.random();
-    const bigP = state.jt > 0 ? cfg.jt * 0.65 : cfg.big;
-    const regP = state.jt > 0 ? cfg.jt * 0.35 : cfg.reg;
+    const isCZ = state.czG > 0;
+    const isSuperZone = state.superG > 0;
+
+    if (isCZ) {
+      // 5G Upper CZ: ~18% per spin -> ~63% overall chance to break through!
+      if (r < 0.18) {
+        return {
+          type: 'cz_win',
+          center: ['7', '7', '7'],
+          pekaStyle: 'peka-rainbow',
+          hitType: '上位CZ突破',
+          lampTitle: '開眼ツラヌキ!!',
+          lampSub: '🌈 超まさおピカピカ32G(継続91%)突入 🌈',
+          payout: 300,
+          jtLen: 32,
+        };
+      }
+      // Small consolation replay/grape during CZ so tension stays high
+      if (r < 0.42) return { type: 'grape', center: ['grape', 'grape', 'grape'] };
+      const a = randSym(), b = randSym();
+      return { type: 'miss', center: [a === 'cherry' ? 'melon' : a, b, 'melon'] };
+    }
+
+    // 32G Super Masao Pikapika Zone: 1 - (1 - 0.0725)^32 ≈ 91.0% continuation rate!
+    const bigP = isSuperZone ? 0.058 : (state.jt > 0 ? cfg.jt * 0.65 : cfg.big);
+    const regP = isSuperZone ? 0.0145 : (state.jt > 0 ? cfg.jt * 0.35 : cfg.reg);
 
     if (r < bigP) {
-      const styles = ['peka-gold', 'peka-rainbow', 'peka-red'];
-      return {
-        type: 'big',
-        center: ['7', '7', '7'],
-        pekaStyle: styles[Math.floor(Math.random() * styles.length)],
-      };
+      const meta = pickBonusMeta(true);
+      if (isSuperZone) {
+        meta.pekaStyle = 'peka-rainbow';
+        meta.hitType = '超ピカピカ';
+        meta.lampTitle = '超ピカピカ!!';
+        meta.lampSub = '🌈 超まさおピカピカゾーン中！ 🌈';
+      }
+      const center = meta.hitType === '🍒重複' ? ['cherry', '7', '7'] : ['7', '7', '7'];
+      return { type: meta.isSuper ? 'super' : 'big', center, ...meta };
     }
     if (r < bigP + regP) {
-      return {
-        type: 'reg',
-        center: ['7', '7', 'BAR'],
-        pekaStyle: 'peka-red',
-      };
+      const meta = pickBonusMeta(false);
+      const center = meta.hitType === '🍒重複' ? ['cherry', '7', 'BAR'] : ['7', '7', 'BAR'];
+      return { type: 'reg', center, ...meta };
     }
     if (r < bigP + regP + cfg.grape) {
       return { type: 'grape', center: ['grape', 'grape', 'grape'] };
@@ -1014,13 +1227,42 @@
 
     state.medals -= 3;
     state.diff -= 3;
+    if (state.superG <= 0 && state.czG <= 0) state.secDiff -= 3;
     state.g += 1;
     state.totalG += 1;
-    if (state.jt > 0) state.jt -= 1;
+    if (state.czG > 0) {
+      state.czG -= 1;
+    } else if (state.superG > 0) {
+      state.superG -= 1;
+      if (state.superG === 0) {
+        state.secDiff = 0; // Reset Yuuri kukan after Tsuranuki zone!
+      }
+    } else if (state.jt > 0) {
+      state.jt -= 1;
+    }
 
     outcome = rollOutcome();
-    beep(180, 0.07, 'square', 0.07, 290);
-    msgText.textContent = auto ? '回転中…' : 'STOPボタンを3つ押してね！';
+    const isBonus = outcome.type === 'big' || outcome.type === 'reg' || outcome.type === 'super';
+
+    if (outcome.type === 'cz_win') {
+      beep(330, 0.12, 'sawtooth', 0.11, 660);
+      msgText.textContent = '⚔️ 運命のボタン！第3停止で光るか…！？';
+    } else if (isBonus && outcome.hitType === '先ピカ') {
+      // Instant head lamp on lever ON!
+      lampPanel.className = `lamp-panel ${outcome.pekaStyle}`;
+      lampText.textContent = outcome.lampTitle;
+      lampSub.textContent = outcome.lampSub;
+      playKyuin();
+      if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
+      msgText.textContent = '⚡ 先ピカ確定！！止めて揃えよう！';
+    } else if (isBonus && outcome.hitType === '予告リーチ') {
+      const teaser = CHARS[Math.floor(Math.random() * CHARS.length)];
+      msgText.textContent = `${teaser.emoji} ${teaser.name}「おっ…まさおの頭がアツいかも…？」`;
+      beep(240, 0.09, 'sawtooth', 0.08, 380);
+    } else {
+      beep(180, 0.07, 'square', 0.07, 290);
+      msgText.textContent = auto ? '回転中…' : 'STOPボタンを3つ押してね！';
+    }
 
     for (let i = 0; i < 3; i++) {
       spinTimers[i] = setInterval(() => {
@@ -1071,69 +1313,157 @@
     $('leverBtn').disabled = false;
     const t = outcome.type;
 
-    if (t === 'big' || t === 'reg') {
-      // Dramatic blackout + PEKA!
+    if (t === 'cz_win') {
+      darkFlash.classList.remove('go');
+      void darkFlash.offsetWidth;
+      darkFlash.classList.add('go');
+      setTimeout(() => {
+        state.czG = 0;
+        state.superG = 32;
+        state.secDiff = 0;
+        state.tsuranuki += 1;
+        state.medals += 300;
+        state.diff += 300;
+        state.big += 1;
+        if (state.medals > state.best) state.best = state.medals;
+        state.hist.unshift({ type: '超BIG', hitType: '上位CZ突破', g: state.g, char: 'まさお覚醒', jt: true });
+        state.g = 0;
+        lampPanel.className = 'lamp-panel peka-rainbow';
+        lampText.textContent = '開眼ツラヌキ!!';
+        lampSub.textContent = '🌈 超まさおピカピカ32G（継続91%） 🌈';
+        cabinet.classList.add('shake');
+        setTimeout(() => cabinet.classList.remove('shake'), 750);
+        for (let i = 0; i < 3; i++) setCell(i, 'c', '7', true);
+        if (navigator.vibrate) navigator.vibrate([150, 40, 150, 40, 300]);
+        playKyuin();
+        setTimeout(playBigFanfare, 200);
+        showCutin(
+          { name: 'まさおの頭（超覚醒）', emoji: '👑', bigLine: '上位CZ突破!! 継続91%ピカピカゾーン!!', regLine: '' },
+          'ツラヌキ成功！+300枚 & 32G ST(91%)!!',
+          true
+        );
+        msgText.textContent = '🎉 上位CZ突破！超まさおピカピカゾーン32G（継続91%）突入!!';
+        state.graph.push(state.diff);
+        saveState();
+        renderHUD();
+      }, 650);
+      return;
+    }
+
+    if (t === 'big' || t === 'reg' || t === 'super') {
+      // Dramatic blackout / freeze + PEKA!
       darkFlash.classList.remove('go');
       void darkFlash.offsetWidth;
       darkFlash.classList.add('go');
 
-      const isBig = t === 'big';
-      const payout = isBig ? 300 : 100;
+      const isSuper = t === 'super';
+      const isBig = t === 'big' || isSuper;
+      const labelType = isSuper ? '超BIG' : (isBig ? 'BIG' : 'REG');
+      const payout = outcome.payout || (isSuper ? 500 : (isBig ? 300 : 100));
+      const jtLen = outcome.jtLen || 10;
       const char = CHARS[Math.floor(Math.random() * CHARS.length)];
+      const delayMs = isSuper ? 680 : 280;
 
       setTimeout(() => {
         lampPanel.className = `lamp-panel ${outcome.pekaStyle}`;
-        lampText.textContent = isBig ? 'ピカーッ!! BIG!' : 'ピカッ!! REG!';
-        lampSub.textContent = isBig ? '🎉 まさお頭全開 +300枚 🎉' : '✨ +100枚確定 ✨';
+        lampText.textContent = outcome.lampTitle || (isBig ? 'ピカーッ!! BIG!' : 'ピカッ!! REG!');
+        lampSub.textContent = outcome.lampSub || (isBig ? `🎉 まさお頭全開 +${payout}枚 🎉` : `✨ +${payout}枚確定 ✨`);
         cabinet.classList.add('shake');
-        setTimeout(() => cabinet.classList.remove('shake'), 400);
+        setTimeout(() => cabinet.classList.remove('shake'), isSuper ? 650 : 400);
 
         for (let i = 0; i < 3; i++) setCell(i, 'c', outcome.center[i], true);
 
-        if (navigator.vibrate) navigator.vibrate(isBig ? [100, 50, 180] : [90]);
+        if (navigator.vibrate) navigator.vibrate(isSuper ? [120, 40, 120, 40, 260] : (isBig ? [100, 50, 180] : [90]));
         playKyuin();
-        if (isBig) setTimeout(playBigFanfare, 250);
+        if (isBig) setTimeout(playBigFanfare, isSuper ? 180 : 250);
 
-        const wasJT = state.jt > 0;
+        const wasJT = state.jt > 0 || state.superG > 0;
         state.medals += payout;
         state.diff += payout;
+        if (state.superG <= 0) state.secDiff += payout;
         if (state.medals > state.best) state.best = state.medals;
         if (isBig) state.big += 1; else state.reg += 1;
 
-        state.hist.unshift({ type: isBig ? 'BIG' : 'REG', g: state.g, char: char.name, jt: wasJT });
+        state.hist.unshift({ type: labelType, hitType: outcome.hitType || '後ピカ', g: state.g, char: char.name, jt: wasJT });
         state.g = 0;
-        // Start / extend Jungle Time!
-        state.jt = 10;
 
-        modeBadge.className = 'status-badge win';
-        modeBadge.textContent = isBig ? 'BIG BONUS!!' : 'REG BONUS!!';
-        msgText.textContent = `${isBig ? 'BIG' : 'REG'}当選！+${payout}枚 & 連チャンJT 10G突入！`;
-        showCutin(char, `${isBig ? 'BIG' : 'REG'} BONUS +${payout}枚！`, isBig);
+        // Check Yuuri Kukan +2000 breakthrough -> Enter 5G Upper CZ!
+        let triggeredCZ = false;
+        if (state.superG > 0) {
+          state.superG = 32; // ST Reset to 32G! (91% loop!)
+        } else if (state.superG <= 0 && state.czG <= 0 && state.secDiff >= 2000) {
+          triggeredCZ = true;
+          state.czG = 5;
+          state.secDiff = 0;
+          state.jt = 0;
+        } else if (state.superG <= 0 && state.czG <= 0) {
+          state.jt = Math.max(state.jt, jtLen);
+        }
+
+        if (triggeredCZ) {
+          modeBadge.className = 'status-badge win';
+          modeBadge.textContent = '⚔️ 上位CZ突入!!';
+          msgText.textContent = '差枚+2,000枚突破！5G以内にまさおの頭を光らせろ！';
+          lampPanel.className = 'lamp-panel peka-red';
+          lampText.textContent = '上位CZ突入!!';
+          lampSub.textContent = '⚔️ 5G以内に光らせれば超ピカピカ！ ⚔️';
+          showCutin(
+            { name: 'ツラヌキチャレンジ', emoji: '⚔️', bigLine: '5G以内にまさおの頭を光らせろ！', regLine: '' },
+            '上位CZ（5G）突入！突破率 約63%！',
+            true
+          );
+          playBigFanfare();
+        } else {
+          modeBadge.className = 'status-badge win';
+          modeBadge.textContent = `${labelType}!! [${outcome.hitType}]`;
+          msgText.textContent = state.superG > 0
+            ? `超ピカピカ中！${labelType} +${payout}枚！（残${state.superG}G）`
+            : `${outcome.hitType}で${labelType}！+${payout}枚 & JT ${jtLen}G突入！`;
+          showCutin(char, `${outcome.hitType} / ${labelType} +${payout}枚！`, isBig);
+        }
 
         state.graph.push(state.diff);
         saveState();
         renderHUD();
-      }, 280);
+      }, delayMs);
       return;
     }
 
     if (t === 'grape') {
       state.medals += 8; state.diff += 8;
+      if (state.superG <= 0 && state.czG <= 0) state.secDiff += 8;
       for (let i = 0; i < 3; i++) setCell(i, 'c', 'grape', true);
-      msgText.textContent = '🍇 ブドウ揃い！ +8枚';
+      msgText.textContent = state.czG > 0 ? `🍇 ブドウ +8枚！上位CZ残り${state.czG}G！` : '🍇 ブドウ揃い！ +8枚';
       beep(660, 0.09, 'sine', 0.08, 880);
     } else if (t === 'cherry') {
       state.medals += 4; state.diff += 4;
+      if (state.superG <= 0 && state.czG <= 0) state.secDiff += 4;
       setCell(0, 'c', 'cherry', true);
       msgText.textContent = '🍒 チェリー！ +4枚';
       beep(580, 0.08, 'sine', 0.08);
     } else if (t === 'banana') {
       state.medals += 3; state.diff += 3;
+      if (state.superG <= 0 && state.czG <= 0) state.secDiff += 3;
       for (let i = 0; i < 3; i++) setCell(i, 'c', 'banana', true);
       msgText.textContent = '🍌 バナナ（リプレイ）！ +3枚';
       beep(500, 0.06, 'triangle', 0.07);
     } else {
-      msgText.textContent = state.jt > 0 ? `ハズレ… JT残り${state.jt}G！` : 'ハズレ！次でピカらせよう！';
+      if (state.czG > 0) {
+        msgText.textContent = `⚔️ 上位CZ 残り${state.czG}G！気合で光らせろ！`;
+        beep(220, 0.09, 'square', 0.08);
+      } else if (outcome.type === 'miss' && state.czG === 0 && cabinet.classList.contains('cz-mode')) {
+        state.secDiff = 0;
+        msgText.textContent = '😢 上位CZ終了…次回また+2,000枚を目指そう！';
+        showCutin(
+          { name: '石田', emoji: '🚬', bigLine: '惜しかったな…また次や！', regLine: '' },
+          '上位CZ 失敗（有利区間リセット）',
+          false
+        );
+      } else {
+        msgText.textContent = state.superG > 0
+          ? `🌈 超ピカピカゾーン残${state.superG}G！`
+          : (state.jt > 0 ? `ハズレ… JT残り${state.jt}G！` : 'ハズレ！次でピカらせよう！');
+      }
     }
 
     if (state.medals > state.best) state.best = state.medals;
@@ -1173,6 +1503,10 @@
     state.diff = 0;
     state.best = 300;
     state.jt = 0;
+    state.secDiff = 0;
+    state.czG = 0;
+    state.superG = 0;
+    state.tsuranuki = 0;
     state.graph = [0];
     state.hist = [];
     clearLamp();
