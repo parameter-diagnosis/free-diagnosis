@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>おっさん武道会 〜9人ガチ対決スポーツ〜</title>
+<title>ハチャメチャ大運動会 〜9人ガチ対決スポーツ〜</title>
 <style>
 /*
   1. 本格スタジアム（9レーン陸上トラック・電光掲示板・集中線＆炎オーラ）
@@ -325,7 +325,7 @@ canvas {
 <body>
 
 <header class="topbar">
-  <h1 class="topbar-title">🏅 おっさん武道会</h1>
+  <h1 class="topbar-title">🏅 ハチャメチャ大運動会</h1>
   <span class="best-pill" id="bestPill">最高 0pt</span>
 </header>
 
@@ -361,7 +361,7 @@ canvas {
 <div class="overlay" id="overlay">
   <div class="modal">
     <div style="font-size:2.2rem; line-height:1;" id="modalEmoji">🏅</div>
-    <h2 class="modal-title" id="modalTitle">おっさん武道会 開幕！</h2>
+    <h2 class="modal-title" id="modalTitle">ハチャメチャ大運動会 開幕！</h2>
     <p class="modal-desc" id="modalDesc">9人全員で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！</p>
 
     <div class="char-grid" id="charGrid">
@@ -780,7 +780,7 @@ canvas {
         btn.textContent = "別のキャラでもう一回！";
         btn.onclick = () => {
           document.getElementById("modalEmoji").textContent = "🏅";
-          document.getElementById("modalTitle").textContent = "おっさん武道会 開幕！";
+          document.getElementById("modalTitle").textContent = "ハチャメチャ大運動会 開幕！";
           document.getElementById("modalDesc").textContent = "9人全員で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！";
           document.getElementById("charGrid").style.display = "grid";
           list.style.display = "none";
