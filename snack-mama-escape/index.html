@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ツケ逃げダッシュ 〜スナックのママから逃げ切れ！〜</title>
+<style>
+/*
+  1. 夜の歓楽街・スナック通り（ネオン看板・赤提灯・アスファルト）
+  Chosen: 1. 夜の歓楽街・スナック通り
+  Ground: Light=#171324 (夜のネオン街基調で統一), Dark=#0D0A16
+  Layout: 上部に逃走距離・ママとの距離・回避ツケ額、中央に大画面Canvas横スクロール、下部に「🦘 ジャンプ（2段可）」と「💨 ダッシュ！」ボタン。
+*/
+:root {
+  --bg: #171324;
+  --surface: #221C35;
+  --surface-2: #30284A;
+  --ink: #F8F4FF;
+  --ink-muted: #B6ABD0;
+  --neon-pink: #FF3E8A;
+  --neon-gold: #FFD147;
+  --neon-cyan: #38BDF8;
+  --danger: #EF4444;
+  --border: rgba(248, 244, 255, 0.14);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --radius: 18px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: #100C1C;
+  color: #FFF;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 3px solid var(--neon-pink);
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+
+.best-pill {
+  background: rgba(255, 62, 138, 0.24);
+  border: 1px solid rgba(255, 62, 138, 0.5);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 10px 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.hud-label {
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.hud-val {
+  font-size: 1.02rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-val.danger {
+  color: var(--danger);
+}
+
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas-wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 240px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: #141026;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-jump {
+  min-height: 68px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #075985;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-jump:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #075985;
+}
+
+.btn-dash {
+  min-height: 68px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FF3E8A 0%, #BE185D 100%);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #831843;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn-dash:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #831843;
+}
+
+.btn-jump:disabled, .btn-dash:disabled {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 18, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.modal-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.char-btn {
+  appearance: none;
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 10px 4px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.char-btn.selected {
+  border-color: var(--neon-pink);
+  background: rgba(255, 62, 138, 0.16);
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--neon-pink);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="topbar-title">👠 ツケ逃げダッシュ</h1>
+  <span class="best-pill" id="bestPill">最高 0m</span>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">逃走距離</div>
+      <div class="hud-val" id="distVal">0m</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">ママとの距離</div>
+      <div class="hud-val" id="gapVal">10.0m</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">逃げたツケ</div>
+      <div class="hud-val" id="moneyVal">85,000円</div>
+    </div>
+  </div>
+
+  <section class="stage-card">
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="480" height="400"></canvas>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="btn-jump" id="btnJump" type="button" disabled>🦘 ジャンプ！（2段可）</button>
+    <button class="btn-dash" id="btnDash" type="button" disabled>💨 ダッシュ</button>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div style="font-size:2.4rem; line-height:1;" id="modalEmoji">👠</div>
+    <h2 class="modal-title" id="modalTitle">ツケ逃げダッシュ！</h2>
+    <p class="modal-desc" id="modalDesc">スナックのママが「あんたツケ85,000円払いなさいよ💢」と追いかけてくる！<br>障害物や飛んでくる伝票をジャンプで避けて逃げ切れ！</p>
+
+    <div class="char-grid" id="charGrid">
+      <button class="char-btn selected" data-char="masao" type="button">
+        <span style="font-size:1.5rem;">👓</span>
+        <span style="font-size:0.85rem; font-weight:900;">まさお</span>
+      </button>
+      <button class="char-btn" data-char="sugihara" type="button">
+        <span style="font-size:1.5rem;">👕</span>
+        <span style="font-size:0.85rem; font-weight:900;">杉原</span>
+      </button>
+      <button class="char-btn" data-char="ishida" type="button">
+        <span style="font-size:1.5rem;">🧥</span>
+        <span style="font-size:0.85rem; font-weight:900;">石田</span>
+      </button>
+    </div>
+
+    <button class="primary-btn" id="startBtn" type="button">逃走スタート！！</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY_BEST = "tsuke_best_m";
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = 480;
+  const H = 400;
+  const GROUND_Y = 330;
+
+  let playerId = "masao";
+  let running = false;
+  let dist = 0;
+  let gap = 10.0; // ママとの距離(m) 0で捕まる
+  let speed = 5.2;
+  let dashCharge = 100;
+  let dashTimer = 0;
+  let stunTimer = 0;
+  let audioCtx = null;
+
+  const player = {
+    x: 150,
+    y: GROUND_Y,
+    vy: 0,
+    jumps: 0,
+    phase: 0
+  };
+
+  let obstacles = []; // { type: 'crate'|'slip'|'beer', x, y, w, h, vx }
+  let spawnTimer = 0;
+  let bgOffset = 0;
+
+  function playTone(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function getBest() {
+    return Number(localStorage.getItem(KEY_BEST) || "0");
+  }
+
+  function setBest(v) {
+    localStorage.setItem(KEY_BEST, String(v));
+  }
+
+  function updateHud() {
+    const m = Math.floor(dist);
+    document.getElementById("distVal").textContent = `${m}m`;
+    const gapEl = document.getElementById("gapVal");
+    gapEl.textContent = `${gap.toFixed(1)}m`;
+    gapEl.classList.toggle("danger", gap <= 3.5);
+    document.getElementById("moneyVal").textContent = `${(85000 + m * 100).toLocaleString()}円`;
+    document.getElementById("bestPill").textContent = `最高 ${getBest()}m`;
+
+    const dBtn = document.getElementById("btnDash");
+    if (dashTimer > 0) {
+      dBtn.disabled = true;
+      dBtn.textContent = "🔥 ダッシュ中！";
+    } else if (dashCharge >= 100) {
+      dBtn.disabled = !running;
+      dBtn.textContent = "💨 ダッシュOK！";
+    } else {
+      dBtn.disabled = true;
+      dBtn.textContent = `💨 ${Math.floor(dashCharge)}%`;
+    }
+  }
+
+  function drawRunner(id, x, y, phase, isDash, isStun) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (isStun) ctx.rotate(-0.35);
+
+    if (isDash) {
+      ctx.fillStyle = "rgba(255, 62, 138, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(-10, -24, 28, 32, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const swing = Math.sin(phase) * 10;
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-4, -14); ctx.lineTo(-4 - swing, 0);
+    ctx.moveTo(4, -14); ctx.lineTo(4 + swing, 0);
+    ctx.stroke();
+
+    // 体
+    if (id === "masao") {
+      ctx.fillStyle = "#2A6FBB"; ctx.fillRect(-11, -34, 22, 20);
+      ctx.fillStyle = "#F28C28"; ctx.fillRect(-9, -34, 18, 18);
+    } else if (id === "sugihara") {
+      ctx.fillStyle = "#D93829"; ctx.fillRect(-10, -34, 20, 20);
+      ctx.fillStyle = "#222"; ctx.fillRect(-10, -26, 20, 3);
+    } else {
+      ctx.fillStyle = "#22242A"; ctx.fillRect(-10, -34, 20, 20);
+      ctx.fillStyle = "#EEE"; ctx.fillRect(-10, -28, 20, 3); ctx.fillRect(-10, -21, 20, 3);
+    }
+
+    // 頭
+    ctx.fillStyle = "#FAD2B4";
+    ctx.beginPath();
+    ctx.arc(0, -46, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (id === "masao") {
+      ctx.fillStyle = "#444"; ctx.fillRect(-13, -52, 4, 7); ctx.fillRect(9, -52, 4, 7);
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.6;
+      ctx.strokeRect(-8, -48, 7, 5); ctx.strokeRect(1, -48, 7, 5);
+    } else if (id === "sugihara") {
+      ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(0, -50, 12, Math.PI, 0); ctx.fill();
+    } else {
+      ctx.fillStyle = "#332820";
+      ctx.beginPath(); ctx.arc(0, -49, 13, Math.PI, 0);
+      ctx.lineTo(10, -42); ctx.lineTo(-10, -42); ctx.closePath(); ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawMama(x, y, phase) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    const swing = Math.sin(phase) * 10;
+    ctx.strokeStyle = "#F472B6";
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-4, -14); ctx.lineTo(-4 - swing, 0);
+    ctx.moveTo(4, -14); ctx.lineTo(4 + swing, 0);
+    ctx.stroke();
+
+    // 派手な紫スーツ
+    ctx.fillStyle = "#9333EA";
+    ctx.fillRect(-13, -38, 26, 24);
+    // 手に「ツケ帳」
+    ctx.fillStyle = "#FFF";
+    ctx.fillRect(10, -32, 10, 13);
+    ctx.fillStyle = "#EF4444";
+    ctx.fillRect(12, -29, 6, 3);
+
+    // 顔
+    ctx.fillStyle = "#FAD2B4";
+    ctx.beginPath();
+    ctx.arc(0, -50, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 紫パーマ頭
+    ctx.fillStyle = "#6B21A8";
+    ctx.beginPath();
+    ctx.arc(-6, -60, 8, 0, Math.PI * 2);
+    ctx.arc(6, -60, 8, 0, Math.PI * 2);
+    ctx.arc(0, -63, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 怒りマーク＆吹き出し
+    ctx.fillStyle = "#EF4444";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("💢待てぇ！", -22, -76);
+
+    ctx.restore();
+  }
+
+  function doJump() {
+    if (!running) return;
+    if (player.jumps < 2) {
+      player.vy = -10.5;
+      player.jumps++;
+      playTone(player.jumps === 1 ? 480 : 640, 0.08);
+    }
+  }
+
+  function doDash() {
+    if (!running || dashCharge < 100 || dashTimer > 0) return;
+    dashCharge = 0;
+    dashTimer = 2.6;
+    playTone(820, 0.2);
+  }
+
+  function gameOver() {
+    running = false;
+    document.getElementById("btnJump").disabled = true;
+    document.getElementById("btnDash").disabled = true;
+
+    const m = Math.floor(dist);
+    if (m > getBest()) setBest(m);
+    updateHud();
+
+    document.getElementById("modalEmoji").textContent = "💢";
+    document.getElementById("modalTitle").textContent = "ママに捕まった！！";
+    document.getElementById("modalDesc").innerHTML = `「あんた、ツケ <strong>${(85000 + m * 100).toLocaleString()}円</strong> 払いなさいよ！！」<br>今回の逃走距離：<strong>${m}m</strong>`;
+    document.getElementById("charGrid").style.display = "grid";
+    document.getElementById("startBtn").textContent = "もう一回逃げる！！";
+    document.getElementById("overlay").classList.remove("hidden");
+  }
+
+  function update() {
+    if (!running) return;
+    const dt = 1 / 60;
+
+    const curSpeed = dashTimer > 0 ? speed * 1.65 : (stunTimer > 0 ? speed * 0.55 : speed);
+    dist += curSpeed * dt * 2.2;
+    speed = Math.min(9.5, 5.2 + dist * 0.006);
+    bgOffset = (bgOffset + curSpeed) % 160;
+
+    if (dashTimer > 0) {
+      dashTimer = Math.max(0, dashTimer - dt);
+      gap = Math.min(14.0, gap + 1.4 * dt);
+    } else {
+      dashCharge = Math.min(100, dashCharge + 14 * dt);
+    }
+
+    if (stunTimer > 0) {
+      stunTimer = Math.max(0, stunTimer - dt);
+      gap -= 2.8 * dt;
+    } else if (dashTimer <= 0) {
+      // 少しずつママが迫る
+      gap -= 0.18 * dt;
+    }
+
+    // プレイヤー物理
+    player.y += player.vy;
+    player.vy += 0.52;
+    if (player.y >= GROUND_Y) {
+      player.y = GROUND_Y;
+      player.vy = 0;
+      player.jumps = 0;
+    }
+    player.phase += curSpeed * 0.06;
+
+    // 障害物スポーン
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnTimer = Math.max(0.75, 1.5 - dist * 0.0012);
+      const r = Math.random();
+      if (r < 0.45) {
+        // ビールケース障害物
+        obstacles.push({ type: "crate", x: W + 20, y: GROUND_Y - 28, w: 30, h: 28, vx: 0 });
+      } else if (r < 0.78) {
+        // ママが投げるツケ伝票（空中）
+        obstacles.push({ type: "slip", x: W + 20, y: GROUND_Y - 75 - Math.random() * 40, w: 26, h: 22, vx: 1.5 });
+      } else {
+        // お助けアイテム（ビール＝ゲージ回復＆距離UP）
+        obstacles.push({ type: "beer", x: W + 20, y: GROUND_Y - 60 - Math.random() * 50, w: 24, h: 28, vx: 0 });
+      }
+    }
+
+    // 当たり判定
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const ob = obstacles[i];
+      ob.x -= (curSpeed + ob.vx);
+
+      const hit = Math.abs(ob.x + ob.w / 2 - player.x) < 20 &&
+                  player.y > ob.y &&
+                  player.y - 48 < ob.y + ob.h;
+      if (hit) {
+        if (ob.type === "beer") {
+          dashCharge = Math.min(100, dashCharge + 40);
+          gap = Math.min(14.0, gap + 1.2);
+          playTone(720, 0.1);
+          obstacles.splice(i, 1);
+          continue;
+        } else if (dashTimer <= 0 && stunTimer <= 0) {
+          stunTimer = 0.65;
+          playTone(160, 0.22);
+          obstacles.splice(i, 1);
+          continue;
+        }
+      }
+      if (ob.x < -50) obstacles.splice(i, 1);
+    }
+
+    if (gap <= 0) {
+      gap = 0;
+      gameOver();
+    }
+    updateHud();
+  }
+
+  function draw() {
+    // 夜空
+    ctx.fillStyle = "#120D24";
+    ctx.fillRect(0, 0, W, GROUND_Y);
+
+    // 流れるスナック街のネオン看板
+    for (let i = -1; i < 4; i++) {
+      const bx = i * 160 - bgOffset;
+      ctx.fillStyle = "#1E1738";
+      ctx.fillRect(bx + 10, 90, 130, GROUND_Y - 90);
+      ctx.fillStyle = i % 2 === 0 ? "#FF3E8A" : "#38BDF8";
+      ctx.fillRect(bx + 26, 118, 96, 26);
+      ctx.fillStyle = "#FFF";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(i % 2 === 0 ? "スナック純子" : "カラオケ館", bx + 36, 136);
+    }
+
+    // 道路
+    ctx.fillStyle = "#2A2438";
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.strokeStyle = "#FFD147";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([18, 14]);
+    ctx.beginPath();
+    ctx.moveTo(-bgOffset, GROUND_Y + 34);
+    ctx.lineTo(W + 40, GROUND_Y + 34);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 障害物・アイテム
+    for (const ob of obstacles) {
+      if (ob.type === "crate") {
+        ctx.fillStyle = "#D97706";
+        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+        ctx.strokeStyle = "#FEF3C7";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ob.x + 2, ob.y + 2, ob.w - 4, ob.h - 4);
+      } else if (ob.type === "slip") {
+        ctx.fillStyle = "#FFF";
+        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+        ctx.fillStyle = "#EF4444";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("ツケ", ob.x + 2, ob.y + 15);
+      } else {
+        ctx.font = "22px sans-serif";
+        ctx.fillText("🍺", ob.x, ob.y + 22);
+      }
+    }
+
+    // ママの位置（距離に応じて近づく！）
+    const mamaX = Math.max(-20, player.x - gap * 12);
+    drawMama(mamaX, GROUND_Y, player.phase * 1.1);
+
+    // プレイヤー
+    drawRunner(playerId, player.x, player.y, player.phase, dashTimer > 0, stunTimer > 0);
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    dist = 0;
+    gap = 10.0;
+    speed = 5.2;
+    dashCharge = 100;
+    dashTimer = 0;
+    stunTimer = 0;
+    obstacles = [];
+    spawnTimer = 0.8;
+    player.y = GROUND_Y;
+    player.vy = 0;
+    player.jumps = 0;
+    running = true;
+
+    document.getElementById("btnJump").disabled = false;
+    document.getElementById("btnDash").disabled = false;
+    document.getElementById("overlay").classList.add("hidden");
+    updateHud();
+  }
+
+  document.querySelectorAll(".char-btn").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".char-btn").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected");
+      playerId = b.dataset.char;
+    });
+  });
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("btnJump").addEventListener("click", doJump);
+  document.getElementById("btnDash").addEventListener("click", doDash);
+
+  updateHud();
+  loop();
+})();
+</script>
+</body>
+</html>
