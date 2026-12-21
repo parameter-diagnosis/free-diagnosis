@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>なつ番長のスロット収支帳</title>
+<style>
+/*
+  1. パチスロ・番長ストリート（黒×熱血ゴールド×ネオンレッド）
+  Chosen: 1. パチスロ・番長ストリート
+  Ground: Light=#14121D (ナイトホール＆番長テイストのダーク基調で統一), Surface=#1E1B2B
+  Layout: 上部に「なつ番長」のキャラバナー＆一言、今月/通算の収支サマリー、ワンタップ機種チップ＆投資/回収入力、機種別集計、履歴リスト。
+*/
+:root {
+  --bg: #14121D;
+  --surface: #1E1B2B;
+  --surface-2: #2A263D;
+  --ink: #F8FAFC;
+  --ink-muted: #A9A3C2;
+  --gold: #FACC15;
+  --red: #FB7185;
+  --win: #34D399;
+  --lose: #F87171;
+  --border: rgba(255, 255, 255, 0.12);
+  --shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+body {
+  min-height: 100dvh;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: #0D0B14;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 3px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.month-select {
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bancho-card {
+  background: linear-gradient(135deg, #27203D 0%, #1B162C 100%);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow);
+}
+
+.bancho-avatar {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+}
+
+.bancho-speech {
+  flex: 1;
+  min-width: 0;
+}
+
+.bancho-name {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+
+.bancho-text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .summary-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.sum-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.sum-label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.sum-val {
+  margin-top: 3px;
+  font-size: 1.22rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.sum-val.win { color: var(--win); }
+.sum-val.lose { color: var(--lose); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  appearance: none;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: rgba(250, 204, 21, 0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.quick-row {
+  display: flex;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.q-btn {
+  flex: 1;
+  min-height: 30px;
+  background: rgba(255,255,255,0.06);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submit-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #FACC15 0%, #EAB308 100%);
+  color: #14121D;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.submit-btn:active {
+  transform: translateY(2px);
+}
+
+.machine-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.entry-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entry-title {
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.entry-diff {
+  font-size: 1rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-diff.win { color: var(--win); }
+.entry-diff.lose { color: var(--lose); }
+
+.entry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.del-btn {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.del-btn.confirm {
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--lose);
+  border-color: var(--lose);
+  font-weight: 800;
+}
+
+.empty-msg {
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  padding: 16px 0;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="topbar-title">🎰 なつ番長のスロット収支帳</h1>
+  <select class="month-select" id="periodSelect">
+    <option value="month">今月</option>
+    <option value="all">全期間</option>
+  </select>
+</header>
+
+<main class="wrap">
+  <section class="bancho-card">
+    <svg class="bancho-avatar" viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="38" fill="#3B2D5E" stroke="#FACC15" stroke-width="2.5"/>
+      <!-- へそチラ見せの元気っ子番長 -->
+      <path d="M24 72 L28 52 L52 52 L56 72 Z" fill="#FB7185"/>
+      <rect x="33" y="62" width="14" height="10" rx="4" fill="#FAD2B4"/>
+      <circle cx="40" cy="67" r="1.8" fill="#FACC15"/>
+      <!-- 顔 -->
+      <circle cx="40" cy="34" r="16" fill="#FAD2B4"/>
+      <!-- 茶髪ショート -->
+      <path d="M22 34 C22 18 32 14 40 14 C48 14 58 18 58 34 C54 26 48 23 40 24 C32 23 26 26 22 34 Z" fill="#8B5A2B"/>
+      <!-- 番長ハチマキ -->
+      <rect x="24" y="21" width="32" height="5" rx="2" fill="#FACC15"/>
+      <!-- 目・口 -->
+      <circle cx="34" cy="34" r="2.2" fill="#1E1B2B"/>
+      <circle cx="46" cy="34" r="2.2" fill="#1E1B2B"/>
+      <path d="M35 41 Q40 46 45 41" fill="none" stroke="#1E1B2B" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- ピアス -->
+      <circle cx="24" cy="38" r="2" fill="#FACC15"/>
+      <circle cx="56" cy="38" r="2" fill="#FACC15"/>
+    </svg>
+    <div class="bancho-speech">
+      <div class="bancho-name">⚡ なつ番長</div>
+      <p class="bancho-text" id="banchoText">よっ！今日もホール行く？収支ちゃんとつけとけよ〜🎰</p>
+    </div>
+  </section>
+
+  <section class="summary-grid">
+    <div class="sum-box">
+      <div class="sum-label">トータル収支</div>
+      <div class="sum-val" id="totalDiff">0円</div>
+    </div>
+    <div class="sum-box">
+      <div class="sum-label">戦績 / 勝率</div>
+      <div class="sum-val" id="winRate">0勝0敗</div>
+    </div>
+    <div class="sum-box">
+      <div class="sum-label">総投資</div>
+      <div class="sum-val" id="totalIn">0円</div>
+    </div>
+    <div class="sum-box">
+      <div class="sum-label">総回収</div>
+      <div class="sum-val" id="totalOut">0円</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">📝 今日の収支をつける</h2>
+    <div class="chip-row" id="machineChips">
+      <button type="button" class="chip" data-name="ジャグラー">🤡 ジャグラー</button>
+      <button type="button" class="chip" data-name="スマスロ北斗">👊 スマスロ北斗</button>
+      <button type="button" class="chip" data-name="モンキーターンV">🚤 モンキーV</button>
+      <button type="button" class="chip" data-name="からくりサーカス">🎪 からくり</button>
+      <button type="button" class="chip" data-name="番長4">🔥 番長4</button>
+      <button type="button" class="chip" data-name="沖ドキ">🌺 沖ドキ</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="inDate">日付</label>
+        <input id="inDate" type="date">
+      </div>
+      <div class="field">
+        <label for="inMachine">機種名</label>
+        <input id="inMachine" type="text" placeholder="例：マイジャグV">
+      </div>
+      <div class="field">
+        <label for="inInvest">投資（円）</label>
+        <input id="inInvest" type="number" inputmode="numeric" placeholder="10000" step="500">
+        <div class="quick-row">
+          <button type="button" class="q-btn" data-target="inInvest" data-add="1000">+1k</button>
+          <button type="button" class="q-btn" data-target="inInvest" data-add="5000">+5k</button>
+          <button type="button" class="q-btn" data-target="inInvest" data-add="10000">+10k</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="inReturn">回収（円）</label>
+        <input id="inReturn" type="number" inputmode="numeric" placeholder="25000" step="500">
+        <div class="quick-row">
+          <button type="button" class="q-btn" data-target="inReturn" data-add="5000">+5k</button>
+          <button type="button" class="q-btn" data-target="inReturn" data-add="10000">+10k</button>
+          <button type="button" class="q-btn" data-target="inReturn" data-add="20000">+20k</button>
+        </div>
+      </div>
+      <div class="field full">
+        <label for="inMemo">メモ（任意）</label>
+        <input id="inMemo" type="text" placeholder="例：設定4以上示唆、ペカりまくり！">
+      </div>
+    </div>
+
+    <button type="button" class="submit-btn" id="saveBtn">🎰 収支を記録する！</button>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">🏆 機種別収支</h2>
+    <div id="machineStats" style="display:flex; flex-direction:column; gap:6px;"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">📋 実戦履歴</h2>
+    <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const PREFIX = "nsl_entry_";
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById("inDate").value = todayStr;
+
+  function loadAll() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.id) list.push(obj);
+        } catch (_) {}
+      }
+    }
+    return list.sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+  }
+
+  function formatYen(n, withSign) {
+    const abs = Math.abs(n).toLocaleString();
+    if (n > 0) return (withSign ? "+" : "") + abs + "円";
+    if (n < 0) return "-" + abs + "円";
+    return "0円";
+  }
+
+  function updateBanchoSpeech(entries, totalDiff) {
+    const el = document.getElementById("banchoText");
+    if (entries.length === 0) {
+      el.textContent = "よっ！今日もホール行く？収支ちゃんとつけとけよ〜🎰";
+      return;
+    }
+    const latest = entries[0];
+    const latestDiff = latest.ret - latest.inv;
+    if (totalDiff >= 50000) {
+      el.textContent = `トータル ${formatYen(totalDiff, true)} ！？あんた最強じゃん！！焼肉おごってよ🔥`;
+    } else if (latestDiff > 0) {
+      el.textContent = `直近 ${latest.machine} で ${formatYen(latestDiff, true)} ！ナイス勝ち〜✨`;
+    } else if (latestDiff < 0 && totalDiff < 0) {
+      el.textContent = `どんまい！熱くなりすぎ注意だぞ、次はぜったい取り返すぞ💥`;
+    } else {
+      el.textContent = `コツコツ記録しててエライ！データ見れば勝ち筋見えてくるぜ👊`;
+    }
+  }
+
+  function render() {
+    const mode = document.getElementById("periodSelect").value;
+    const thisMonth = new Date().toISOString().slice(0, 7);
+    const all = loadAll();
+    const list = mode === "month" ? all.filter(x => (x.date || "").startsWith(thisMonth)) : all;
+
+    let totalIn = 0, totalOut = 0, wins = 0, loses = 0;
+    const byMachine = {};
+
+    for (const item of list) {
+      const inv = Number(item.inv || 0);
+      const ret = Number(item.ret || 0);
+      const diff = ret - inv;
+      totalIn += inv;
+      totalOut += ret;
+      if (diff >= 0) wins++; else loses++;
+
+      const m = item.machine || "その他";
+      if (!byMachine[m]) byMachine[m] = { diff: 0, count: 0 };
+      byMachine[m].diff += diff;
+      byMachine[m].count++;
+    }
+
+    const totalDiff = totalOut - totalIn;
+    const diffEl = document.getElementById("totalDiff");
+    diffEl.textContent = formatYen(totalDiff, true);
+    diffEl.className = "sum-val " + (totalDiff > 0 ? "win" : totalDiff < 0 ? "lose" : "");
+
+    const totalGames = wins + loses;
+    const rate = totalGames ? Math.round((wins / totalGames) * 100) : 0;
+    document.getElementById("winRate").textContent = `${wins}勝${loses}敗 (${rate}%)`;
+    document.getElementById("totalIn").textContent = formatYen(totalIn, false);
+    document.getElementById("totalOut").textContent = formatYen(totalOut, false);
+
+    updateBanchoSpeech(list, totalDiff);
+
+    // 機種別
+    const msEl = document.getElementById("machineStats");
+    msEl.innerHTML = "";
+    const mEntries = Object.entries(byMachine).sort((a, b) => b[1].diff - a[1].diff);
+    if (mEntries.length === 0) {
+      msEl.innerHTML = '<p class="empty-msg">まだ記録がないよ！</p>';
+    } else {
+      for (const [name, st] of mEntries) {
+        const row = document.createElement("div");
+        row.className = "machine-row";
+        const cls = st.diff > 0 ? "win" : st.diff < 0 ? "lose" : "";
+        row.innerHTML = `<span>${name} <small style="color:var(--ink-muted)">(${st.count}戦)</small></span><span class="entry-diff ${cls}">${formatYen(st.diff, true)}</span>`;
+        msEl.appendChild(row);
+      }
+    }
+
+    // 履歴
+    const hlEl = document.getElementById("historyList");
+    hlEl.innerHTML = "";
+    if (list.length === 0) {
+      hlEl.innerHTML = '<p class="empty-msg">上のフォームから今日の結果を記録してみよう！</p>';
+    } else {
+      for (const item of list) {
+        const diff = item.ret - item.inv;
+        const cls = diff >= 0 ? "win" : "lose";
+        const card = document.createElement("div");
+        card.className = "entry-item";
+        card.innerHTML = `
+          <div class="entry-top">
+            <span class="entry-title">${item.machine}</span>
+            <span class="entry-diff ${cls}">${formatYen(diff, true)}</span>
+          </div>
+          <div class="entry-meta">
+            <span>${item.date} · 投資 ${item.inv.toLocaleString()} / 回収 ${item.ret.toLocaleString()}</span>
+            <button type="button" class="del-btn" data-id="${item.id}">削除</button>
+          </div>
+          ${item.memo ? `<div style="font-size:0.78rem; color:var(--ink);">${item.memo}</div>` : ""}
+        `;
+        const delBtn = card.querySelector(".del-btn");
+        delBtn.addEventListener("click", () => {
+          if (!delBtn.classList.contains("confirm")) {
+            delBtn.classList.add("confirm");
+            delBtn.textContent = "本当に消す？";
+            return;
+          }
+          localStorage.removeItem(PREFIX + item.id);
+          render();
+        });
+        hlEl.appendChild(card);
+      }
+    }
+  }
+
+  document.querySelectorAll("#machineChips .chip").forEach(ch => {
+    ch.addEventListener("click", () => {
+      document.querySelectorAll("#machineChips .chip").forEach(c => c.classList.remove("active"));
+      ch.classList.add("active");
+      document.getElementById("inMachine").value = ch.dataset.name;
+    });
+  });
+
+  document.querySelectorAll(".q-btn").forEach(qb => {
+    qb.addEventListener("click", () => {
+      const inp = document.getElementById(qb.dataset.target);
+      const cur = Number(inp.value || 0);
+      inp.value = String(cur + Number(qb.dataset.add));
+    });
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    const date = document.getElementById("inDate").value || todayStr;
+    const machine = (document.getElementById("inMachine").value || "").trim() || "スロット";
+    const inv = Number(document.getElementById("inInvest").value || 0);
+    const ret = Number(document.getElementById("inReturn").value || 0);
+    const memo = (document.getElementById("inMemo").value || "").trim();
+
+    const id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    const entry = { id, date, machine, inv, ret, memo };
+    localStorage.setItem(PREFIX + id, JSON.stringify(entry));
+
+    document.getElementById("inInvest").value = "";
+    document.getElementById("inReturn").value = "";
+    document.getElementById("inMemo").value = "";
+    render();
+  });
+
+  document.getElementById("periodSelect").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
