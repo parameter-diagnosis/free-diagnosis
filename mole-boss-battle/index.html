@@ -460,12 +460,12 @@ body.fever .board {
   <section class="board" id="board"></section>
 
   <button class="combo-btn" id="comboBtn" type="button" disabled>
-    ⚡ なつ番長×亀田 協力必殺コンボ（0%）
+    ⚡ 協力必殺：万枚コンプリ（0%）
   </button>
 </main>
 
 <div class="cutin" id="cutin">
-  <div class="cutin-banner">⚡ なつ番長＆亀田 協力必殺コンボ！！<br>番長ストレート＆眼鏡フラッシュ！！</div>
+  <div class="cutin-banner">⚡ なつ番長＆亀田 協力必殺『万枚コンプリ』！！<br>10,000枚オーバーの超連撃！！</div>
 </div>
 
 <div class="overlay" id="overlay">
@@ -551,10 +551,10 @@ body.fever .board {
     const cBtn = document.getElementById("comboBtn");
     if (gauge >= 100 && running) {
       cBtn.disabled = false;
-      cBtn.textContent = "⚡ なつ番長×亀田 協力必殺コンボ発動！！";
+      cBtn.textContent = "⚡ 協力必殺「万枚コンプリ」発動！！";
     } else {
       cBtn.disabled = true;
-      cBtn.textContent = `⚡ 協力必殺コンボ（${Math.floor(gauge)}%）`;
+      cBtn.textContent = `⚡ 協力必殺：万枚コンプリ（${Math.floor(gauge)}%）`;
     }
 
     const st = document.getElementById("bossStage");
