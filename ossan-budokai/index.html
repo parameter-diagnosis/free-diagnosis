@@ -917,7 +917,7 @@ canvas {
 
     if (eventIdx === 0) {
       const p = runners[0];
-      if (p.speed > 11.5) {
+      if (p && p.speed > 11.5) {
         ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
         ctx.lineWidth = 2;
         for (let i = 0; i < 9; i++) {
@@ -935,6 +935,7 @@ canvas {
       }
     } else if (eventIdx === 1) {
       const p = runners[0];
+      if (!p) return;
       const baseDist = p.dist;
       for (const hx of hurdles) {
         const sx = 95 + (hx - baseDist) * 14;
