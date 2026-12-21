@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>おっさん武道会 〜6人ガチ対決スポーツ〜</title>
+<title>おっさん武道会 〜9人ガチ対決スポーツ〜</title>
 <style>
 /*
-  1. 本格スタジアム（6レーン陸上トラック・電光掲示板・集中線＆炎オーラ）
+  1. 本格スタジアム（9レーン陸上トラック・電光掲示板・集中線＆炎オーラ）
   2. 町の運動会
   3. レトロゲーム
-  Chosen: 1. 本格スタジアム（6レーン陸上トラック）
+  Chosen: 1. 本格スタジアム（9レーン陸上トラック）
   Ground: Light=#EEF2F6, Dark=#0E1520
-  Layout: 電光掲示板HUD、6レーン・カメラ追従の大型Canvasステージ、100m左右交互連打ボタン／ジャンプ／投擲ボタン。
+  Layout: 電光掲示板HUD、9レーン・カメラ追従の大型Canvasステージ、100m左右交互連打ボタン／ジャンプ／投擲ボタン。
 */
 :root {
   --bg: #EEF2F6;
@@ -160,7 +160,7 @@ canvas {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 6 / 5;
 }
 
 .controls-dual {
@@ -205,7 +205,6 @@ canvas {
   box-shadow: none;
 }
 
-/* モーダル */
 .overlay {
   position: fixed;
   inset: 0;
@@ -224,7 +223,7 @@ canvas {
 
 .modal {
   width: 100%;
-  max-width: 430px;
+  max-width: 440px;
   max-height: 90dvh;
   overflow-y: auto;
   background: var(--surface);
@@ -253,7 +252,7 @@ canvas {
 .char-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .char-btn {
@@ -261,15 +260,15 @@ canvas {
   background: var(--surface-2);
   border: 2px solid transparent;
   border-radius: 14px;
-  padding: 8px 4px;
+  padding: 7px 4px;
   cursor: pointer;
   font-family: inherit;
   color: var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  min-height: 86px;
+  gap: 2px;
+  min-height: 78px;
 }
 
 .char-btn.selected {
@@ -278,12 +277,12 @@ canvas {
 }
 
 .char-name {
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 900;
 }
 
 .char-trait {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: var(--ink-muted);
   font-weight: 700;
 }
@@ -304,17 +303,17 @@ canvas {
 .result-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   text-align: left;
 }
 
 .result-row {
   background: var(--surface-2);
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   display: flex;
   justify-content: space-between;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 800;
 }
 
@@ -347,9 +346,9 @@ canvas {
   </div>
 
   <section class="stage-card">
-    <div class="event-banner" id="eventBanner">6人から選手を選んでスタート！</div>
+    <div class="event-banner" id="eventBanner">9人から選手を選んでスタート！</div>
     <div class="canvas-wrap">
-      <canvas id="gameCanvas" width="480" height="360"></canvas>
+      <canvas id="gameCanvas" width="480" height="400"></canvas>
     </div>
   </section>
 
@@ -361,40 +360,55 @@ canvas {
 
 <div class="overlay" id="overlay">
   <div class="modal">
-    <div style="font-size:2.3rem; line-height:1;" id="modalEmoji">🏅</div>
+    <div style="font-size:2.2rem; line-height:1;" id="modalEmoji">🏅</div>
     <h2 class="modal-title" id="modalTitle">おっさん武道会 開幕！</h2>
-    <p class="modal-desc" id="modalDesc">6人で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！</p>
+    <p class="modal-desc" id="modalDesc">9人全員で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！</p>
 
     <div class="char-grid" id="charGrid">
       <button class="char-btn selected" data-char="masao" type="button">
-        <span style="font-size:1.5rem;">👓</span>
+        <span style="font-size:1.4rem;">👓</span>
         <span class="char-name">まさお</span>
         <span class="char-trait">頭ピカッ根性</span>
       </button>
       <button class="char-btn" data-char="sugihara" type="button">
-        <span style="font-size:1.5rem;">👕</span>
+        <span style="font-size:1.4rem;">👕</span>
         <span class="char-name">杉原</span>
         <span class="char-trait">スタート鬼速</span>
       </button>
       <button class="char-btn" data-char="ishida" type="button">
-        <span style="font-size:1.5rem;">🧥</span>
+        <span style="font-size:1.4rem;">🧥</span>
         <span class="char-name">石田</span>
         <span class="char-trait">大ちゃん粘り</span>
       </button>
       <button class="char-btn" data-char="kazuto" type="button">
-        <span style="font-size:1.5rem;">🧢</span>
+        <span style="font-size:1.4rem;">🧢</span>
         <span class="char-name">一翔</span>
         <span class="char-trait">さわやか俊足</span>
       </button>
       <button class="char-btn" data-char="kono" type="button">
-        <span style="font-size:1.5rem;">☕</span>
+        <span style="font-size:1.4rem;">☕</span>
         <span class="char-name">河野さん</span>
         <span class="char-trait">マイペース砲</span>
       </button>
       <button class="char-btn" data-char="shizuka" type="button">
-        <span style="font-size:1.5rem;">🧣</span>
+        <span style="font-size:1.4rem;">🧣</span>
         <span class="char-name">しずか</span>
         <span class="char-trait">紅一点エース</span>
+      </button>
+      <button class="char-btn" data-char="akiko" type="button">
+        <span style="font-size:1.4rem;">👠</span>
+        <span class="char-name">あきこ</span>
+        <span class="char-trait">華やかスプリント</span>
+      </button>
+      <button class="char-btn" data-char="kameda" type="button">
+        <span style="font-size:1.4rem;">🤓</span>
+        <span class="char-name">亀田</span>
+        <span class="char-trait">細身メガネ</span>
+      </button>
+      <button class="char-btn" data-char="natsu" type="button">
+        <span style="font-size:1.4rem;">⚡</span>
+        <span class="char-name">なつ番長</span>
+        <span class="char-trait">派手へそピ</span>
       </button>
     </div>
 
@@ -409,20 +423,23 @@ canvas {
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const W = 480;
-  const H = 360;
+  const H = 400;
 
-  const CHAR_IDS = ["masao", "sugihara", "ishida", "kazuto", "kono", "shizuka"];
+  const CHAR_IDS = ["masao", "sugihara", "ishida", "kazuto", "kono", "shizuka", "akiko", "kameda", "natsu"];
   const CHARS = {
     masao: { name: "まさお", baseSpd: 7.7 },
     sugihara: { name: "杉原", baseSpd: 8.1 },
     ishida: { name: "石田", baseSpd: 7.9 },
     kazuto: { name: "一翔", baseSpd: 8.4 },
     kono: { name: "河野さん", baseSpd: 7.5 },
-    shizuka: { name: "しずか", baseSpd: 8.3 }
+    shizuka: { name: "しずか", baseSpd: 8.3 },
+    akiko: { name: "あきこ", baseSpd: 8.2 },
+    kameda: { name: "亀田", baseSpd: 8.0 },
+    natsu: { name: "なつ番長", baseSpd: 8.5 }
   };
 
   let playerId = "masao";
-  let eventIdx = 0; // 0: 100m, 1: Hurdles, 2: ShotPut
+  let eventIdx = 0;
   let totalScores = {};
   let eventResults = [];
   let running = false;
@@ -435,7 +452,7 @@ canvas {
   let shotPower = 0;
   let shotDir = 1;
   let shotPhase = "aim";
-  let shotBall = { x: 80, y: 245, vx: 0, vy: 0 };
+  let shotBall = { x: 80, y: 280, vx: 0, vy: 0 };
   let shotDist = 0;
   let particles = [];
 
@@ -478,7 +495,7 @@ canvas {
     }
   }
 
-  // 6キャラのしっかり描き分け（顔・髪・服・炎オーラ・ズッコケ）
+  // 9キャラの描き分け
   function drawChar(id, x, y, phase, scale, isMe, onFire, stunned) {
     ctx.save();
     ctx.translate(x, y);
@@ -486,7 +503,6 @@ canvas {
 
     if (stunned) ctx.rotate(-0.45);
 
-    // 炎オーラ
     if (onFire) {
       ctx.fillStyle = "rgba(255, 110, 30, 0.42)";
       ctx.beginPath();
@@ -494,7 +510,6 @@ canvas {
       ctx.fill();
     }
 
-    // YOU マーカー
     if (isMe) {
       ctx.fillStyle = "#FFD147";
       ctx.beginPath();
@@ -531,20 +546,35 @@ canvas {
     } else if (id === "kono") {
       ctx.fillStyle = "#7D93A8"; ctx.fillRect(-10, -4, 20, 15);
       ctx.fillStyle = "#FFF"; ctx.fillRect(-4, -4, 8, 15);
-    } else {
-      // しずか：クリーム色ボア＋ベージュマフラー＋スカート
+    } else if (id === "shizuka") {
       ctx.fillStyle = "#F5EFE0"; ctx.fillRect(-9, -4, 18, 12);
       ctx.fillStyle = "#D9C3A3"; ctx.fillRect(-8, -5, 16, 4);
       ctx.fillStyle = "#6B7280"; ctx.fillRect(-10, 7, 20, 5);
+    } else if (id === "akiko") {
+      // あきこ：赤いトップス＋千鳥格子ミニスカ
+      ctx.fillStyle = "#D93848"; ctx.fillRect(-9, -4, 18, 11);
+      ctx.fillStyle = "#222"; ctx.fillRect(-10, 7, 20, 5);
+      ctx.fillStyle = "#EEE"; ctx.fillRect(-6, 7, 4, 5); ctx.fillRect(2, 7, 4, 5);
+    } else if (id === "kameda") {
+      // 亀田：細身の黒/紺スタイル
+      ctx.fillStyle = "#334155"; ctx.fillRect(-7, -4, 14, 15);
+      ctx.fillStyle = "#FFF"; ctx.fillRect(-2, -4, 4, 15);
+    } else {
+      // なつ番長：小柄で派手＆へそ出し＋キラキラへそピ
+      ctx.fillStyle = "#FF3E8A"; ctx.fillRect(-8, -3, 16, 7);
+      ctx.fillStyle = "#FAD2B4"; ctx.fillRect(-6, 4, 12, 5); // おへそ出し
+      ctx.fillStyle = "#FFD147"; ctx.beginPath(); ctx.arc(0, 6.5, 1.5, 0, Math.PI * 2); ctx.fill(); // へそピ！
+      ctx.fillStyle = "#1E293B"; ctx.fillRect(-9, 9, 18, 4);
     }
 
     // 頭
+    const headR = id === "natsu" ? 10 : 11;
     ctx.fillStyle = "#FAD2B4";
     ctx.beginPath();
-    ctx.arc(0, -15, 11, 0, Math.PI * 2);
+    ctx.arc(0, -15, headR, 0, Math.PI * 2);
     ctx.fill();
 
-    // 髪型・メガネ・帽子
+    // 髪型・メガネ・ピアス
     if (id === "masao") {
       ctx.fillStyle = "#444"; ctx.fillRect(-11, -20, 4, 6); ctx.fillRect(7, -20, 4, 6);
       ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2;
@@ -565,16 +595,33 @@ canvas {
     } else if (id === "kazuto") {
       ctx.fillStyle = "#1F242D";
       ctx.beginPath(); ctx.arc(0, -19, 11, Math.PI, 0); ctx.fill();
-      ctx.fillRect(-2, -22, 16, 3.5); // キャップのつば
+      ctx.fillRect(-2, -22, 16, 3.5);
     } else if (id === "kono") {
       ctx.fillStyle = "#4A4E58"; ctx.beginPath(); ctx.arc(0, -19, 10, Math.PI, 0); ctx.fill();
       ctx.strokeStyle = "#111"; ctx.lineWidth = 1.6;
       ctx.strokeRect(-7, -17, 6, 4); ctx.strokeRect(1, -17, 6, 4);
-    } else {
-      // しずか：茶髪ロング
+    } else if (id === "shizuka") {
       ctx.fillStyle = "#6E472B";
       ctx.beginPath(); ctx.arc(0, -17, 12, Math.PI, 0); ctx.fill();
       ctx.fillRect(-12, -17, 4, 18); ctx.fillRect(8, -17, 4, 18);
+    } else if (id === "akiko") {
+      // 明るい茶髪ロング
+      ctx.fillStyle = "#A06235";
+      ctx.beginPath(); ctx.arc(0, -17, 12, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-12, -17, 4, 18); ctx.fillRect(8, -17, 4, 18);
+    } else if (id === "kameda") {
+      // 若め細身メガネ
+      ctx.fillStyle = "#1E293B";
+      ctx.beginPath(); ctx.arc(0, -19, 10.5, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5;
+      ctx.strokeRect(-7, -17, 6, 4); ctx.strokeRect(1, -17, 6, 4);
+    } else {
+      // なつ番長：派手め金〜ピンク系ツイン＋ピアス
+      ctx.fillStyle = "#F4B400";
+      ctx.beginPath(); ctx.arc(0, -17, 10.5, Math.PI, 0); ctx.fill();
+      ctx.fillRect(-13, -18, 4, 14); ctx.fillRect(9, -18, 4, 14);
+      ctx.fillStyle = "#FFD147";
+      ctx.beginPath(); ctx.arc(-11, -12, 2, 0, Math.PI * 2); ctx.arc(11, -12, 2, 0, Math.PI * 2); ctx.fill();
     }
 
     // 目
@@ -617,14 +664,14 @@ canvas {
 
     if (idx === 0) {
       document.getElementById("sbEvent").textContent = "1/3 100m走";
-      document.getElementById("eventBanner").textContent = "🔥 ひだり足・みぎ足を交互に連打して爆走しろ！（6人対決）";
+      document.getElementById("eventBanner").textContent = "🔥 ひだり足・みぎ足を交互に連打！（9人一斉スタート）";
       setupButtons("dual");
       runners = order.map((id, lane) => ({
         id, lane, dist: 0, speed: 0, phase: 0, finished: false, time: 0
       }));
     } else if (idx === 1) {
       document.getElementById("sbEvent").textContent = "2/3 ハードル";
-      document.getElementById("eventBanner").textContent = "🦘 タイミングよくジャンプ！ギリギリで跳ぶと加速！";
+      document.getElementById("eventBanner").textContent = "🦘 ハードルをタイミングよくジャンプ！";
       setupButtons("jump");
       hurdles = [22, 42, 62, 82];
       runners = order.map((id, lane) => ({
@@ -632,12 +679,12 @@ canvas {
       }));
     } else {
       document.getElementById("sbEvent").textContent = "3/3 砲丸投げ";
-      document.getElementById("eventBanner").textContent = "💪 満タン近くでタップ！他の5人の記録を超えろ！";
+      document.getElementById("eventBanner").textContent = "💪 満タン近くでタップ！8人の記録を超えろ！";
       setupButtons("shot");
       shotPower = 12;
       shotDir = 1;
       shotPhase = "aim";
-      shotBall = { x: 85, y: 245, vx: 0, vy: 0 };
+      shotBall = { x: 85, y: 280, vx: 0, vy: 0 };
       shotDist = 0;
     }
     updateScoreboard();
@@ -661,7 +708,7 @@ canvas {
       lastFoot = side;
       p.speed = Math.min(15.5, p.speed + bonus);
       playTone(side === "L" ? 420 : 520, 0.04);
-      if (p.speed > 11) spawnDust(90, 148 + p.lane * 34, "#FFE066", 2);
+      if (p.speed > 11) spawnDust(90, 144, "#FFE066", 2);
     } else if (eventIdx === 1) {
       const p = runners[0];
       if (p.yOffset === 0 && p.stun <= 0) {
@@ -683,9 +730,9 @@ canvas {
     document.getElementById("btnLeft").disabled = true;
     document.getElementById("btnRight").disabled = true;
 
-    const ptsTable = [100, 80, 60, 45, 30, 15];
+    const ptsTable = [100, 85, 70, 58, 46, 35, 25, 16, 8];
     for (const id of CHAR_IDS) {
-      const r = rankMap[id] || 6;
+      const r = rankMap[id] || 9;
       totalScores[id] = (totalScores[id] || 0) + ptsTable[r - 1];
     }
     const myRank = rankMap[playerId];
@@ -697,10 +744,10 @@ canvas {
 
     setTimeout(() => {
       if (eventIdx < 2) {
-        const nextNames = ["", "第2競技：6人ハードル走", "第3競技：砲丸投げ"];
+        const nextNames = ["", "第2競技：9人ハードル走", "第3競技：砲丸投げ"];
         document.getElementById("modalEmoji").textContent = myRank === 1 ? "🥇" : (myRank <= 3 ? "🎉" : "🔥");
         document.getElementById("modalTitle").textContent = mySummary;
-        document.getElementById("modalDesc").textContent = `6人中 ${myRank}位！（+${myPts}pt / 合計 ${totalScores[playerId]}pt）`;
+        document.getElementById("modalDesc").textContent = `9人中 ${myRank}位！（+${myPts}pt / 合計 ${totalScores[playerId]}pt）`;
         document.getElementById("charGrid").style.display = "none";
         document.getElementById("resultList").style.display = "none";
         const btn = document.getElementById("modalBtn");
@@ -711,12 +758,11 @@ canvas {
         };
         document.getElementById("overlay").classList.remove("hidden");
       } else {
-        // 総合ランキング（6人全員）
         const sorted = [...CHAR_IDS].sort((a, b) => totalScores[b] - totalScores[a]);
         const finalRank = sorted.indexOf(playerId) + 1;
-        const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣"];
+        const medals = ["🥇", "🥈", "🥉", "4位", "5位", "6位", "7位", "8位", "9位"];
 
-        document.getElementById("modalEmoji").textContent = medals[finalRank - 1];
+        document.getElementById("modalEmoji").textContent = finalRank <= 3 ? medals[finalRank - 1] : "🏅";
         document.getElementById("modalTitle").textContent = `総合 ${finalRank}位！`;
         document.getElementById("modalDesc").textContent = `${CHARS[playerId].name}の最終結果：${totalScores[playerId]}pt`;
         document.getElementById("charGrid").style.display = "none";
@@ -735,7 +781,7 @@ canvas {
         btn.onclick = () => {
           document.getElementById("modalEmoji").textContent = "🏅";
           document.getElementById("modalTitle").textContent = "おっさん武道会 開幕！";
-          document.getElementById("modalDesc").textContent = "6人で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！";
+          document.getElementById("modalDesc").textContent = "9人全員で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！";
           document.getElementById("charGrid").style.display = "grid";
           list.style.display = "none";
           btn.textContent = "第1競技：100m走 スタート！";
@@ -795,7 +841,7 @@ canvas {
         if (diff < 1.2 && p.yOffset > -14 && p.stun <= 0) {
           p.stun = 0.55;
           p.dist += 1.5;
-          spawnDust(100, 148, "#FFF", 8);
+          spawnDust(100, 144, "#FFF", 8);
           playTone(150, 0.2);
         } else if (diff < 0.7 && p.yOffset <= -14 && p.boost <= 0) {
           p.boost = 0.6;
@@ -822,10 +868,10 @@ canvas {
         shotBall.y += shotBall.vy;
         shotBall.vy += 0.35;
         shotDist = Math.max(0, (shotBall.x - 85) * 0.068);
-        if (shotBall.y >= 285) {
-          shotBall.y = 285;
+        if (shotBall.y >= 320) {
+          shotBall.y = 320;
           shotPhase = "landed";
-          spawnDust(shotBall.x, 285, "#E2C799", 14);
+          spawnDust(shotBall.x, 320, "#E2C799", 14);
           playTone(200, 0.18);
           const distMap = { [playerId]: shotDist };
           for (const id of CHAR_IDS) {
@@ -850,7 +896,6 @@ canvas {
   }
 
   function draw() {
-    // 空＆スタンド
     ctx.fillStyle = "#7CC6FE";
     ctx.fillRect(0, 0, W, 92);
     ctx.fillStyle = "#3E8E41";
@@ -860,24 +905,23 @@ canvas {
       ctx.beginPath(); ctx.arc(i, 82 + (i % 3) * 4, 3.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 6レーン赤茶トラック
+    // 9レーン赤茶トラック (130..400 => 270px / 9 = 30px)
     ctx.fillStyle = "#C85A3B";
     ctx.fillRect(0, 130, W, H - 130);
-    ctx.strokeStyle = "rgba(255,255,255,0.6)";
-    ctx.lineWidth = 1.5;
-    for (let i = 1; i <= 5; i++) {
-      const ly = 130 + i * 38;
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 1.2;
+    for (let i = 1; i <= 8; i++) {
+      const ly = 130 + i * 30;
       ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
     }
 
     if (eventIdx === 0) {
       const p = runners[0];
-      // 集中線（爆走時）
       if (p.speed > 11.5) {
         ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
         ctx.lineWidth = 2;
-        for (let i = 0; i < 8; i++) {
-          const ly = 140 + i * 28;
+        for (let i = 0; i < 9; i++) {
+          const ly = 140 + i * 30;
           ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(75 + (i % 3) * 30, ly); ctx.stroke();
         }
       }
@@ -886,8 +930,8 @@ canvas {
       ctx.fillRect(goalX, 130, 5, H - 130);
       for (const r of runners) {
         const rx = 38 + (r.dist / 100) * (goalX - 38);
-        const ry = 148 + r.lane * 38;
-        drawChar(r.id, rx, ry, r.phase, 0.85, r.id === playerId, r.speed > 11.5, false);
+        const ry = 144 + r.lane * 30;
+        drawChar(r.id, rx, ry, r.phase, 0.68, r.id === playerId, r.speed > 11.5, false);
       }
     } else if (eventIdx === 1) {
       const p = runners[0];
@@ -904,25 +948,24 @@ canvas {
         const r = runners[i];
         const sx = i === 0 ? 95 : 95 + (r.dist - baseDist) * 14;
         if (sx > -30 && sx < W + 30) {
-          const ry = 148 + r.lane * 38 + (i === 0 ? r.yOffset : 0);
-          drawChar(r.id, sx, ry, r.phase, 0.85, i === 0, r.boost > 0, r.stun > 0);
+          const ry = 144 + r.lane * 30 + (i === 0 ? r.yOffset : 0);
+          drawChar(r.id, sx, ry, r.phase, 0.68, i === 0, r.boost > 0, r.stun > 0);
         }
       }
     } else if (eventIdx === 2) {
       const camOffset = Math.max(0, shotBall.x - 240);
       ctx.save();
       ctx.translate(-camOffset, 0);
-      drawChar(playerId, 70, 260, 0, 1.15, true, shotPhase === "fly", false);
+      drawChar(playerId, 70, 295, 0, 1.15, true, shotPhase === "fly", false);
       ctx.strokeStyle = "#FFF"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(72, 286, 26, 7, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(72, 321, 26, 7, 0, 0, Math.PI * 2); ctx.stroke();
 
-      // 距離ライン
       for (let m = 5; m <= 25; m += 5) {
         const mx = 85 + m / 0.068;
         ctx.strokeStyle = "rgba(255,255,255,0.5)";
-        ctx.beginPath(); ctx.moveTo(mx, 250); ctx.lineTo(mx, 310); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(mx, 285); ctx.lineTo(mx, 345); ctx.stroke();
         ctx.fillStyle = "#FFF"; ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`${m}m`, mx - 10, 324);
+        ctx.fillText(`${m}m`, mx - 10, 360);
       }
 
       ctx.fillStyle = "#2D3748";
