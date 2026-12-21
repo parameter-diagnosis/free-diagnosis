@@ -480,51 +480,19 @@
     const px = gx * size, py = gy * size;
     const cx = px + size / 2, cy = py + size / 2;
 
-    if (ishida) {
-      // Ishida trap potato
-      context.fillStyle = c;
-      context.beginPath();
-      context.roundRect(px + 2, py + 2, size - 4, size - 4, 6);
-      context.fill();
-      context.strokeStyle = rim;
-      context.lineWidth = 1.8;
-      context.stroke();
-      context.font = `${Math.floor(size * 0.68)}px sans-serif`;
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText("🥷", cx, cy + 1);
-    } else {
-      // Actual cute sweet potato shape!
-      context.translate(cx, cy);
-      context.rotate(-0.35);
-      // Tapered potato body
-      context.fillStyle = c;
-      context.beginPath();
-      context.ellipse(0, 0, size * 0.44, size * 0.29, 0, 0, Math.PI * 2);
-      context.fill();
-      context.strokeStyle = rim;
-      context.lineWidth = 1.8;
-      context.stroke();
-      // Little root tips on both ends
-      context.strokeStyle = rim;
-      context.lineWidth = 1.5;
-      context.beginPath();
-      context.moveTo(-size * 0.44, 0);
-      context.lineTo(-size * 0.50, -1);
-      context.moveTo(size * 0.44, 0);
-      context.lineTo(size * 0.50, 1);
-      context.stroke();
-      // Golden sweet potato inner highlight + dimples
-      context.fillStyle = "rgba(255, 224, 130, 0.5)";
-      context.beginPath();
-      context.ellipse(-size * 0.1, -size * 0.06, size * 0.18, size * 0.08, 0, 0, Math.PI * 2);
-      context.fill();
-      context.fillStyle = "rgba(79, 14, 52, 0.45)";
-      context.beginPath();
-      context.arc(size * 0.14, size * 0.06, 1.3, 0, Math.PI * 2);
-      context.arc(-size * 0.04, size * 0.12, 1.1, 0, Math.PI * 2);
-      context.fill();
-    }
+    // Soft colored aura behind so each tetromino shape stays super readable
+    context.fillStyle = c;
+    context.beginPath();
+    context.roundRect(px + 1, py + 1, size - 2, size - 2, 6);
+    context.fill();
+    context.strokeStyle = rim;
+    context.lineWidth = 1.6;
+    context.stroke();
+
+    context.font = `${Math.floor(size * 0.84)}px sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(ishida ? "🥷" : "🍠", cx, cy + 1);
     context.restore();
   }
 
