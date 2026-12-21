@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>落ち武者UFOキャッチャー 〜強制入浴チャレンジ〜</title>
+<title>頑張れ大輔 〜お風呂入れ大ちゃんクレーンゲーム〜</title>
 <style>
 /*
-  1. ゲームセンターのUFOキャッチャー筐体（ネオン枠＋ガラスケース＋温泉ポスター）
-  2. 江戸のからくり屋台（木枠と提灯）
-  3. 銭湯の脱衣所（ロッカーと番台）
+  1. ゲームセンターのUFOキャッチャー筐体（温泉コラボ版）
+  2. 江戸のからくり屋台
+  3. 銭湯の脱衣所
   Chosen: 1. ゲームセンターのUFOキャッチャー筐体（温泉コラボ版）
-  Ground: Light=#F2EFE9 (明るい筐体パネル), Dark=#121824 (ネオンが映えるゲーセン夜)
-  Layout: 上部に挑戦回数(3回)・クリア数・最高記録、中央にクレーンと湯船と落ち武者が動くHTML5 Canvas筐体、下部に左右移動と「⬇️ つかむ！」操作パネル。
+  Ground: Light=#F2EFE9, Dark=#121824
+  Layout: 上部に挑戦回数(3回)・汚れ度・入浴成功数、中央にクレーンと極楽湯と「石田（大ちゃん）」キャラが動くCanvas筐体、下部に左右移動と「⬇️ つかむ！」操作パネル。
 */
 :root {
   --bg: #F2EFE9;
@@ -82,7 +82,7 @@ body {
 
 .topbar-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 900;
 }
 
@@ -106,7 +106,6 @@ body {
   gap: 10px;
 }
 
-/* ステータスバー */
 .hud {
   display: grid;
   grid-template-columns: 1.2fr 1fr 1fr;
@@ -134,7 +133,6 @@ body {
   line-height: 1.25;
 }
 
-/* 筐体ガラスエリア */
 .machine-card {
   background: var(--surface);
   border: 3px solid var(--cabinet);
@@ -176,7 +174,6 @@ canvas {
   aspect-ratio: 4 / 3;
 }
 
-/* コントロールパネル */
 .controls {
   display: grid;
   grid-template-columns: 1fr 1.4fr 1fr;
@@ -223,7 +220,6 @@ canvas {
   box-shadow: 0 5px 0 #A82E10;
 }
 
-/* モーダル */
 .overlay {
   position: fixed;
   inset: 0;
@@ -293,7 +289,7 @@ canvas {
 <body>
 
 <header class="topbar">
-  <h1 class="topbar-title">🕹️ 落ち武者UFOキャッチャー</h1>
+  <h1 class="topbar-title">🕹️ 頑張れ大輔！お風呂入れ大ちゃん</h1>
   <span class="best-pill" id="bestPill">連続入浴 最高0回</span>
 </header>
 
@@ -304,7 +300,7 @@ canvas {
       <div class="hud-val" id="triesVal">♨️♨️♨️</div>
     </div>
     <div class="hud-box">
-      <div class="hud-label">今の汚れ度</div>
+      <div class="hud-label">大ちゃんの汚れ</div>
       <div class="hud-val" id="dirtLevelVal">Lv.1</div>
     </div>
     <div class="hud-box">
@@ -314,7 +310,7 @@ canvas {
   </div>
 
   <section class="machine-card">
-    <div class="status-banner" id="statusBanner">◀️ ▶️ で狙って、⬇️ で落ち武者をキャッチ！</div>
+    <div class="status-banner" id="statusBanner">◀️ ▶️ で狙って、⬇️ で大ちゃんをキャッチ！</div>
     <div class="canvas-wrap">
       <canvas id="gameCanvas" width="480" height="360"></canvas>
     </div>
@@ -341,7 +337,7 @@ canvas {
     <div class="modal-emoji" id="modalEmoji">✨</div>
     <h2 class="modal-title" id="modalTitle">きれいさっぱり！</h2>
     <p class="modal-desc" id="modalDesc"></p>
-    <button class="primary-btn" id="modalBtn" type="button">次の落ち武者へ！</button>
+    <button class="primary-btn" id="modalBtn" type="button">次の大ちゃんへ！</button>
   </div>
 </div>
 
@@ -359,32 +355,30 @@ canvas {
   const BATH_Y = 248;
 
   let tries = 3;
-  let fails = 0; // 0 -> Lv1, 1 -> Lv2, 2 -> Lv3, 3 -> Game Over
+  let fails = 0; // 0 -> ちょっと汚い, 1 -> かなり汚い, 2 -> ドブ限界, 3 -> Game Over
   let clears = 0;
   let audioCtx = null;
 
-  // クレーン状態
   const crane = {
     x: 150,
     y: 52,
     minX: 55,
     maxX: 330,
-    open: 1.0, // 1=開, 0=閉
-    state: "idle", // idle, down, grab, up, carry, drop, return
+    open: 1.0,
+    state: "idle",
     grabbed: false,
     slipAtY: 0,
     willSlip: false
   };
 
-  // 落ち武者状態
-  const samurai = {
+  // 大ちゃん（石田キャラ）状態
+  const daichan = {
     x: 180,
     y: FLOOR_Y - 38,
     baseY: FLOOR_Y - 38,
     vx: 0,
     cleaned: false,
-    inBath: false,
-    splashTimer: 0
+    inBath: false
   };
 
   let moveDir = 0;
@@ -419,7 +413,7 @@ canvas {
   function updateHud() {
     const icons = "♨️".repeat(tries) + "💀".repeat(3 - tries);
     document.getElementById("triesVal").textContent = icons;
-    const dirtLabels = ["Lv.1 ちょい汚", "Lv.2 落ち武者", "Lv.3 ドブ限界", "MAX 風呂キャン"];
+    const dirtLabels = ["Lv.1 ちょい汚", "Lv.2 かなり汚", "Lv.3 限界臭", "MAX 風呂キャン"];
     document.getElementById("dirtLevelVal").textContent = dirtLabels[Math.min(fails, 3)];
     document.getElementById("clearVal").textContent = `${clears}回`;
     document.getElementById("bestPill").textContent = `連続入浴 最高${getBest()}回`;
@@ -443,9 +437,7 @@ canvas {
   }
 
   function resetRound(keepClears) {
-    if (!keepClears) {
-      clears = 0;
-    }
+    if (!keepClears) clears = 0;
     tries = 3;
     fails = 0;
     crane.x = 120;
@@ -453,14 +445,13 @@ canvas {
     crane.open = 1.0;
     crane.state = "idle";
     crane.grabbed = false;
-    samurai.x = 80 + Math.random() * 190;
-    samurai.y = samurai.baseY;
-    samurai.cleaned = false;
-    samurai.inBath = false;
-    // 2回目以降は少し左右にうろうろして面白くする
-    samurai.vx = clears > 0 ? (Math.random() > 0.5 ? 1 : -1) * Math.min(2.2, 0.7 + clears * 0.3) : 0;
+    daichan.x = 80 + Math.random() * 190;
+    daichan.y = daichan.baseY;
+    daichan.cleaned = false;
+    daichan.inBath = false;
+    daichan.vx = clears > 0 ? (Math.random() > 0.5 ? 1 : -1) * Math.min(2.2, 0.7 + clears * 0.3) : 0;
     document.getElementById("overlay").classList.add("hidden");
-    setBanner("◀️ ▶️ で狙って、⬇️ で落ち武者をキャッチ！");
+    setBanner("◀️ ▶️ で狙って、⬇️ で大ちゃんをキャッチ！");
     setControlsEnabled(true);
     updateHud();
   }
@@ -485,19 +476,17 @@ canvas {
     if (crane.state !== "idle") return;
     crane.state = "down";
     setControlsEnabled(false);
-    setBanner("⬇️ アーム降下中…！");
+    setBanner("⬇️ アーム降下中… 頑張れ大輔！");
     playTone(300, 0.1);
   }
 
   function drawBackground() {
-    // 銭湯タイル風背景
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, "#D3EDF5");
     grad.addColorStop(1, "#F7F3E9");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // 富士山イラスト（壁）
     ctx.fillStyle = "rgba(85, 145, 195, 0.25)";
     ctx.beginPath();
     ctx.moveTo(70, FLOOR_Y);
@@ -506,7 +495,7 @@ canvas {
     ctx.lineTo(320, FLOOR_Y);
     ctx.closePath();
     ctx.fill();
-    // 雪
+
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.beginPath();
     ctx.moveTo(153, 175);
@@ -519,7 +508,6 @@ canvas {
     ctx.closePath();
     ctx.fill();
 
-    // 床
     ctx.fillStyle = "#D8C8B0";
     ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
     ctx.strokeStyle = "#B8A488";
@@ -529,14 +517,11 @@ canvas {
     ctx.lineTo(W, FLOOR_Y);
     ctx.stroke();
 
-    // 上部レール
     ctx.fillStyle = "#2E3A4D";
     ctx.fillRect(0, 14, W, 12);
   }
 
   function drawBath() {
-    // 檜風呂（右）
-    // 湯気
     const t = Date.now() * 0.003;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
     ctx.lineWidth = 4;
@@ -549,11 +534,9 @@ canvas {
       ctx.stroke();
     }
 
-    // お湯
     ctx.fillStyle = "#48BFE3";
     ctx.fillRect(BATH_X + 6, BATH_Y + 8, BATH_W - 12, 22);
 
-    // 檜の枠
     ctx.fillStyle = "#C68B59";
     ctx.strokeStyle = "#7D4E2D";
     ctx.lineWidth = 3;
@@ -562,7 +545,6 @@ canvas {
     ctx.fill();
     ctx.stroke();
 
-    // 看板
     ctx.fillStyle = "#1F3A5F";
     ctx.beginPath();
     ctx.roundRect(BATH_X + 18, BATH_Y + 30, 74, 24, 6);
@@ -573,32 +555,34 @@ canvas {
     ctx.fillText("♨️ 極楽湯", BATH_X + 55, BATH_Y + 47);
   }
 
-  function drawSamurai(x, y, dirtLv, cleaned) {
+  // 石田（大ちゃん）キャラ描画：前髪長めの黒〜茶髪・黒ボーダーパーカー・ちょい汚→激汚→ピッカピカ！
+  function drawDaichan(x, y, dirtLv, cleaned) {
     ctx.save();
     ctx.translate(x, y);
-
     const t = Date.now() * 0.005;
 
-    // 悪臭＆ハエ（汚れLvに応じて）
-    if (!cleaned && dirtLv >= 1) {
+    // 悪臭＆ハエ（最初からちょっとモヤモヤ、失敗ごとに激化）
+    if (!cleaned) {
       ctx.strokeStyle = dirtLv >= 2 ? "#7A8E38" : "#9AA65B";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.4;
       for (let i = -1; i <= 1; i += 2) {
         ctx.beginPath();
-        ctx.moveTo(i * 34, -10);
-        ctx.quadraticCurveTo(i * 38 + Math.sin(t) * 4, -26, i * 32, -40);
+        ctx.moveTo(i * 34, -8);
+        ctx.quadraticCurveTo(i * 38 + Math.sin(t) * 4, -24, i * 32, -38);
         ctx.stroke();
       }
-      // ハエ
       if (dirtLv >= 1) {
         ctx.fillStyle = "#222";
         ctx.beginPath();
-        ctx.arc(-32 + Math.cos(t * 2) * 6, -34 + Math.sin(t * 2) * 5, 2.5, 0, Math.PI * 2);
+        ctx.arc(-32 + Math.cos(t * 2) * 6, -34 + Math.sin(t * 2) * 5, 2.6, 0, Math.PI * 2);
         ctx.fill();
       }
       if (dirtLv >= 2) {
         ctx.beginPath();
-        ctx.arc(34 + Math.sin(t * 2.3) * 6, -30 + Math.cos(t * 2.3) * 5, 2.5, 0, Math.PI * 2);
+        ctx.arc(34 + Math.sin(t * 2.3) * 6, -30 + Math.cos(t * 2.3) * 5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0 + Math.cos(t * 2.7) * 8, -46 + Math.sin(t * 2) * 4, 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -612,71 +596,77 @@ canvas {
       ctx.fillText("✨", 36, -34 - Math.sin(t) * 3);
     }
 
-    // 体
-    ctx.fillStyle = cleaned ? "#2A4B7C" : (dirtLv >= 2 ? "#423933" : "#354F6B");
+    // 黒ボーダーパーカー（石田のトレードマーク）
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(-24, 38);
-    ctx.quadraticCurveTo(-20, 12, 0, 12);
-    ctx.quadraticCurveTo(20, 12, 24, 38);
+    ctx.moveTo(-26, 38);
+    ctx.quadraticCurveTo(-22, 10, 0, 10);
+    ctx.quadraticCurveTo(22, 10, 26, 38);
     ctx.closePath();
+    ctx.fillStyle = cleaned ? "#22242A" : (dirtLv >= 2 ? "#3A342F" : "#262830");
     ctx.fill();
+    ctx.clip();
 
-    // ボサボサ後ろ髪（汚れ）
-    if (!cleaned && dirtLv >= 1) {
-      ctx.fillStyle = "#24201E";
+    // ボーダー柄（白〜グレーの横線）
+    ctx.fillStyle = cleaned ? "#F0F2F5" : (dirtLv >= 2 ? "#A89E92" : "#D8DADF");
+    ctx.fillRect(-30, 18, 60, 4);
+    ctx.fillRect(-30, 28, 60, 4);
+
+    // パーカーの泥汚れ
+    if (!cleaned) {
+      ctx.fillStyle = "rgba(95, 72, 50, 0.55)";
       ctx.beginPath();
-      ctx.arc(-26, -6, 9, 0, Math.PI * 2);
-      ctx.arc(26, -6, 9, 0, Math.PI * 2);
+      ctx.ellipse(-10, 25, 6, 4, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (dirtLv >= 1) {
+        ctx.beginPath();
+        ctx.ellipse(12, 32, 8, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+    ctx.restore();
 
-    // 矢（Lv2以上）
-    if (!cleaned && dirtLv >= 2) {
-      ctx.strokeStyle = "#8C5A32";
-      ctx.lineWidth = 3;
+    // パーカー紐
+    ctx.strokeStyle = cleaned ? "#FFF" : "#C8C2BA";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-5, 13); ctx.lineTo(-6, 25);
+    ctx.moveTo(5, 13); ctx.lineTo(6, 25);
+    ctx.stroke();
+
+    // 後ろ髪（前髪長めの黒〜茶髪）
+    const hairColor = cleaned ? "#2D241E" : "#382E26";
+    ctx.fillStyle = hairColor;
+    if (!cleaned && dirtLv >= 1) {
+      // ボサボサ広がり
       ctx.beginPath();
-      ctx.moveTo(20, -24);
-      ctx.lineTo(44, -40);
-      ctx.stroke();
-      ctx.fillStyle = "#D9534F";
-      ctx.beginPath();
-      ctx.arc(44, -40, 4, 0, Math.PI * 2);
+      ctx.arc(-25, -10, 10, 0, Math.PI * 2);
+      ctx.arc(25, -10, 10, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // 顔
-    const faceColors = ["#FAD2B4", "#E6BC9E", "#CBB3A0"];
+    const faceColors = ["#ECC4A6", "#DFB595", "#CBB09B"];
     ctx.fillStyle = cleaned ? "#FAD2B4" : faceColors[Math.min(dirtLv, 2)];
     ctx.beginPath();
-    ctx.roundRect(-24, -34, 48, 48, 20);
+    ctx.roundRect(-23, -34, 46, 46, 19);
     ctx.fill();
 
-    // 月代
-    ctx.fillStyle = "#E8C2A4";
-    ctx.beginPath();
-    ctx.roundRect(-12, -34, 24, 12, 6);
-    ctx.fill();
-
-    // ちょんまげ
-    ctx.fillStyle = "#222021";
-    if (cleaned || dirtLv === 0) {
+    // クマ（汚れ時）
+    if (!cleaned) {
+      ctx.strokeStyle = dirtLv >= 2 ? "#5A4B6B" : "#7A6B88";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.roundRect(-5, -46, 10, 14, 4);
-      ctx.fill();
-    } else {
-      // クタッとした落ち武者まげ
+      ctx.arc(-10, -7, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(-4, -34);
-      ctx.quadraticCurveTo(10, -46, 20, -30);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#222021";
+      ctx.arc(10, -7, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
     }
 
     // 目
     ctx.fillStyle = "#222021";
     if (!cleaned && dirtLv >= 2) {
-      // 限界 ×目
       ctx.strokeStyle = "#222021";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -690,14 +680,48 @@ canvas {
       ctx.arc(-10, -11, 3.5, 0, Math.PI * 2);
       ctx.arc(10, -11, 3.5, 0, Math.PI * 2);
       ctx.fill();
+      if (cleaned) {
+        ctx.fillStyle = "#FFF";
+        ctx.beginPath();
+        ctx.arc(-9, -12, 1.3, 0, Math.PI * 2);
+        ctx.arc(11, -12, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // 顔の汚れ
-    if (!cleaned && dirtLv >= 1) {
-      ctx.fillStyle = "rgba(90, 68, 50, 0.55)";
+    // 長めの前髪（石田の特徴！）
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    ctx.moveTo(-25, -16);
+    ctx.quadraticCurveTo(-24, -42, 0, -42);
+    ctx.quadraticCurveTo(24, -42, 25, -16);
+    // ギザギザ長め前髪
+    ctx.lineTo(18, -12);
+    ctx.lineTo(12, -20);
+    ctx.lineTo(4, -9);
+    ctx.lineTo(-3, -18);
+    ctx.lineTo(-11, -9);
+    ctx.lineTo(-18, -19);
+    ctx.closePath();
+    ctx.fill();
+
+    // 無精ひげ＆顔の泥（最初から少し汚い）
+    if (!cleaned) {
+      ctx.fillStyle = "#4A403A";
+      for (let bx = -10; bx <= 10; bx += 5) {
+        ctx.beginPath();
+        ctx.arc(bx, 8 + (Math.abs(bx) < 5 ? 1 : 0), 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "rgba(95, 72, 50, 0.5)";
       ctx.beginPath();
       ctx.ellipse(12, -2, 5, 3, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (dirtLv >= 1) {
+        ctx.beginPath();
+        ctx.ellipse(-13, 1, 5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // 口
@@ -707,7 +731,7 @@ canvas {
     if (cleaned) {
       ctx.arc(0, -1, 7, 0.15 * Math.PI, 0.85 * Math.PI);
     } else {
-      ctx.arc(0, 6, 6, 1.15 * Math.PI, 1.85 * Math.PI);
+      ctx.arc(0, 6, 5.5, 1.15 * Math.PI, 1.85 * Math.PI);
     }
     ctx.stroke();
 
@@ -715,7 +739,6 @@ canvas {
   }
 
   function drawCrane() {
-    // ワイヤー
     ctx.strokeStyle = "#4A5568";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -723,33 +746,28 @@ canvas {
     ctx.lineTo(crane.x, crane.y);
     ctx.stroke();
 
-    // 台車
     ctx.fillStyle = "#E84A22";
     ctx.beginPath();
     ctx.roundRect(crane.x - 18, 12, 36, 16, 6);
     ctx.fill();
 
-    // アーム本体
     ctx.fillStyle = "#2E3A4D";
     ctx.beginPath();
     ctx.arc(crane.x, crane.y, 10, 0, Math.PI * 2);
     ctx.fill();
 
-    // 左右のアーム爪
     const spread = 10 + crane.open * 22;
     ctx.strokeStyle = "#64748B";
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // 左爪
     ctx.beginPath();
     ctx.moveTo(crane.x - 6, crane.y + 4);
     ctx.lineTo(crane.x - spread, crane.y + 24);
     ctx.lineTo(crane.x - spread * 0.45, crane.y + 42);
     ctx.stroke();
 
-    // 右爪
     ctx.beginPath();
     ctx.moveTo(crane.x + 6, crane.y + 4);
     ctx.lineTo(crane.x + spread, crane.y + 24);
@@ -758,13 +776,11 @@ canvas {
   }
 
   function update() {
-    // 左右移動
     if (crane.state === "idle") {
       crane.x = Math.max(crane.minX, Math.min(crane.maxX, crane.x + moveDir * 3.8));
-      // 落ち武者もステージ2以降は動く
-      if (samurai.vx !== 0) {
-        samurai.x += samurai.vx;
-        if (samurai.x < 55 || samurai.x > 295) samurai.vx *= -1;
+      if (daichan.vx !== 0) {
+        daichan.x += daichan.vx;
+        if (daichan.x < 55 || daichan.x > 295) daichan.vx *= -1;
       }
     } else if (crane.state === "down") {
       crane.y += 4.5;
@@ -775,17 +791,16 @@ canvas {
     } else if (crane.state === "grab") {
       crane.open = Math.max(0.15, crane.open - 0.12);
       if (crane.open <= 0.16) {
-        const dist = Math.abs(crane.x - samurai.x);
+        const dist = Math.abs(crane.x - daichan.x);
         if (dist <= 28) {
           crane.grabbed = true;
-          // 中心に近いほどしっかり掴める！少しズレてると途中で落ちるスリル
           crane.willSlip = dist > 18 && Math.random() < 0.7;
           crane.slipAtY = 120 + Math.random() * 60;
-          setBanner("⤴️ つかんだ！！持ち上げろ！！");
+          setBanner("⤴️ 大ちゃんキャッチ！！持ち上げろ！！");
           playTone(520, 0.12);
         } else {
           crane.grabbed = false;
-          setBanner("スカッ… 外した！！");
+          setBanner("スカッ… 大ちゃん逃げた！！");
           playTone(180, 0.2);
         }
         crane.state = "up";
@@ -793,17 +808,17 @@ canvas {
     } else if (crane.state === "up") {
       crane.y -= 3.5;
       if (crane.grabbed) {
-        samurai.x = crane.x;
-        samurai.y = crane.y + 42;
+        daichan.x = crane.x;
+        daichan.y = crane.y + 42;
         if (crane.willSlip && crane.y <= crane.slipAtY) {
           crane.grabbed = false;
           crane.open = 0.9;
-          setBanner("😱 あっ！！手が滑った！！");
+          setBanner("😱 あっ！！大ちゃんが滑り落ちた！！");
           playTone(150, 0.25);
         }
       }
-      if (!crane.grabbed && samurai.y < samurai.baseY) {
-        samurai.y = Math.min(samurai.baseY, samurai.y + 7);
+      if (!crane.grabbed && daichan.y < daichan.baseY) {
+        daichan.y = Math.min(daichan.baseY, daichan.y + 7);
       }
       if (crane.y <= 52) {
         crane.y = 52;
@@ -818,45 +833,43 @@ canvas {
       const targetX = BATH_X + BATH_W / 2;
       if (crane.x < targetX) {
         crane.x = Math.min(targetX, crane.x + 3.5);
-        samurai.x = crane.x;
-        samurai.y = crane.y + 42;
+        daichan.x = crane.x;
+        daichan.y = crane.y + 42;
       } else {
         crane.state = "drop";
         crane.open = 1.0;
         playTone(620, 0.1);
       }
     } else if (crane.state === "drop") {
-      samurai.y += 6.5;
-      if (samurai.y >= BATH_Y + 12) {
-        samurai.y = BATH_Y + 12;
-        samurai.cleaned = true;
-        samurai.inBath = true;
+      daichan.y += 6.5;
+      if (daichan.y >= BATH_Y + 12) {
+        daichan.y = BATH_Y + 12;
+        daichan.cleaned = true;
+        daichan.inBath = true;
         crane.state = "done";
-        spawnParticles(samurai.x, BATH_Y + 10, "#FFFFFF", 18);
-        spawnParticles(samurai.x, BATH_Y + 10, "#48BFE3", 14);
+        spawnParticles(daichan.x, BATH_Y + 10, "#FFFFFF", 18);
+        spawnParticles(daichan.x, BATH_Y + 10, "#48BFE3", 14);
         playTone(880, 0.25);
         clears++;
         if (clears > getBest()) setBest(clears);
         updateHud();
-        setBanner("✨ きれいさっぱり！！極楽でござる〜！");
+        setBanner("✨ きれいさっぱり大ちゃん！！極楽〜！");
         setTimeout(() => {
           showModal(
             "✨",
-            "入浴成功！きれいさっぱり！",
-            `落ち武者をピッカピカ若武者に更生させました！<br><strong>連続成功：${clears}回目</strong>`,
-            "次の落ち武者へ！",
+            "入浴成功！大ちゃんピッカピカ！",
+            `大輔をお風呂に入れてきれいさっぱりにしました！<br><strong>連続成功：${clears}回目</strong>`,
+            "次の大ちゃんへ！",
             false
           );
         }, 700);
       }
     }
 
-    // 失敗で落ち武者が落下中なら着地させる
-    if (!crane.grabbed && !samurai.inBath && samurai.y < samurai.baseY) {
-      samurai.y = Math.min(samurai.baseY, samurai.y + 7);
+    if (!crane.grabbed && !daichan.inBath && daichan.y < daichan.baseY) {
+      daichan.y = Math.min(daichan.baseY, daichan.y + 7);
     }
 
-    // パーティクル更新
     particles = particles.filter(p => {
       p.x += p.vx;
       p.y += p.vy;
@@ -872,30 +885,30 @@ canvas {
     updateHud();
     if (tries <= 0) {
       crane.state = "gameover";
-      setBanner("💀 3回失敗… 完全にドブ落ち武者になった！");
+      setBanner("💀 3回失敗… 大ちゃん風呂キャン確定！");
       setTimeout(() => {
         showModal(
           "💀",
           "風呂キャン確定…",
-          `3回ともお風呂に入れられませんでした…<br>今回の記録：<strong>${clears}回成功</strong>`,
+          `3回とも大ちゃんをお風呂に入れられませんでした…<br>今回の記録：<strong>${clears}回成功</strong>`,
           "もう一回リベンジ！",
           true
         );
       }, 650);
     } else {
       crane.state = "return";
-      setBanner(`💀 失敗！落ち武者がさらに汚くなった…（残り${tries}回）`);
+      setBanner(`💀 失敗！大ちゃんがさらに汚くなった…（残り${tries}回）`);
     }
   }
 
   function loop() {
     if (crane.state === "return") {
       crane.open = 1.0;
-      if (samurai.y >= samurai.baseY) {
+      if (daichan.y >= daichan.baseY) {
         crane.state = "idle";
         setControlsEnabled(true);
       } else {
-        samurai.y = Math.min(samurai.baseY, samurai.y + 7);
+        daichan.y = Math.min(daichan.baseY, daichan.y + 7);
       }
     } else {
       update();
@@ -903,7 +916,7 @@ canvas {
 
     drawBackground();
     drawBath();
-    drawSamurai(samurai.x, samurai.y, fails, samurai.cleaned);
+    drawDaichan(daichan.x, daichan.y, fails, daichan.cleaned);
     drawCrane();
 
     for (const p of particles) {
@@ -916,7 +929,6 @@ canvas {
     requestAnimationFrame(loop);
   }
 
-  // ボタン操作（長押し対応）
   const btnLeft = document.getElementById("btnLeft");
   const btnRight = document.getElementById("btnRight");
   const btnDrop = document.getElementById("btnDrop");
