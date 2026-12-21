@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>落ち武者イケメン化チャレンジ 〜神タイミング美容室〜</title>
+<style>
+/*
+  1. 江戸の髪結い床（鏡台と藍色ののれん、金箔の化粧箱）
+  2. キラキラホスト風サロン（ネオンとミラーボール）
+  3. 銭湯の脱衣所（ドライヤーと牛乳瓶）
+  Chosen: 1. 江戸の髪結い床（鏡台と和モダンサロン）
+  Ground: Light=#FAF5EC (明るい和紙と檜), Dark=#151622 (夜の艶やか和モダンサロン)
+  Layout: 上部に制限時間・イケメン度・コンボ、中央に鏡枠の中の落ち武者SVG（イケメン度で段階変身）、下部に往復タイミングバーと巨大タップボタン。
+*/
+:root {
+  --bg: #FAF5EC;
+  --surface: #FFFFFF;
+  --surface-2: #EFE7D8;
+  --ink: #1F1B18;
+  --ink-muted: #6C6258;
+  --salon: #2B213A;
+  --gold: #E5A91A;
+  --accent: #D84B6A;
+  --good: #259B65;
+  --cyan: #2A8FA8;
+  --danger: #D93829;
+  --border: rgba(31, 27, 24, 0.12);
+  --shadow: 0 8px 24px rgba(31, 27, 24, 0.10);
+  --radius: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151622;
+    --surface: #1F2133;
+    --surface-2: #2A2D45;
+    --ink: #F5F2EB;
+    --ink-muted: #A4A6BD;
+    --salon: #0E0F1A;
+    --gold: #FFD147;
+    --accent: #F06282;
+    --good: #39C082;
+    --cyan: #45B6D1;
+    --danger: #F05446;
+    --border: rgba(245, 242, 235, 0.12);
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: var(--salon);
+  color: #FFF;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 4px solid var(--gold);
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 900;
+}
+
+.best-pill {
+  background: rgba(255,255,255,0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 12px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.hud-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.hud-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.hud-val {
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.hud-val.urgent {
+  color: var(--danger);
+}
+
+/* 鏡ステージ */
+.mirror-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.step-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.step-badge {
+  background: var(--salon);
+  color: #FFF;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.judge-text {
+  font-size: 0.92rem;
+  font-weight: 900;
+  min-height: 22px;
+}
+
+.meter-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meter-track {
+  height: 14px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--accent), var(--gold));
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.mirror-frame {
+  width: 100%;
+  min-height: 215px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(229,169,26,0.14), rgba(43,33,58,0.06));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 8px;
+}
+
+.samurai-svg {
+  width: 195px;
+  height: 195px;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.samurai-svg.pop {
+  transform: scale(1.09);
+}
+
+.samurai-svg.shake {
+  animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-2deg); }
+  75% { transform: translateX(6px) rotate(2deg); }
+}
+
+.speech {
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: center;
+  background: var(--surface-2);
+  padding: 6px 12px;
+  border-radius: 10px;
+  width: 100%;
+}
+
+/* タイミングバー */
+.timing-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-track {
+  position: relative;
+  height: 36px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  overflow: hidden;
+}
+
+.zone-good {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 30%;
+  width: 40%;
+  background: rgba(42, 143, 168, 0.32);
+}
+
+.zone-perfect {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 43%;
+  width: 14%;
+  background: rgba(229, 169, 26, 0.72);
+}
+
+.cursor {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 10px;
+  margin-left: -5px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(216, 75, 106, 0.8);
+  left: 0%;
+}
+
+.tap-btn {
+  width: 100%;
+  min-height: 66px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #E85D7C 0%, #C73859 100%);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #8E1F3A;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+.tap-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #8E1F3A;
+}
+
+.tap-btn:disabled {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+
+/* モーダル */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 15, 26, 0.74);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 390px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.modal-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--salon);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="topbar-title">✨ 落ち武者イケメン化チャレンジ</h1>
+  <span class="best-pill" id="bestPill">最高 0%</span>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">のこり時間</div>
+      <div class="hud-val" id="timeVal">25.0</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">イケメン度</div>
+      <div class="hud-val" id="ikemenVal">0%</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">コンボ</div>
+      <div class="hud-val" id="comboVal">0</div>
+    </div>
+  </div>
+
+  <section class="mirror-card">
+    <div class="step-row">
+      <span class="step-badge" id="stepBadge">♨️ お風呂で汚れ落とし</span>
+      <span class="judge-text" id="judgeText"></span>
+    </div>
+
+    <div class="meter-wrap">
+      <div class="meter-track">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+    </div>
+
+    <div class="mirror-frame">
+      <svg class="samurai-svg" id="samuraiSvg" viewBox="0 0 220 220">
+        <!-- キラキラ・バラ（イケメン度75%〜） -->
+        <g id="ikemenFx" opacity="0">
+          <path d="M36 48 L40 58 L50 62 L40 66 L36 76 L32 66 L22 62 L32 58 Z" fill="#FFD147"/>
+          <path d="M182 44 L185 52 L193 55 L185 58 L182 66 L179 58 L171 55 L179 52 Z" fill="#FFD147"/>
+          <path d="M46 136 L49 143 L56 146 L49 149 L46 156 L43 149 L36 146 L43 143 Z" fill="#FF7E9D"/>
+          <path d="M174 130 L177 137 L184 140 L177 143 L174 150 L171 143 L164 140 L171 137 Z" fill="#FF7E9D"/>
+        </g>
+
+        <!-- 悪臭・ハエ（汚れ残存時） -->
+        <g id="dirtyFx">
+          <path d="M42 96 Q34 80 44 64" fill="none" stroke="#8C9B4E" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M178 96 Q186 80 176 64" fill="none" stroke="#8C9B4E" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="52" cy="54" r="3" fill="#222"/>
+          <circle cx="168" cy="58" r="2.8" fill="#222"/>
+        </g>
+
+        <!-- 着物 -->
+        <path d="M56 202 C58 152, 82 142, 110 142 C138 142, 162 152, 164 202 Z" fill="#3D3530" id="kimono"/>
+        <path d="M88 142 L110 174 L132 142" fill="none" stroke="#F5EFE6" stroke-width="6" stroke-linejoin="round" id="collar"/>
+
+        <!-- 落ち武者ボサボサ後ろ髪 -->
+        <g id="messyHair">
+          <path d="M56 90 C38 98, 36 126, 48 138 C56 128, 60 118, 64 110 Z" fill="#262220"/>
+          <path d="M164 90 C182 98, 184 126, 172 138 C164 128, 160 118, 156 110 Z" fill="#262220"/>
+        </g>
+
+        <!-- イケメン爽やかウルフヘア（75%〜） -->
+        <g id="ikemenHairBack" opacity="0">
+          <path d="M62 84 C48 96, 48 126, 62 136 L70 118 Z" fill="#1E202B"/>
+          <path d="M158 84 C172 96, 172 126, 158 136 L150 118 Z" fill="#1E202B"/>
+        </g>
+
+        <!-- 矢 -->
+        <g id="arrow">
+          <line x1="150" y1="68" x2="188" y2="42" stroke="#8C5A32" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="185,39 194,37 190,46" fill="#D9534F"/>
+        </g>
+
+        <!-- 顔 -->
+        <circle cx="64" cy="108" r="8.5" fill="#F6C8A8"/>
+        <circle cx="156" cy="108" r="8.5" fill="#F6C8A8"/>
+        <rect x="68" y="62" width="84" height="86" rx="38" fill="#CBB3A0" id="face"/>
+
+        <!-- 落ち武者まげ vs イケメン前髪 -->
+        <g id="ochimushaTop">
+          <path d="M105 62 C108 46, 128 48, 138 66 C132 68, 122 62, 112 64 Z" fill="#262220"/>
+        </g>
+        <g id="ikemenTop" opacity="0">
+          <path d="M66 90 C68 50, 152 50, 154 90 C140 72, 124 76, 112 88 C102 74, 84 74, 66 90 Z" fill="#1E202B"/>
+        </g>
+
+        <!-- 眉 -->
+        <path d="M82 94 L100 88" stroke="#222021" stroke-width="4" stroke-linecap="round" id="browL"/>
+        <path d="M120 88 L138 94" stroke="#222021" stroke-width="4" stroke-linecap="round" id="browR"/>
+
+        <!-- 目 -->
+        <g id="eyesDirty">
+          <path d="M84 100 L98 108 M98 100 L84 108" stroke="#222021" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M122 100 L136 108 M136 100 L122 108" stroke="#222021" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+        <g id="eyesNormal" opacity="0">
+          <circle cx="91" cy="103" r="5" fill="#222021"/>
+          <circle cx="129" cy="103" r="5" fill="#222021"/>
+        </g>
+        <g id="eyesIkemen" opacity="0">
+          <ellipse cx="91" cy="103" rx="6.5" ry="5.5" fill="#1A1D29"/>
+          <ellipse cx="129" cy="103" rx="6.5" ry="5.5" fill="#1A1D29"/>
+          <circle cx="93" cy="101" r="2.2" fill="#FFF"/>
+          <circle cx="131" cy="101" r="2.2" fill="#FFF"/>
+        </g>
+
+        <!-- 無精ひげ＆泥 -->
+        <g id="beard">
+          <circle cx="88" cy="134" r="1.4" fill="#4A403A"/>
+          <circle cx="96" cy="137" r="1.4" fill="#4A403A"/>
+          <circle cx="105" cy="139" r="1.4" fill="#4A403A"/>
+          <circle cx="115" cy="139" r="1.4" fill="#4A403A"/>
+          <circle cx="124" cy="137" r="1.4" fill="#4A403A"/>
+          <circle cx="132" cy="134" r="1.4" fill="#4A403A"/>
+          <ellipse cx="134" cy="88" rx="7" ry="4" fill="#6D5744" opacity="0.5"/>
+        </g>
+
+        <!-- 口 -->
+        <path d="M98 130 Q110 122 122 130" fill="none" stroke="#222021" stroke-width="3.6" stroke-linecap="round" id="mouth"/>
+      </svg>
+      <div class="speech" id="speech">拙者を…イケメンにしてくれでござる…</div>
+    </div>
+  </section>
+
+  <section class="timing-card">
+    <div class="bar-track">
+      <div class="zone-good"></div>
+      <div class="zone-perfect"></div>
+      <div class="cursor" id="cursor"></div>
+    </div>
+    <button class="tap-btn" id="tapBtn" type="button">✨ タイミングよくタップ！</button>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">💈</div>
+    <h2 class="modal-title" id="modalTitle">落ち武者イケメン化チャレンジ</h2>
+    <p class="modal-desc" id="modalDesc">制限時間 <strong>25秒</strong>！<br>バーが真ん中の<strong>金色ゾーン</strong>に来た瞬間にタップして、ボロボロ落ち武者をイケメン度100%に変身させよう！</p>
+    <button class="primary-btn" id="startBtn" type="button">スタート！</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY_BEST_PCT = "oikemen_best_pct";
+  const KEY_BEST_TIME = "oikemen_best_time";
+
+  const STEPS = [
+    { min: 0, label: "♨️ お風呂で汚れ落とし" },
+    { min: 25, label: "🪒 無精ひげそり" },
+    { min: 50, label: "💇 イケメンヘアセット" },
+    { min: 75, label: "👘 豪華着物にお着替え" }
+  ];
+
+  let ikemen = 0;
+  let combo = 0;
+  let timeLeft = 25.0;
+  let running = false;
+  let cursorPos = 50;
+  let cursorDir = 1;
+  let rafId = null;
+  let lastTs = 0;
+  let audioCtx = null;
+
+  function playTone(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function getBestLabel() {
+    const bp = Number(localStorage.getItem(KEY_BEST_PCT) || "0");
+    const bt = localStorage.getItem(KEY_BEST_TIME);
+    if (bp >= 100 && bt) return `最速 ${Number(bt).toFixed(1)}秒クリア`;
+    return `最高 ${bp}%`;
+  }
+
+  function renderCharacter() {
+    const face = document.getElementById("face");
+    const kimono = document.getElementById("kimono");
+    const collar = document.getElementById("collar");
+    const dirtyFx = document.getElementById("dirtyFx");
+    const ikemenFx = document.getElementById("ikemenFx");
+    const messyHair = document.getElementById("messyHair");
+    const ikemenHairBack = document.getElementById("ikemenHairBack");
+    const arrow = document.getElementById("arrow");
+    const ochimushaTop = document.getElementById("ochimushaTop");
+    const ikemenTop = document.getElementById("ikemenTop");
+    const eyesDirty = document.getElementById("eyesDirty");
+    const eyesNormal = document.getElementById("eyesNormal");
+    const eyesIkemen = document.getElementById("eyesIkemen");
+    const beard = document.getElementById("beard");
+    const browL = document.getElementById("browL");
+    const browR = document.getElementById("browR");
+    const mouth = document.getElementById("mouth");
+    const speech = document.getElementById("speech");
+
+    // 段階的に変身
+    dirtyFx.setAttribute("opacity", ikemen < 25 ? "1" : "0");
+    arrow.setAttribute("opacity", ikemen < 25 ? "1" : "0");
+    beard.setAttribute("opacity", ikemen < 50 ? "1" : "0");
+    messyHair.setAttribute("opacity", ikemen < 75 ? "1" : "0");
+    ochimushaTop.setAttribute("opacity", ikemen < 75 ? "1" : "0");
+
+    ikemenHairBack.setAttribute("opacity", ikemen >= 75 ? "1" : "0");
+    ikemenTop.setAttribute("opacity", ikemen >= 75 ? "1" : "0");
+    ikemenFx.setAttribute("opacity", ikemen >= 75 ? "1" : "0");
+
+    if (ikemen < 25) {
+      face.setAttribute("fill", "#CBB3A0");
+      kimono.setAttribute("fill", "#3D3530");
+      collar.setAttribute("stroke", "#D8CFC4");
+      eyesDirty.setAttribute("opacity", "1");
+      eyesNormal.setAttribute("opacity", "0");
+      eyesIkemen.setAttribute("opacity", "0");
+      browL.setAttribute("d", "M82 94 L100 88");
+      browR.setAttribute("d", "M120 88 L138 94");
+      mouth.setAttribute("d", "M98 130 Q110 122 122 130");
+      speech.textContent = "拙者を…イケメンにしてくれでござる…";
+    } else if (ikemen < 50) {
+      face.setAttribute("fill", "#EAC2A4");
+      kimono.setAttribute("fill", "#354F6B");
+      collar.setAttribute("stroke", "#F5EFE6");
+      eyesDirty.setAttribute("opacity", "0");
+      eyesNormal.setAttribute("opacity", "1");
+      eyesIkemen.setAttribute("opacity", "0");
+      browL.setAttribute("d", "M82 91 L100 90");
+      browR.setAttribute("d", "M120 90 L138 91");
+      mouth.setAttribute("d", "M100 127 L120 127");
+      speech.textContent = "おお！汚れが落ちてサッパリしたでござる！";
+    } else if (ikemen < 75) {
+      face.setAttribute("fill", "#FAD2B4");
+      kimono.setAttribute("fill", "#2A4B7C");
+      collar.setAttribute("stroke", "#FFFFFF");
+      eyesDirty.setAttribute("opacity", "0");
+      eyesNormal.setAttribute("opacity", "1");
+      eyesIkemen.setAttribute("opacity", "0");
+      browL.setAttribute("d", "M82 90 Q91 84 100 89");
+      browR.setAttribute("d", "M120 89 Q129 84 138 90");
+      mouth.setAttribute("d", "M98 124 Q110 133 122 124");
+      speech.textContent = "ひげが消えて小顔になった気がするでござる！";
+    } else if (ikemen < 100) {
+      face.setAttribute("fill", "#FFE0C8");
+      kimono.setAttribute("fill", "#2B213A");
+      collar.setAttribute("stroke", "#FFD147");
+      eyesDirty.setAttribute("opacity", "0");
+      eyesNormal.setAttribute("opacity", "0");
+      eyesIkemen.setAttribute("opacity", "1");
+      browL.setAttribute("d", "M81 89 Q91 83 101 88");
+      browR.setAttribute("d", "M119 88 Q129 83 139 89");
+      mouth.setAttribute("d", "M98 124 Q110 134 122 124");
+      speech.textContent = "これは…モテる予感しかしない…！あと少し！";
+    } else {
+      face.setAttribute("fill", "#FFE4CF");
+      kimono.setAttribute("fill", "#1E2240");
+      collar.setAttribute("stroke", "#FFD147");
+      eyesDirty.setAttribute("opacity", "0");
+      eyesNormal.setAttribute("opacity", "0");
+      eyesIkemen.setAttribute("opacity", "1");
+      mouth.setAttribute("d", "M96 123 Q110 136 124 123");
+      speech.textContent = "✨ 天下無双のイケメン殿様、ここに爆誕！！";
+    }
+
+    let stepLabel = STEPS[0].label;
+    for (const s of STEPS) {
+      if (ikemen >= s.min) stepLabel = s.label;
+    }
+    if (ikemen >= 100) stepLabel = "👑 イケメン殿様 完成！";
+    document.getElementById("stepBadge").textContent = stepLabel;
+    document.getElementById("meterFill").style.width = `${ikemen}%`;
+  }
+
+  function updateHud() {
+    const tEl = document.getElementById("timeVal");
+    tEl.textContent = timeLeft.toFixed(1);
+    tEl.classList.toggle("urgent", timeLeft <= 5.0 && running);
+    document.getElementById("ikemenVal").textContent = `${ikemen}%`;
+    document.getElementById("comboVal").textContent = String(combo);
+    document.getElementById("bestPill").textContent = getBestLabel();
+  }
+
+  function animateSvg(cls) {
+    const svg = document.getElementById("samuraiSvg");
+    svg.classList.remove("pop", "shake");
+    void svg.offsetWidth;
+    svg.classList.add(cls);
+  }
+
+  function handleTap() {
+    if (!running) return;
+    const judgeEl = document.getElementById("judgeText");
+
+    if (cursorPos >= 43 && cursorPos <= 57) {
+      combo++;
+      const gain = 20 + Math.min(8, combo * 2);
+      ikemen = Math.min(100, ikemen + gain);
+      judgeEl.textContent = `✨ PERFECT! +${gain}%`;
+      judgeEl.style.color = "var(--gold)";
+      animateSvg("pop");
+      playTone(720 + combo * 40, 0.12);
+    } else if (cursorPos >= 30 && cursorPos <= 70) {
+      combo++;
+      ikemen = Math.min(100, ikemen + 12);
+      judgeEl.textContent = "👍 GOOD! +12%";
+      judgeEl.style.color = "var(--cyan)";
+      animateSvg("pop");
+      playTone(520, 0.09);
+    } else {
+      combo = 0;
+      ikemen = Math.max(0, ikemen - 5);
+      judgeEl.textContent = "💥 MISS! -5%";
+      judgeEl.style.color = "var(--danger)";
+      animateSvg("shake");
+      playTone(180, 0.18);
+    }
+
+    renderCharacter();
+    updateHud();
+
+    if (ikemen >= 100) {
+      endGame(true);
+    }
+  }
+
+  function endGame(won) {
+    running = false;
+    cancelAnimationFrame(rafId);
+    document.getElementById("tapBtn").disabled = true;
+
+    const prevBestPct = Number(localStorage.getItem(KEY_BEST_PCT) || "0");
+    if (ikemen > prevBestPct) localStorage.setItem(KEY_BEST_PCT, String(ikemen));
+
+    if (won) {
+      const clearTime = 25.0 - timeLeft;
+      const prevTime = localStorage.getItem(KEY_BEST_TIME);
+      if (!prevTime || clearTime < Number(prevTime)) {
+        localStorage.setItem(KEY_BEST_TIME, clearTime.toFixed(2));
+      }
+      playTone(880, 0.28);
+      document.getElementById("modalEmoji").textContent = "👑";
+      document.getElementById("modalTitle").textContent = "イケメン殿様 爆誕！！";
+      document.getElementById("modalDesc").innerHTML = `クリアタイム：<strong>${clearTime.toFixed(1)}秒</strong><br>ボロボロ落ち武者が完全なイケメンになりました！`;
+    } else {
+      document.getElementById("modalEmoji").textContent = "💈";
+      document.getElementById("modalTitle").textContent = "タイムアップ！";
+      document.getElementById("modalDesc").innerHTML = `今回のイケメン度：<strong>${ikemen}%</strong><br>あとちょっとで完全変身！もう一回挑戦しよう！`;
+    }
+    updateHud();
+    document.getElementById("startBtn").textContent = "もう一回あそぶ！";
+    document.getElementById("overlay").classList.remove("hidden");
+  }
+
+  function tick(ts) {
+    if (!running) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    timeLeft = Math.max(0, timeLeft - dt);
+    // イケメン度が上がるほどカーソルが少し速くなってスリリング！
+    const speed = 115 + ikemen * 0.7;
+    cursorPos += cursorDir * speed * dt;
+    if (cursorPos >= 98) {
+      cursorPos = 98;
+      cursorDir = -1;
+    } else if (cursorPos <= 2) {
+      cursorPos = 2;
+      cursorDir = 1;
+    }
+
+    document.getElementById("cursor").style.left = `${cursorPos}%`;
+    updateHud();
+
+    if (timeLeft <= 0) {
+      endGame(false);
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startGame() {
+    ikemen = 0;
+    combo = 0;
+    timeLeft = 25.0;
+    cursorPos = 10;
+    cursorDir = 1;
+    lastTs = 0;
+    running = true;
+    document.getElementById("judgeText").textContent = "";
+    document.getElementById("tapBtn").disabled = false;
+    document.getElementById("overlay").classList.add("hidden");
+    renderCharacter();
+    updateHud();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("tapBtn").addEventListener("click", handleTap);
+
+  renderCharacter();
+  updateHud();
+})();
+</script>
+</body>
+</html>
