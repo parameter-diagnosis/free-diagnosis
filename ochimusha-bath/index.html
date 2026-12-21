@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>落ち武者バスター 〜風呂キャン更生湯〜</title>
+<style>
+/*
+  1. 銭湯の木札・水色タイル壁（明るい水色タイルと木札）
+  2. 戦国時代の陣幕・合戦帳（深緑と朱色の合戦記録）
+  3. 江戸の湯屋「落ち武者更生湯」（藍染めののれん・檜の湯桶・湯気）
+  Chosen: 3. 江戸の湯屋「落ち武者更生湯」
+  Ground: Light=#F7F2E8 (檜と漆喰の温かい湯屋), Dark=#131924 (夜風呂の深い藍色)
+  Layout: のれんヘッダーの下に武将の湯屋ステージ（中央SVG）、清潔度メーター、入浴・風呂キャンアクション、14日間の湯屋日誌を縦に配置。広い画面では2カラム。
+*/
+:root {
+  --bg: #F7F2E8;
+  --surface: #FFFDF8;
+  --surface-2: #EFE6D5;
+  --ink: #231F1B;
+  --ink-muted: #6B6156;
+  --noren: #1F3A5F;
+  --noren-ink: #FFFDF8;
+  --accent: #C84B31;
+  --bath: #1E7A8C;
+  --shower: #3B82A6;
+  --skip: #6E5A4F;
+  --good: #2A8C5E;
+  --warn: #D4882A;
+  --danger: #B8332A;
+  --border: rgba(35, 31, 27, 0.12);
+  --shadow: 0 6px 20px rgba(35, 31, 27, 0.08);
+  --radius: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131924;
+    --surface: #1B2433;
+    --surface-2: #243044;
+    --ink: #F2EFE9;
+    --ink-muted: #A6B0C2;
+    --noren: #0D1B2E;
+    --noren-ink: #F2EFE9;
+    --accent: #E06246;
+    --bath: #2FA2B8;
+    --shower: #509EC4;
+    --skip: #8C776B;
+    --good: #3EB47E;
+    --warn: #EAA23D;
+    --danger: #E05347;
+    --border: rgba(242, 239, 233, 0.12);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+body {
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+
+/* 湯屋ののれんヘッダー */
+.noren-wrap {
+  background: var(--noren);
+  color: var(--noren-ink);
+  padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+  position: relative;
+  border-bottom: 4px solid var(--accent);
+}
+
+.noren-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.noren-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.noren-badge {
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 760px) {
+  .container {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: start;
+    padding: 20px;
+    gap: 20px;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+/* 武将ステージ */
+.stage-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.streak-info {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.samurai-stage {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  transition: background 0.4s ease;
+  background: linear-gradient(180deg, rgba(30,122,140,0.12) 0%, rgba(239,230,213,0.45) 100%);
+}
+
+.samurai-stage.is-dirty {
+  background: linear-gradient(180deg, rgba(110,90,79,0.22) 0%, rgba(65,52,44,0.28) 100%);
+}
+
+.samurai-stage.is-critical {
+  background: linear-gradient(180deg, rgba(120,45,38,0.28) 0%, rgba(50,36,34,0.38) 100%);
+}
+
+.samurai-svg {
+  width: 210px;
+  height: 210px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.samurai-svg.pop {
+  transform: scale(1.08) translateY(-6px);
+}
+
+.samurai-svg.shake {
+  animation: shake 0.45s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-2deg); }
+  40% { transform: translateX(7px) rotate(2deg); }
+  60% { transform: translateX(-5px) rotate(-1deg); }
+  80% { transform: translateX(5px) rotate(1deg); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.float-anim {
+  animation: floatSlow 2.6s ease-in-out infinite;
+}
+
+.speech-bubble {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-align: center;
+  width: 100%;
+  position: relative;
+}
+
+/* 清潔度メーター */
+.meter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.meter-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.meter-val {
+  font-size: 1.45rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-track {
+  height: 16px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.meter-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+  background: var(--good);
+}
+
+.meter-hint {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* アクションボタン */
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: 14px;
+  min-height: 52px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.1s ease, filter 0.15s ease;
+  color: #FFF;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-bath {
+  background: var(--bath);
+}
+
+.btn-shower {
+  background: var(--shower);
+}
+
+.btn-skip {
+  background: var(--skip);
+}
+
+.btn-sub {
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.action-feedback {
+  min-height: 22px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--bath);
+  text-align: center;
+}
+
+/* 右カラム：日誌＆ルール */
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.day-cell {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 2px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--ink);
+  transition: transform 0.1s ease;
+}
+
+.day-cell:active {
+  transform: scale(0.94);
+}
+
+.day-cell.is-today {
+  border: 2px solid var(--accent);
+}
+
+.day-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.day-icon {
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.rules-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rules-list strong {
+  color: var(--ink);
+}
+
+.reset-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirm-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.confirm-bar.open {
+  display: flex;
+}
+
+.confirm-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-mini {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-mini-danger {
+  background: var(--danger);
+  color: #FFF;
+}
+
+.btn-mini-cancel {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<header class="noren-wrap">
+  <div class="noren-inner">
+    <h1 class="noren-title">♨️ 落ち武者バスター</h1>
+    <span class="noren-badge" id="todayBadge">今日</span>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 左：武将ステージ＆アクション -->
+  <section class="card stage-card">
+    <div class="stage-top">
+      <span class="rank-pill" id="rankPill">✨ ピッカピカ若武者</span>
+      <span class="streak-info" id="streakInfo">連続入浴 0日</span>
+    </div>
+
+    <div class="samurai-stage" id="samuraiStage">
+      <svg class="samurai-svg" id="samuraiSvg" viewBox="0 0 220 220" aria-label="武将キャラクター">
+        <!-- 背景エフェクト（キラキラ／悪臭／湯気） -->
+        <g id="fxClean"></g>
+        <g id="fxSmell"></g>
+
+        <!-- 体・鎧・着物 -->
+        <g id="bodyGroup">
+          <!-- 袴・着物 -->
+          <path d="M58 198 C60 152, 82 142, 110 142 C138 142, 160 152, 162 198 Z" fill="#2A4B7C" id="kimonoFill"/>
+          <!-- 襟 -->
+          <path d="M90 142 L110 170 L130 142" fill="none" stroke="#F5EFE6" stroke-width="6" stroke-linejoin="round"/>
+          <!-- 泥汚れ・破れ（汚れで表示） -->
+          <g id="bodyDirt" opacity="0">
+            <ellipse cx="82" cy="176" rx="10" ry="6" fill="#5D4938" opacity="0.7"/>
+            <ellipse cx="136" cy="184" rx="12" ry="7" fill="#5D4938" opacity="0.65"/>
+            <path d="M144 160 L152 172 L140 175" fill="#1A1512" opacity="0.45"/>
+          </g>
+        </g>
+
+        <!-- 矢（限界落ち武者用ギャグ） -->
+        <g id="arrowGroup" opacity="0">
+          <line x1="150" y1="68" x2="188" y2="42" stroke="#8C5A32" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="185,39 194,37 190,46" fill="#D9534F"/>
+          <polygon points="180,43 188,35 184,45" fill="#FFF"/>
+        </g>
+
+        <!-- 頭・顔 -->
+        <g id="headGroup">
+          <!-- 落ち武者ボサボサ後ろ髪（汚れで増える） -->
+          <g id="messyHairBack" opacity="0">
+            <path d="M56 90 C38 98, 36 126, 48 138 C56 128, 60 118, 64 110 Z" fill="#262220"/>
+            <path d="M164 90 C182 98, 184 126, 172 138 C164 128, 160 118, 156 110 Z" fill="#262220"/>
+            <path d="M46 112 C30 120, 32 146, 46 154" fill="none" stroke="#262220" stroke-width="5" stroke-linecap="round"/>
+            <path d="M174 112 C190 120, 188 146, 174 154" fill="none" stroke="#262220" stroke-width="5" stroke-linecap="round"/>
+          </g>
+
+          <!-- 耳 -->
+          <circle cx="64" cy="108" r="9" fill="#F6C8A8" id="earL"/>
+          <circle cx="156" cy="108" r="9" fill="#F6C8A8" id="earR"/>
+
+          <!-- 顔の輪郭 -->
+          <rect x="68" y="62" width="84" height="86" rx="38" fill="#FAD2B4" id="faceFill"/>
+
+          <!-- 月代（さかやき） -->
+          <path d="M84 62 C92 56, 128 56, 136 62 L130 82 C120 78, 100 78, 90 82 Z" fill="#E8C2A4" id="sakayaki"/>
+
+          <!-- サイドの髪 -->
+          <path d="M68 96 C66 72, 80 62, 88 64 L88 86 C78 88, 74 96, 72 106 Z" fill="#222021"/>
+          <path d="M152 96 C154 72, 140 62, 132 64 L132 86 C142 88, 146 96, 148 106 Z" fill="#222021"/>
+
+          <!-- ちょんまげ（綺麗だとピン！、汚いとクタッ） -->
+          <g id="chonmageClean">
+            <path d="M104 60 C102 40, 118 40, 116 60 Z" fill="#222021"/>
+            <path d="M105 56 C100 34, 124 30, 128 42 C124 46, 114 48, 112 58 Z" fill="#222021"/>
+            <rect x="103" y="54" width="14" height="4" rx="2" fill="#E6E1D8"/>
+          </g>
+          <g id="chonmageMessy" opacity="0">
+            <path d="M105 62 C108 46, 128 48, 138 66 C132 68, 122 62, 112 64 Z" fill="#262220"/>
+            <path d="M88 64 L80 48 M112 58 L116 42 M132 64 L144 50" stroke="#262220" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- 眉 -->
+          <g id="browsGroup">
+            <path d="M82 90 Q92 85 100 90" fill="none" stroke="#222021" stroke-width="4" stroke-linecap="round" id="browL"/>
+            <path d="M120 90 Q128 85 138 90" fill="none" stroke="#222021" stroke-width="4" stroke-linecap="round" id="browR"/>
+          </g>
+
+          <!-- クマ（汚れで出る） -->
+          <g id="eyeBags" opacity="0">
+            <path d="M82 111 Q91 116 100 111" fill="none" stroke="#6B5B7B" stroke-width="3" stroke-linecap="round"/>
+            <path d="M120 111 Q129 116 138 111" fill="none" stroke="#6B5B7B" stroke-width="3" stroke-linecap="round"/>
+          </g>
+
+          <!-- 目 -->
+          <g id="eyesClean">
+            <circle cx="91" cy="102" r="5.5" fill="#222021"/>
+            <circle cx="129" cy="102" r="5.5" fill="#222021"/>
+            <circle cx="93" cy="100" r="1.8" fill="#FFF"/>
+            <circle cx="131" cy="100" r="1.8" fill="#FFF"/>
+          </g>
+          <g id="eyesTired" opacity="0">
+            <path d="M83 102 L99 102" stroke="#222021" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="91" cy="104" r="3.5" fill="#222021"/>
+            <path d="M121 102 L137 102" stroke="#222021" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="129" cy="104" r="3.5" fill="#222021"/>
+          </g>
+          <g id="eyesCritical" opacity="0">
+            <path d="M84 98 L98 106 M98 98 L84 106" stroke="#222021" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M122 98 L136 106 M136 98 L122 106" stroke="#222021" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- ほっぺ -->
+          <ellipse cx="79" cy="114" rx="6" ry="3.5" fill="#F28B82" opacity="0.6" id="blushL"/>
+          <ellipse cx="141" cy="114" rx="6" ry="3.5" fill="#F28B82" opacity="0.6" id="blushR"/>
+
+          <!-- 口 -->
+          <path d="M98 124 Q110 134 122 124" fill="none" stroke="#222021" stroke-width="3.8" stroke-linecap="round" id="mouthPath"/>
+
+          <!-- 無精ひげ＆顔の汚れ -->
+          <g id="faceDirt" opacity="0">
+            <circle cx="88" cy="134" r="1.3" fill="#4A403A"/>
+            <circle cx="95" cy="137" r="1.3" fill="#4A403A"/>
+            <circle cx="104" cy="139" r="1.3" fill="#4A403A"/>
+            <circle cx="116" cy="139" r="1.3" fill="#4A403A"/>
+            <circle cx="125" cy="137" r="1.3" fill="#4A403A"/>
+            <circle cx="132" cy="134" r="1.3" fill="#4A403A"/>
+            <ellipse cx="134" cy="88" rx="7" ry="4" fill="#6D5744" opacity="0.45"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="speech-bubble" id="speechBubble">今日もさっぱり！天下無敵の湯上がりでござる！</div>
+    </div>
+
+    <div class="meter-box">
+      <div class="meter-head">
+        <span class="meter-label">身だしなみ清潔度</span>
+        <span class="meter-val" id="cleanVal">100%</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+      <p class="meter-hint" id="meterHint">5日サボると完全落ち武者化（0%）。そこから3日お風呂に入ればかなり綺麗に復活！</p>
+    </div>
+
+    <div class="actions-grid">
+      <button class="btn btn-bath" id="btnBath" type="button">
+        <span>♨️ 湯船につかった！</span>
+        <span class="btn-sub">清潔度 +25%</span>
+      </button>
+      <button class="btn btn-shower" id="btnShower" type="button">
+        <span>🚿 シャワーだけ浴びた</span>
+        <span class="btn-sub">清潔度 +15%</span>
+      </button>
+      <button class="btn btn-skip" id="btnSkip" type="button">
+        <span>💀 今日は風呂キャンした…</span>
+        <span class="btn-sub">清潔度 -20%</span>
+      </button>
+    </div>
+
+    <div class="action-feedback" id="actionFeedback"></div>
+  </section>
+
+  <!-- 右：14日間カレンダー＆ルール -->
+  <div class="side-col">
+    <section class="card">
+      <h2 class="section-title">
+        <span>📅 最近の湯屋日誌（14日間）</span>
+      </h2>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="legend">
+        <span>♨️ 湯船 (+25%)</span>
+        <span>🚿 シャワー (+15%)</span>
+        <span>💀 風呂キャン (-20%)</span>
+      </div>
+      <p class="meter-hint" style="margin-top:8px;">※ 日付マスをタップすると、その日の記録を切り替えられます。</p>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">
+        <span>📜 落ち武者更生ルール</span>
+      </h2>
+      <ul class="rules-list">
+        <li><strong>風呂キャン（-20%）</strong>：5日連続でサボると、清潔度0%の「伝説のドブ落ち武者」になります。</li>
+        <li><strong>湯船につかる（+25%）</strong>：ボロボロの状態からでも、3日入れば75%まで急回復！</li>
+        <li><strong>シャワーだけ（+15%）</strong>：しんどい日はシャワーだけでもOK。落ち武者化を止められます。</li>
+      </ul>
+      <div class="reset-row">
+        <button class="btn-ghost" id="btnResetAsk" type="button">記録を最初からやり直す</button>
+      </div>
+      <div class="confirm-bar" id="confirmBar">
+        <span>本当にリセットしますか？</span>
+        <div class="confirm-btns">
+          <button class="btn-mini btn-mini-cancel" id="btnResetCancel" type="button">やめる</button>
+          <button class="btn-mini btn-mini-danger" id="btnResetDo" type="button">リセット</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const KEY_CLEAN = "ob_clean";
+  const KEY_LOG_PREFIX = "ob_log_";
+
+  function todayStr(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function getClean() {
+    const raw = localStorage.getItem(KEY_CLEAN);
+    if (raw === null) return 100;
+    const n = Number(raw);
+    return Number.isFinite(n) ? clamp(n, 0, 100) : 100;
+  }
+
+  function setClean(val) {
+    localStorage.setItem(KEY_CLEAN, String(clamp(Math.round(val), 0, 100)));
+  }
+
+  function getDayLog(dateStr) {
+    return localStorage.getItem(KEY_LOG_PREFIX + dateStr) || "";
+  }
+
+  function setDayLog(dateStr, status) {
+    if (!status) {
+      localStorage.removeItem(KEY_LOG_PREFIX + dateStr);
+    } else {
+      localStorage.setItem(KEY_LOG_PREFIX + dateStr, status);
+    }
+  }
+
+  function calcStreaks() {
+    let bathStreak = 0;
+    let skipStreak = 0;
+    // Count consecutive days up to today (or yesterday if today not logged yet)
+    const todayLog = getDayLog(todayStr(0));
+    const startOffset = todayLog ? 0 : -1;
+    const firstLog = getDayLog(todayStr(startOffset));
+    if (firstLog === "bath" || firstLog === "shower") {
+      for (let i = startOffset; i >= -60; i--) {
+        const s = getDayLog(todayStr(i));
+        if (s === "bath" || s === "shower") bathStreak++;
+        else break;
+      }
+    } else if (firstLog === "skip") {
+      for (let i = startOffset; i >= -60; i--) {
+        const s = getDayLog(todayStr(i));
+        if (s === "skip") skipStreak++;
+        else break;
+      }
+    }
+    return { bathStreak, skipStreak };
+  }
+
+  function getStage(clean) {
+    if (clean >= 80) {
+      return {
+        id: "clean",
+        pill: "✨ ピッカピカ若武者",
+        color: "var(--good)",
+        speech: "お肌ツヤツヤ！今日も天下無敵の湯上がりでござる！"
+      };
+    }
+    if (clean >= 55) {
+      return {
+        id: "wild",
+        pill: "🧔 ちょいワイルド浪人",
+        color: "var(--bath)",
+        speech: "まだ戦えるが…そろそろお湯が恋しいでござるな。"
+      };
+    }
+    if (clean >= 30) {
+      return {
+        id: "ochimusha",
+        pill: "🪶 ベタつき落ち武者",
+        color: "var(--warn)",
+        speech: "頭がベタベタ…カラスとハエが拙者を追ってくるでござる…"
+      };
+    }
+    return {
+      id: "critical",
+      pill: "💀 伝説のドブ落ち武者",
+      color: "var(--danger)",
+      speech: "もうダメでござる…頼む、今日こそ風呂に入れてくれ…！"
+    };
+  }
+
+  function renderCharacter(clean) {
+    const stage = getStage(clean);
+    const stageEl = document.getElementById("samuraiStage");
+    stageEl.classList.remove("is-dirty", "is-critical");
+    if (stage.id === "ochimusha") stageEl.classList.add("is-dirty");
+    if (stage.id === "critical") stageEl.classList.add("is-critical");
+
+    // 肌・着物色
+    const faceFill = document.getElementById("faceFill");
+    const kimonoFill = document.getElementById("kimonoFill");
+    const mouthPath = document.getElementById("mouthPath");
+    const browL = document.getElementById("browL");
+    const browR = document.getElementById("browR");
+
+    const chonmageClean = document.getElementById("chonmageClean");
+    const chonmageMessy = document.getElementById("chonmageMessy");
+    const messyHairBack = document.getElementById("messyHairBack");
+    const eyeBags = document.getElementById("eyeBags");
+    const eyesClean = document.getElementById("eyesClean");
+    const eyesTired = document.getElementById("eyesTired");
+    const eyesCritical = document.getElementById("eyesCritical");
+    const faceDirt = document.getElementById("faceDirt");
+    const bodyDirt = document.getElementById("bodyDirt");
+    const arrowGroup = document.getElementById("arrowGroup");
+    const blushL = document.getElementById("blushL");
+    const blushR = document.getElementById("blushR");
+    const fxClean = document.getElementById("fxClean");
+    const fxSmell = document.getElementById("fxSmell");
+
+    fxClean.innerHTML = "";
+    fxSmell.innerHTML = "";
+
+    if (stage.id === "clean") {
+      faceFill.setAttribute("fill", "#FAD2B4");
+      kimonoFill.setAttribute("fill", "#2A4B7C");
+      chonmageClean.setAttribute("opacity", "1");
+      chonmageMessy.setAttribute("opacity", "0");
+      messyHairBack.setAttribute("opacity", "0");
+      eyeBags.setAttribute("opacity", "0");
+      eyesClean.setAttribute("opacity", "1");
+      eyesTired.setAttribute("opacity", "0");
+      eyesCritical.setAttribute("opacity", "0");
+      faceDirt.setAttribute("opacity", "0");
+      bodyDirt.setAttribute("opacity", "0");
+      arrowGroup.setAttribute("opacity", "0");
+      blushL.setAttribute("opacity", "0.65");
+      blushR.setAttribute("opacity", "0.65");
+      browL.setAttribute("d", "M82 90 Q92 85 100 90");
+      browR.setAttribute("d", "M120 90 Q128 85 138 90");
+      mouthPath.setAttribute("d", "M98 124 Q110 135 122 124");
+      fxClean.innerHTML = `
+        <g class="float-anim">
+          <path d="M40 52 L44 62 L54 66 L44 70 L40 80 L36 70 L26 66 L36 62 Z" fill="#F4C430"/>
+          <path d="M178 46 L181 53 L188 56 L181 59 L178 66 L175 59 L168 56 L175 53 Z" fill="#F4C430"/>
+          <circle cx="52" cy="136" r="4" fill="#F4C430" opacity="0.8"/>
+        </g>`;
+    } else if (stage.id === "wild") {
+      faceFill.setAttribute("fill", "#F0C3A2");
+      kimonoFill.setAttribute("fill", "#354F6B");
+      chonmageClean.setAttribute("opacity", "1");
+      chonmageMessy.setAttribute("opacity", "0");
+      messyHairBack.setAttribute("opacity", "0.35");
+      eyeBags.setAttribute("opacity", "0.4");
+      eyesClean.setAttribute("opacity", "0");
+      eyesTired.setAttribute("opacity", "1");
+      eyesCritical.setAttribute("opacity", "0");
+      faceDirt.setAttribute("opacity", "0.55");
+      bodyDirt.setAttribute("opacity", "0.25");
+      arrowGroup.setAttribute("opacity", "0");
+      blushL.setAttribute("opacity", "0.2");
+      blushR.setAttribute("opacity", "0.2");
+      browL.setAttribute("d", "M82 92 L100 89");
+      browR.setAttribute("d", "M120 89 L138 92");
+      mouthPath.setAttribute("d", "M100 127 L120 127");
+    } else if (stage.id === "ochimusha") {
+      faceFill.setAttribute("fill", "#DFB79A");
+      kimonoFill.setAttribute("fill", "#4E4A44");
+      chonmageClean.setAttribute("opacity", "0");
+      chonmageMessy.setAttribute("opacity", "1");
+      messyHairBack.setAttribute("opacity", "0.85");
+      eyeBags.setAttribute("opacity", "0.85");
+      eyesClean.setAttribute("opacity", "0");
+      eyesTired.setAttribute("opacity", "1");
+      eyesCritical.setAttribute("opacity", "0");
+      faceDirt.setAttribute("opacity", "0.9");
+      bodyDirt.setAttribute("opacity", "0.75");
+      arrowGroup.setAttribute("opacity", "0");
+      blushL.setAttribute("opacity", "0");
+      blushR.setAttribute("opacity", "0");
+      browL.setAttribute("d", "M82 94 L100 88");
+      browR.setAttribute("d", "M120 88 L138 94");
+      mouthPath.setAttribute("d", "M98 130 Q110 121 122 130");
+      fxSmell.innerHTML = `
+        <g class="float-anim" opacity="0.75">
+          <path d="M46 92 Q40 78 48 66 Q54 56 46 44" fill="none" stroke="#8C9B4E" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M174 96 Q180 82 172 70 Q166 58 174 46" fill="none" stroke="#8C9B4E" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="58" cy="54" r="2.5" fill="#222"/>
+        </g>`;
+    } else {
+      faceFill.setAttribute("fill", "#CBB3A0");
+      kimonoFill.setAttribute("fill", "#3D3530");
+      chonmageClean.setAttribute("opacity", "0");
+      chonmageMessy.setAttribute("opacity", "1");
+      messyHairBack.setAttribute("opacity", "1");
+      eyeBags.setAttribute("opacity", "1");
+      eyesClean.setAttribute("opacity", "0");
+      eyesTired.setAttribute("opacity", "0");
+      eyesCritical.setAttribute("opacity", "1");
+      faceDirt.setAttribute("opacity", "1");
+      bodyDirt.setAttribute("opacity", "1");
+      arrowGroup.setAttribute("opacity", "1");
+      blushL.setAttribute("opacity", "0");
+      blushR.setAttribute("opacity", "0");
+      browL.setAttribute("d", "M82 95 L100 87");
+      browR.setAttribute("d", "M120 87 L138 95");
+      mouthPath.setAttribute("d", "M96 132 Q103 123 110 130 Q117 123 124 132");
+      fxSmell.innerHTML = `
+        <g class="float-anim" opacity="0.9">
+          <path d="M40 96 Q32 80 42 64 Q50 50 40 36" fill="none" stroke="#7A8E38" stroke-width="4" stroke-linecap="round"/>
+          <path d="M180 100 Q188 84 178 68 Q170 54 180 40" fill="none" stroke="#7A8E38" stroke-width="4" stroke-linecap="round"/>
+          <path d="M110 34 Q104 22 112 12" fill="none" stroke="#7A8E38" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="48" cy="50" r="3" fill="#1E1E1E"/>
+          <circle cx="172" cy="60" r="2.5" fill="#1E1E1E"/>
+          <circle cx="62" cy="40" r="2.5" fill="#1E1E1E"/>
+        </g>`;
+    }
+
+    document.getElementById("rankPill").textContent = stage.pill;
+    document.getElementById("speechBubble").textContent = stage.speech;
+    document.getElementById("cleanVal").textContent = `${clean}%`;
+    const fill = document.getElementById("meterFill");
+    fill.style.width = `${clean}%`;
+    fill.style.backgroundColor = stage.color;
+
+    const { bathStreak, skipStreak } = calcStreaks();
+    const streakEl = document.getElementById("streakInfo");
+    if (skipStreak > 0) {
+      streakEl.textContent = `風呂キャン ${skipStreak}日連続`;
+    } else {
+      streakEl.textContent = `連続入浴 ${bathStreak}日`;
+    }
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById("calendarGrid");
+    grid.innerHTML = "";
+    for (let offset = -13; offset <= 0; offset++) {
+      const ds = todayStr(offset);
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      const status = getDayLog(ds);
+
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "day-cell" + (offset === 0 ? " is-today" : "");
+      const icon = status === "bath" ? "♨️" : status === "shower" ? "🚿" : status === "skip" ? "💀" : "・";
+      cell.innerHTML = `<span class="day-num">${d.getMonth() + 1}/${d.getDate()}</span><span class="day-icon">${icon}</span>`;
+      cell.addEventListener("click", () => {
+        const order = ["", "bath", "shower", "skip"];
+        const next = order[(order.indexOf(status) + 1) % order.length];
+        setDayLog(ds, next);
+        renderAll();
+      });
+      grid.appendChild(cell);
+    }
+  }
+
+  function animateSvg(kind) {
+    const svg = document.getElementById("samuraiSvg");
+    svg.classList.remove("pop", "shake");
+    void svg.offsetWidth;
+    svg.classList.add(kind);
+  }
+
+  function showFeedback(text, color) {
+    const el = document.getElementById("actionFeedback");
+    el.textContent = text;
+    el.style.color = color;
+  }
+
+  function applyAction(type) {
+    const clean = getClean();
+    let next = clean;
+    if (type === "bath") {
+      next = clamp(clean + 25, 0, 100);
+      setDayLog(todayStr(0), "bath");
+      animateSvg("pop");
+      showFeedback("♨️ 湯船でさっぱり！清潔度 +25%", "var(--bath)");
+    } else if (type === "shower") {
+      next = clamp(clean + 15, 0, 100);
+      setDayLog(todayStr(0), "shower");
+      animateSvg("pop");
+      showFeedback("🚿 シャワーでリフレッシュ！清潔度 +15%", "var(--shower)");
+    } else if (type === "skip") {
+      next = clamp(clean - 20, 0, 100);
+      setDayLog(todayStr(0), "skip");
+      animateSvg("shake");
+      showFeedback("💀 風呂キャン記録… 清潔度 -20%", "var(--danger)");
+    }
+    setClean(next);
+    renderAll();
+  }
+
+  function renderAll() {
+    const d = new Date();
+    document.getElementById("todayBadge").textContent = `${d.getMonth() + 1}/${d.getDate()}`;
+    renderCharacter(getClean());
+    renderCalendar();
+  }
+
+  document.getElementById("btnBath").addEventListener("click", () => applyAction("bath"));
+  document.getElementById("btnShower").addEventListener("click", () => applyAction("shower"));
+  document.getElementById("btnSkip").addEventListener("click", () => applyAction("skip"));
+
+  const confirmBar = document.getElementById("confirmBar");
+  document.getElementById("btnResetAsk").addEventListener("click", () => {
+    confirmBar.classList.add("open");
+  });
+  document.getElementById("btnResetCancel").addEventListener("click", () => {
+    confirmBar.classList.remove("open");
+  });
+  document.getElementById("btnResetDo").addEventListener("click", () => {
+    localStorage.removeItem(KEY_CLEAN);
+    for (let i = -60; i <= 0; i++) {
+      localStorage.removeItem(KEY_LOG_PREFIX + todayStr(i));
+    }
+    confirmBar.classList.remove("open");
+    showFeedback("✨ 記録をリセットしました！", "var(--ink-muted)");
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
