@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>石田＆あきこのモグラ叩き 〜白ボスまさお大決戦〜</title>
+<title>なつ番長＆亀田のモグラ叩き 〜白ボス石田大決戦〜</title>
 <style>
 /*
-  1. アーケード・モグラ大決戦（芝生グリーン×フィーバーゴールド×白ボスまさお）
+  1. アーケード・モグラ大決戦（芝生グリーン×フィーバーゴールド×白ボス石田）
   Chosen: 1. アーケード・モグラ大決戦
   Ground: #122017, Surface: #1B2F22
-  Layout: スコア/時間/コンボHUD、白ボスまさおモグラステージ、3x3モグラ穴（杉原/石田/一翔/亀田/なつ番長/ヘルメット河野さん/黄金石田/爆弾）、しずか×あきこ 協力必殺「万枚コンプリ」ボタン。
+  Layout: スコア/時間/コンボHUD（フィーバー時は金色発光）、白ボス石田モグラステージ、3x3モグラ穴（通常ザコ/ヘルメット2回/黄金レア/爆弾）、なつ番長×亀田 協力必殺コンボボタン。
 */
 :root {
   --bg: #122017;
@@ -140,7 +140,7 @@ body.fever .fever-bar {
   display: block;
 }
 
-/* 白ボスまさおステージ */
+/* 白ボス石田ステージ */
 .boss-stage {
   background: linear-gradient(180deg, #273D2F 0%, #1B2F22 100%);
   border: 2px solid rgba(255, 255, 255, 0.22);
@@ -297,7 +297,7 @@ body.fever .board {
   min-height: 60px;
   border: none;
   border-radius: 16px;
-  background: linear-gradient(90deg, #FB7185 0%, #FACC15 50%, #F472B6 100%);
+  background: linear-gradient(90deg, #FB7185 0%, #FACC15 50%, #38BDF8 100%);
   color: #111;
   font-family: inherit;
   font-size: 1rem;
@@ -339,7 +339,7 @@ body.fever .board {
 }
 
 .cutin-banner {
-  background: linear-gradient(90deg, #FB7185, #FACC15, #F472B6);
+  background: linear-gradient(90deg, #FB7185, #FACC15, #38BDF8);
   color: #111;
   padding: 16px 24px;
   width: 100%;
@@ -409,7 +409,7 @@ body.fever .board {
 <body>
 
 <header class="topbar">
-  <h1 class="topbar-title">🔨 石田＆あきこのモグラ叩き</h1>
+  <h1 class="topbar-title">🔨 なつ番長＆亀田のモグラ叩き</h1>
   <span class="best-pill" id="bestPill">最高 0点</span>
 </header>
 
@@ -433,28 +433,21 @@ body.fever .board {
 
   <section class="boss-stage sleeping" id="bossStage">
     <svg class="boss-avatar" viewBox="0 0 80 80" aria-hidden="true">
-      <!-- 純白のラスボスモグラ「まさお」 -->
       <ellipse cx="40" cy="50" rx="28" ry="24" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
-      <!-- オレンジポロ＋青長袖 -->
-      <rect x="20" y="58" width="40" height="14" rx="6" fill="#2A6FBB"/>
-      <rect x="26" y="58" width="28" height="14" fill="#F28C28"/>
-      <!-- まさおのサイド髪＋バーコード -->
-      <rect x="14" y="34" width="6" height="10" rx="2" fill="#444"/>
-      <rect x="60" y="34" width="6" height="10" rx="2" fill="#444"/>
-      <path d="M24 27 Q40 23 56 27" fill="none" stroke="#444" stroke-width="1.6"/>
-      <!-- 王冠 -->
+      <rect x="22" y="58" width="36" height="14" rx="6" fill="#1E293B"/>
+      <rect x="23" y="62" width="34" height="3" fill="#F8FAFC"/>
+      <rect x="25" y="67" width="30" height="2.5" fill="#F8FAFC"/>
+      <path d="M18 38 C18 22 30 16 40 16 C50 16 62 22 62 38 L52 30 L45 36 L38 29 L30 36 L24 30 Z" fill="#332820"/>
       <path d="M26 18 L30 7 L36 14 L40 5 L44 14 L50 7 L54 18 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
-      <!-- まさおのメガネ -->
-      <rect x="23" y="37" width="13" height="9" rx="2" fill="none" stroke="#1E293B" stroke-width="2"/>
-      <rect x="44" y="37" width="13" height="9" rx="2" fill="none" stroke="#1E293B" stroke-width="2"/>
-      <line x1="36" y1="41" x2="44" y2="41" stroke="#1E293B" stroke-width="2"/>
-      <circle cx="30" cy="41.5" r="2.2" fill="#1E293B"/>
-      <circle cx="50" cy="41.5" r="2.2" fill="#1E293B"/>
-      <ellipse cx="40" cy="50" rx="5" ry="3.5" fill="#FB7185"/>
+      <circle cx="31" cy="43" r="2.8" fill="#1E293B"/>
+      <circle cx="49" cy="43" r="2.8" fill="#1E293B"/>
+      <ellipse cx="40" cy="49" rx="5" ry="3.5" fill="#FB7185"/>
+      <line x1="16" y1="48" x2="26" y2="50" stroke="#94A3B8" stroke-width="2"/>
+      <line x1="64" y1="48" x2="54" y2="50" stroke="#94A3B8" stroke-width="2"/>
     </svg>
     <div class="boss-info">
       <div class="boss-name">
-        <span id="bossTitle">👑 白ボスまさおモグラ（待機中）</span>
+        <span id="bossTitle">👑 白ボス石田モグラ（待機中）</span>
         <span id="bossHpText">100%</span>
       </div>
       <div class="hp-track">
@@ -467,34 +460,34 @@ body.fever .board {
   <section class="board" id="board"></section>
 
   <button class="combo-btn" id="comboBtn" type="button" disabled>
-    ⚡ プリティ＆落ち武者フラッシュ（0%）
+    ⚡ 協力必殺：万枚コンプリ（0%）
   </button>
 </main>
 
 <div class="cutin" id="cutin">
-  <div class="cutin-banner">⚡ 石田＆あきこ 協力必殺！！<br>あきちゃんの「プリティフラッシュ」＆石田の「落ち武者フラッシュ」！！</div>
+  <div class="cutin-banner">⚡ なつ番長＆亀田 協力必殺『万枚コンプリ』！！<br>10,000枚オーバーの超連撃！！</div>
 </div>
 
 <div class="overlay" id="overlay">
   <div class="modal">
     <div style="font-size:2.4rem; line-height:1;" id="modalEmoji">🔨</div>
-    <h2 class="modal-title" id="modalTitle">石田＆あきこのモグラ叩き！</h2>
-    <p class="modal-desc" id="modalDesc"><strong>石田＆あきこタッグ</strong>が主役のフル盛りバトル！<br>・杉原・一翔・亀田・しずか・なつ番長がザコで登場！<br>・🪖ヘルメット河野さん＝2回叩いて撃破！<br>・✨黄金しずか＝超レア高得点！ 🔥10コンボで得点2倍！<br>・👑ラスボス「白ボスまさお」を協力必殺でぶっ飛ばせ！</p>
+    <h2 class="modal-title" id="modalTitle">なつ番長＆亀田のモグラ叩き！</h2>
+    <p class="modal-desc" id="modalDesc"><strong>なつ番長＆亀田タッグ</strong>で挑むフル盛りバトル！<br>・🪖ヘルメット河野さん＝2回叩いて撃破！<br>・✨黄金まさお＝超レア高得点！<br>・🔥10コンボでフィーバータイム（得点2倍）！<br>・👑後半登場の「白ボス石田」を連打＆協力必殺で倒せ！</p>
     <button class="primary-btn" id="startBtn" type="button">バトル開始！！</button>
   </div>
 </div>
 
 <script>
 (function () {
-  const KEY_BEST = "mole_shizuka_akiko_best";
+  const KEY_BEST = "mole_natsu_kameda_full_best";
   const ZAKOS = [
-    { name: "杉原", emoji: "👕", pts: 100, hp: 1 },
-    { name: "しずか", emoji: "🧣", pts: 150, hp: 1 },
+    { name: "まさお", emoji: "👓", pts: 100, hp: 1 },
+    { name: "杉原", emoji: "👕", pts: 150, hp: 1 },
     { name: "一翔", emoji: "🧢", pts: 200, hp: 1 },
-    { name: "亀田", emoji: "👓", pts: 280, hp: 1 },
-    { name: "なつ番長", emoji: "🔥", pts: 380, hp: 1 },
+    { name: "しずか", emoji: "🧣", pts: 280, hp: 1 },
+    { name: "あきこ", emoji: "💃", pts: 350, hp: 1 },
     { name: "🪖河野さん", emoji: "🪖", pts: 450, hp: 2, armor: true },
-    { name: "✨黄金しずか", emoji: "✨", pts: 800, hp: 1, gold: true },
+    { name: "✨黄金まさお", emoji: "✨", pts: 800, hp: 1, gold: true },
     { name: "爆弾", emoji: "💣", pts: -250, hp: 1, bomb: true }
   ];
 
@@ -558,10 +551,10 @@ body.fever .board {
     const cBtn = document.getElementById("comboBtn");
     if (gauge >= 100 && running) {
       cBtn.disabled = false;
-      cBtn.textContent = "⚡ プリティ＆落ち武者フラッシュ発動！！";
+      cBtn.textContent = "⚡ 協力必殺「万枚コンプリ」発動！！";
     } else {
       cBtn.disabled = true;
-      cBtn.textContent = `⚡ プリティ＆落ち武者フラッシュ（${Math.floor(gauge)}%）`;
+      cBtn.textContent = `⚡ 協力必殺：万枚コンプリ（${Math.floor(gauge)}%）`;
     }
 
     const st = document.getElementById("bossStage");
@@ -569,15 +562,15 @@ body.fever .board {
     document.getElementById("bossHpText").textContent = `${Math.max(0, bossHp)}%`;
     if (bossDefeated) {
       st.classList.add("sleeping");
-      document.getElementById("bossTitle").textContent = "👑 白ボスまさおモグラ撃破！！";
+      document.getElementById("bossTitle").textContent = "👑 白ボス石田モグラ撃破！！";
       document.getElementById("bossHint").textContent = "撃破ボーナス +3,000点 獲得！！";
     } else if (bossActive) {
       st.classList.remove("sleeping");
-      document.getElementById("bossTitle").textContent = "👑 白ボスまさおモグラ 出現中！！";
-      document.getElementById("bossHint").textContent = "ここを連打＆「Wフラッシュ」で倒せ！！";
+      document.getElementById("bossTitle").textContent = "👑 白ボス石田モグラ 出現中！！";
+      document.getElementById("bossHint").textContent = "ここを連打＆2人の協力必殺コンボで倒せ！！";
     } else {
       st.classList.add("sleeping");
-      document.getElementById("bossTitle").textContent = "👑 白ボスまさおモグラ（待機中）";
+      document.getElementById("bossTitle").textContent = "👑 白ボス石田モグラ（待機中）";
       document.getElementById("bossHint").textContent = "残り25秒で登場！10コンボでフィーバー突入！";
     }
   }
@@ -635,6 +628,7 @@ body.fever .board {
 
     h.hp--;
     if (h.hp > 0) {
+      // ヘルメット割れ演出！
       h.moleEl.querySelector(".mole-emoji").textContent = "☕";
       h.moleEl.querySelector(".mole-name").textContent = "あと1回！";
       playTone(300, 0.06);
@@ -717,8 +711,8 @@ body.fever .board {
     updateHud();
 
     document.getElementById("modalEmoji").textContent = bossDefeated ? "🏆" : "🔨";
-    document.getElementById("modalTitle").textContent = bossDefeated ? "白ボスまさお撃破！！" : "タイムアップ！！";
-    document.getElementById("modalDesc").innerHTML = `石田＆あきこタッグのスコア：<strong>${score.toLocaleString()}点</strong><br>${bossDefeated ? "完全勝利！！ラスボス「白ボスまさお」をぶっ飛ばしたぞ！" : "あと少し！フィーバーと「Wフラッシュ」で白ボスまさおを倒そう！"}`;
+    document.getElementById("modalTitle").textContent = bossDefeated ? "白ボス石田モグラ撃破！！" : "タイムアップ！！";
+    document.getElementById("modalDesc").innerHTML = `なつ番長＆亀田タッグのスコア：<strong>${score.toLocaleString()}点</strong><br>${bossDefeated ? "フル盛りバトル完全制覇！！白ボス石田をぶっ飛ばしたぞ！" : "あと少し！フィーバーと協力必殺で白ボス石田を倒そう！"}`;
     document.getElementById("startBtn").textContent = "もう一回バトル！！";
     document.getElementById("overlay").classList.remove("hidden");
   }

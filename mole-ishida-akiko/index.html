@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>石田＆あきこのモグラ叩き 〜白ボスまさお大決戦〜</title>
+<style>
+/*
+  1. アーケード・モグラ大決戦（芝生グリーン×フィーバーゴールド×白ボスまさお）
+  Chosen: 1. アーケード・モグラ大決戦
+  Ground: #122017, Surface: #1B2F22
+  Layout: スコア/時間/コンボHUD、白ボスまさおモグラステージ、3x3モグラ穴（杉原/石田/一翔/亀田/なつ番長/ヘルメット河野さん/黄金石田/爆弾）、しずか×あきこ 協力必殺「万枚コンプリ」ボタン。
+*/
+:root {
+  --bg: #122017;
+  --surface: #1B2F22;
+  --surface-2: #25402E;
+  --ink: #F8FAFC;
+  --ink-muted: #A7C4B1;
+  --gold: #FACC15;
+  --accent: #FB7185;
+  --cyan: #38BDF8;
+  --border: rgba(255, 255, 255, 0.14);
+  --shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+body {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  transition: background 0.25s ease;
+}
+
+body.fever {
+  background: #2C2108;
+}
+
+.topbar {
+  background: #0B140E;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+  border-bottom: 3px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.best-pill {
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  color: var(--gold);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 8px 10px 0;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+body.fever .hud-box {
+  border-color: var(--gold);
+  background: #3B2D0E;
+}
+
+.hud-label {
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.hud-val {
+  font-size: 1.05rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.fever-bar {
+  display: none;
+  background: linear-gradient(90deg, #F59E0B, #FACC15, #F59E0B);
+  color: #111;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+body.fever .fever-bar {
+  display: block;
+}
+
+/* 白ボスまさおステージ */
+.boss-stage {
+  background: linear-gradient(180deg, #273D2F 0%, #1B2F22 100%);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.06s ease;
+}
+
+.boss-stage.hit {
+  transform: scale(0.97);
+  border-color: var(--gold);
+}
+
+.boss-stage.sleeping {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.boss-avatar {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+}
+
+.boss-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.boss-name {
+  font-size: 0.84rem;
+  font-weight: 900;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.hp-track {
+  width: 100%;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #F8FAFC 0%, #FACC15 100%);
+  transition: width 0.1s ease;
+}
+
+.boss-hint {
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* 3x3 モグラ穴 */
+.board {
+  flex: 1;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 8px;
+  box-shadow: var(--shadow);
+}
+
+body.fever .board {
+  border-color: var(--gold);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
+}
+
+.hole {
+  position: relative;
+  background: #0D1710;
+  border: 2px solid #35543E;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hole:active {
+  transform: scale(0.96);
+}
+
+.mole {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transform: translateY(100%);
+  transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  padding: 4px;
+}
+
+.mole.up {
+  transform: translateY(0%);
+}
+
+.mole-emoji {
+  font-size: 1.95rem;
+  line-height: 1;
+}
+
+.mole-name {
+  font-size: 0.7rem;
+  font-weight: 900;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mole.gold {
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.4), transparent 72%);
+}
+
+.mole.armor {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32), transparent 72%);
+}
+
+.mole.bomb {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.38), transparent 72%);
+}
+
+.mole.whacked {
+  transform: translateY(20%) scale(0.85);
+  opacity: 0.4;
+}
+
+/* タッグ必殺コンボボタン */
+.combo-btn {
+  width: 100%;
+  min-height: 60px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #FB7185 0%, #FACC15 50%, #F472B6 100%);
+  color: #111;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #854D0E;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.combo-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #854D0E;
+}
+
+.combo-btn:disabled {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+
+/* カットイン */
+.cutin {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.cutin.show {
+  opacity: 1;
+}
+
+.cutin-banner {
+  background: linear-gradient(90deg, #FB7185, #FACC15, #F472B6);
+  color: #111;
+  padding: 16px 24px;
+  width: 100%;
+  text-align: center;
+  font-size: 1.18rem;
+  font-weight: 900;
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.8);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 18, 13, 0.85);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 16px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.16rem;
+  font-weight: 900;
+}
+
+.modal-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--gold);
+  color: #111;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="topbar-title">🔨 石田＆あきこのモグラ叩き</h1>
+  <span class="best-pill" id="bestPill">最高 0点</span>
+</header>
+
+<main class="wrap">
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">スコア</div>
+      <div class="hud-val" id="scoreVal">0</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">残り時間</div>
+      <div class="hud-val" id="timeVal">45秒</div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-label">コンボ</div>
+      <div class="hud-val" id="comboVal">0</div>
+    </div>
+  </div>
+
+  <div class="fever-bar" id="feverBar">🔥 フィーバータイム中！！ 得点2倍＆超速出現！！ 🔥</div>
+
+  <section class="boss-stage sleeping" id="bossStage">
+    <svg class="boss-avatar" viewBox="0 0 80 80" aria-hidden="true">
+      <!-- 純白のラスボスモグラ「まさお」 -->
+      <ellipse cx="40" cy="50" rx="28" ry="24" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+      <!-- オレンジポロ＋青長袖 -->
+      <rect x="20" y="58" width="40" height="14" rx="6" fill="#2A6FBB"/>
+      <rect x="26" y="58" width="28" height="14" fill="#F28C28"/>
+      <!-- まさおのサイド髪＋バーコード -->
+      <rect x="14" y="34" width="6" height="10" rx="2" fill="#444"/>
+      <rect x="60" y="34" width="6" height="10" rx="2" fill="#444"/>
+      <path d="M24 27 Q40 23 56 27" fill="none" stroke="#444" stroke-width="1.6"/>
+      <!-- 王冠 -->
+      <path d="M26 18 L30 7 L36 14 L40 5 L44 14 L50 7 L54 18 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+      <!-- まさおのメガネ -->
+      <rect x="23" y="37" width="13" height="9" rx="2" fill="none" stroke="#1E293B" stroke-width="2"/>
+      <rect x="44" y="37" width="13" height="9" rx="2" fill="none" stroke="#1E293B" stroke-width="2"/>
+      <line x1="36" y1="41" x2="44" y2="41" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="30" cy="41.5" r="2.2" fill="#1E293B"/>
+      <circle cx="50" cy="41.5" r="2.2" fill="#1E293B"/>
+      <ellipse cx="40" cy="50" rx="5" ry="3.5" fill="#FB7185"/>
+    </svg>
+    <div class="boss-info">
+      <div class="boss-name">
+        <span id="bossTitle">👑 白ボスまさおモグラ（待機中）</span>
+        <span id="bossHpText">100%</span>
+      </div>
+      <div class="hp-track">
+        <div class="hp-fill" id="bossHpFill"></div>
+      </div>
+      <div class="boss-hint" id="bossHint">残り25秒で登場！10コンボでフィーバー突入！</div>
+    </div>
+  </section>
+
+  <section class="board" id="board"></section>
+
+  <button class="combo-btn" id="comboBtn" type="button" disabled>
+    ⚡ プリティ＆落ち武者フラッシュ（0%）
+  </button>
+</main>
+
+<div class="cutin" id="cutin">
+  <div class="cutin-banner">⚡ 石田＆あきこ 協力必殺！！<br>あきちゃんの「プリティフラッシュ」＆石田の「落ち武者フラッシュ」！！</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div style="font-size:2.4rem; line-height:1;" id="modalEmoji">🔨</div>
+    <h2 class="modal-title" id="modalTitle">石田＆あきこのモグラ叩き！</h2>
+    <p class="modal-desc" id="modalDesc"><strong>石田＆あきこタッグ</strong>が主役のフル盛りバトル！<br>・杉原・一翔・亀田・しずか・なつ番長がザコで登場！<br>・🪖ヘルメット河野さん＝2回叩いて撃破！<br>・✨黄金しずか＝超レア高得点！ 🔥10コンボで得点2倍！<br>・👑ラスボス「白ボスまさお」を協力必殺でぶっ飛ばせ！</p>
+    <button class="primary-btn" id="startBtn" type="button">バトル開始！！</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY_BEST = "mole_shizuka_akiko_best";
+  const ZAKOS = [
+    { name: "杉原", emoji: "👕", pts: 100, hp: 1 },
+    { name: "しずか", emoji: "🧣", pts: 150, hp: 1 },
+    { name: "一翔", emoji: "🧢", pts: 200, hp: 1 },
+    { name: "亀田", emoji: "👓", pts: 280, hp: 1 },
+    { name: "なつ番長", emoji: "🔥", pts: 380, hp: 1 },
+    { name: "🪖河野さん", emoji: "🪖", pts: 450, hp: 2, armor: true },
+    { name: "✨黄金しずか", emoji: "✨", pts: 800, hp: 1, gold: true },
+    { name: "爆弾", emoji: "💣", pts: -250, hp: 1, bomb: true }
+  ];
+
+  const board = document.getElementById("board");
+  const holes = [];
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement("div");
+    h.className = "hole";
+    h.innerHTML = `<div class="mole"><div class="mole-emoji"></div><div class="mole-name"></div></div>`;
+    h.addEventListener("pointerdown", () => whackHole(i));
+    board.appendChild(h);
+    holes.push({ el: h, moleEl: h.querySelector(".mole"), active: false, hp: 0, data: null, timer: null });
+  }
+
+  let running = false;
+  let score = 0;
+  let timeLeft = 45;
+  let combo = 0;
+  let gauge = 0;
+  let feverTimer = 0;
+  let bossActive = false;
+  let bossDefeated = false;
+  let bossHp = 100;
+  let tickInt = null;
+  let spawnInt = null;
+  let audioCtx = null;
+
+  function playTone(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function getBest() {
+    return Number(localStorage.getItem(KEY_BEST) || "0");
+  }
+
+  function setBest(v) {
+    localStorage.setItem(KEY_BEST, String(v));
+  }
+
+  function updateHud() {
+    document.body.classList.toggle("fever", feverTimer > 0);
+    document.getElementById("scoreVal").textContent = score.toLocaleString();
+    document.getElementById("timeVal").textContent = `${timeLeft}秒`;
+    document.getElementById("comboVal").textContent = String(combo);
+    document.getElementById("bestPill").textContent = `最高 ${getBest()}点`;
+
+    const cBtn = document.getElementById("comboBtn");
+    if (gauge >= 100 && running) {
+      cBtn.disabled = false;
+      cBtn.textContent = "⚡ プリティ＆落ち武者フラッシュ発動！！";
+    } else {
+      cBtn.disabled = true;
+      cBtn.textContent = `⚡ プリティ＆落ち武者フラッシュ（${Math.floor(gauge)}%）`;
+    }
+
+    const st = document.getElementById("bossStage");
+    document.getElementById("bossHpFill").style.width = `${Math.max(0, bossHp)}%`;
+    document.getElementById("bossHpText").textContent = `${Math.max(0, bossHp)}%`;
+    if (bossDefeated) {
+      st.classList.add("sleeping");
+      document.getElementById("bossTitle").textContent = "👑 白ボスまさおモグラ撃破！！";
+      document.getElementById("bossHint").textContent = "撃破ボーナス +3,000点 獲得！！";
+    } else if (bossActive) {
+      st.classList.remove("sleeping");
+      document.getElementById("bossTitle").textContent = "👑 白ボスまさおモグラ 出現中！！";
+      document.getElementById("bossHint").textContent = "ここを連打＆「Wフラッシュ」で倒せ！！";
+    } else {
+      st.classList.add("sleeping");
+      document.getElementById("bossTitle").textContent = "👑 白ボスまさおモグラ（待機中）";
+      document.getElementById("bossHint").textContent = "残り25秒で登場！10コンボでフィーバー突入！";
+    }
+  }
+
+  function hideHole(idx) {
+    const h = holes[idx];
+    h.active = false;
+    h.moleEl.classList.remove("up", "bomb", "gold", "armor", "whacked");
+    if (h.timer) { clearTimeout(h.timer); h.timer = null; }
+  }
+
+  function spawnOne() {
+    if (!running) return;
+    const free = holes.map((h, i) => (!h.active ? i : -1)).filter(i => i >= 0);
+    if (free.length === 0) return;
+    const idx = free[Math.floor(Math.random() * free.length)];
+    const h = holes[idx];
+
+    const pool = feverTimer > 0 ? ZAKOS.filter(z => !z.bomb) : ZAKOS;
+    const z = pool[Math.floor(Math.random() * pool.length)];
+
+    h.active = true;
+    h.hp = z.hp;
+    h.data = z;
+    h.moleEl.querySelector(".mole-emoji").textContent = z.emoji;
+    h.moleEl.querySelector(".mole-name").textContent = z.name;
+    h.moleEl.classList.toggle("bomb", !!z.bomb);
+    h.moleEl.classList.toggle("gold", !!z.gold);
+    h.moleEl.classList.toggle("armor", !!z.armor);
+    h.moleEl.classList.remove("whacked");
+    h.moleEl.classList.add("up");
+
+    const stay = z.gold ? 720 : (z.armor ? 1300 : 980);
+    h.timer = setTimeout(() => hideHole(idx), stay);
+  }
+
+  function whackHole(idx) {
+    if (!running) return;
+    const h = holes[idx];
+    if (!h.active || !h.data) return;
+
+    const z = h.data;
+    if (z.bomb) {
+      h.active = false;
+      h.moleEl.classList.add("whacked");
+      if (h.timer) { clearTimeout(h.timer); h.timer = null; }
+      setTimeout(() => hideHole(idx), 130);
+      score = Math.max(0, score + z.pts);
+      combo = 0;
+      feverTimer = 0;
+      playTone(150, 0.22);
+      updateHud();
+      return;
+    }
+
+    h.hp--;
+    if (h.hp > 0) {
+      h.moleEl.querySelector(".mole-emoji").textContent = "☕";
+      h.moleEl.querySelector(".mole-name").textContent = "あと1回！";
+      playTone(300, 0.06);
+      return;
+    }
+
+    h.active = false;
+    h.moleEl.classList.add("whacked");
+    if (h.timer) { clearTimeout(h.timer); h.timer = null; }
+    setTimeout(() => hideHole(idx), 130);
+
+    combo++;
+    if (combo > 0 && combo % 10 === 0) {
+      feverTimer = 5;
+      playTone(900, 0.22);
+    }
+
+    const mult = feverTimer > 0 ? 2 : 1;
+    score += (z.pts + Math.min(200, combo * 15)) * mult;
+    gauge = Math.min(100, gauge + 15);
+    playTone(460 + Math.min(320, combo * 18), 0.08);
+    updateHud();
+  }
+
+  function whackBoss() {
+    if (!running || !bossActive || bossDefeated) return;
+    const st = document.getElementById("bossStage");
+    st.classList.add("hit");
+    setTimeout(() => st.classList.remove("hit"), 70);
+
+    bossHp = Math.max(0, bossHp - 5);
+    score += feverTimer > 0 ? 240 : 120;
+    gauge = Math.min(100, gauge + 5);
+    playTone(340, 0.06);
+
+    if (bossHp <= 0) {
+      bossDefeated = true;
+      score += 3000;
+      playTone(880, 0.28);
+    }
+    updateHud();
+  }
+
+  function triggerCombo() {
+    if (!running || gauge < 100) return;
+    gauge = 0;
+    playTone(760, 0.25);
+
+    const cut = document.getElementById("cutin");
+    cut.classList.add("show");
+    setTimeout(() => cut.classList.remove("show"), 900);
+
+    holes.forEach((h, idx) => {
+      if (h.active && h.data && !h.data.bomb) {
+        score += h.data.pts * 2;
+        combo++;
+        hideHole(idx);
+      }
+    });
+
+    if (bossActive && !bossDefeated) {
+      bossHp = Math.max(0, bossHp - 40);
+      score += 800;
+      if (bossHp <= 0) {
+        bossDefeated = true;
+        score += 3000;
+      }
+    }
+    updateHud();
+  }
+
+  function finishGame() {
+    running = false;
+    feverTimer = 0;
+    clearInterval(tickInt);
+    clearInterval(spawnInt);
+    holes.forEach((_, i) => hideHole(i));
+
+    if (score > getBest()) setBest(score);
+    updateHud();
+
+    document.getElementById("modalEmoji").textContent = bossDefeated ? "🏆" : "🔨";
+    document.getElementById("modalTitle").textContent = bossDefeated ? "白ボスまさお撃破！！" : "タイムアップ！！";
+    document.getElementById("modalDesc").innerHTML = `石田＆あきこタッグのスコア：<strong>${score.toLocaleString()}点</strong><br>${bossDefeated ? "完全勝利！！ラスボス「白ボスまさお」をぶっ飛ばしたぞ！" : "あと少し！フィーバーと「Wフラッシュ」で白ボスまさおを倒そう！"}`;
+    document.getElementById("startBtn").textContent = "もう一回バトル！！";
+    document.getElementById("overlay").classList.remove("hidden");
+  }
+
+  function startGame() {
+    score = 0;
+    timeLeft = 45;
+    combo = 0;
+    gauge = 0;
+    feverTimer = 0;
+    bossActive = false;
+    bossDefeated = false;
+    bossHp = 100;
+    running = true;
+    holes.forEach((_, i) => hideHole(i));
+
+    document.getElementById("overlay").classList.add("hidden");
+    updateHud();
+
+    clearInterval(tickInt);
+    clearInterval(spawnInt);
+    tickInt = setInterval(() => {
+      timeLeft--;
+      if (feverTimer > 0) feverTimer--;
+      if (timeLeft <= 25 && !bossActive) {
+        bossActive = true;
+        playTone(580, 0.18);
+      }
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        finishGame();
+        return;
+      }
+      updateHud();
+    }, 1000);
+
+    spawnInt = setInterval(() => {
+      spawnOne();
+      if (feverTimer > 0) spawnOne();
+    }, 420);
+  }
+
+  document.getElementById("bossStage").addEventListener("pointerdown", whackBoss);
+  document.getElementById("comboBtn").addEventListener("click", triggerCombo);
+  document.getElementById("startBtn").addEventListener("click", startGame);
+
+  updateHud();
+})();
+</script>
+</body>
+</html>
