@@ -6,12 +6,10 @@
 <title>ハチャメチャ大運動会 〜9人ガチ対決スポーツ〜</title>
 <style>
 /*
-  1. 本格スタジアム（9レーン陸上トラック・電光掲示板・集中線＆炎オーラ）
-  2. 町の運動会
-  3. レトロゲーム
-  Chosen: 1. 本格スタジアム（9レーン陸上トラック）
+  1. フルスクリーン級スタジアム（大画面Canvas＋キャラ別必殺技カットイン＋9レーン陸上トラック）
+  Chosen: 1. フルスクリーン級スタジアム
   Ground: Light=#EEF2F6, Dark=#0E1520
-  Layout: 電光掲示板HUD、9レーン・カメラ追従の大型Canvasステージ、100m左右交互連打ボタン／ジャンプ／投擲ボタン。
+  Layout: ヘッダーと電光掲示板をスリム化し、中央のCanvasを可能な限り大きく表示。下部に「ひだり足」「みぎ足」と「⚡必殺技」ボタンを配置。
 */
 :root {
   --bg: #EEF2F6;
@@ -25,7 +23,7 @@
   --good: #259B65;
   --border: rgba(20, 27, 36, 0.12);
   --shadow: 0 8px 24px rgba(20, 27, 36, 0.12);
-  --radius: 20px;
+  --radius: 18px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -61,69 +59,72 @@ html, body {
 }
 
 body {
-  min-height: 100dvh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
 }
 
 .topbar {
   background: var(--stadium);
   color: #FFF;
-  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 4px solid var(--gold);
+  border-bottom: 3px solid var(--gold);
+  flex-shrink: 0;
 }
 
 .topbar-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 900;
 }
 
 .best-pill {
   background: rgba(255,255,255,0.18);
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .wrap {
   width: 100%;
-  max-width: 580px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 10px 12px;
+  padding: 8px 10px 0;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .scoreboard {
   background: #0B121C;
   color: #FFE066;
-  border-radius: 14px;
-  padding: 8px 10px;
+  border-radius: 12px;
+  padding: 6px 8px;
   display: grid;
   grid-template-columns: 1.1fr 1fr 1fr;
-  gap: 6px;
+  gap: 4px;
   text-align: center;
   border: 2px solid #2A3B52;
+  flex-shrink: 0;
 }
 
 .sb-label {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   color: #9FB3C8;
   font-weight: 700;
 }
 
 .sb-val {
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -133,40 +134,92 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 10px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
 }
 
 .event-banner {
   background: var(--surface-2);
-  border-radius: 10px;
-  padding: 7px 12px;
-  font-size: 0.84rem;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
   font-weight: 800;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .canvas-wrap {
   width: 100%;
-  border-radius: 14px;
+  flex: 1;
+  min-height: 240px;
+  border-radius: 12px;
   overflow: hidden;
   border: 2px solid var(--border);
   background: #7CC6FE;
+  position: relative;
 }
 
 canvas {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 6 / 5;
+  height: 100%;
+}
+
+/* 必殺技カットインバナー */
+.cutin {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 14, 24, 0.72);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #FFF;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.cutin.show {
+  display: flex;
+  animation: cutinAnim 0.9s ease forwards;
+}
+
+@keyframes cutinAnim {
+  0% { opacity: 0; transform: scale(1.12); }
+  20% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); }
+}
+
+.cutin-who {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #FFD147;
+}
+
+.cutin-skill {
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+}
+
+/* 操作エリア */
+.controls-area {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 .controls-dual {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 
 .controls-dual.single {
@@ -175,27 +228,27 @@ canvas {
 
 .action-btn {
   width: 100%;
-  min-height: 68px;
+  min-height: 60px;
   border: none;
-  border-radius: 16px;
+  border-radius: 14px;
   background: linear-gradient(180deg, #FF7043 0%, #D84315 100%);
   color: #FFF;
   font-family: inherit;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 900;
-  box-shadow: 0 5px 0 #9A2B0B;
+  box-shadow: 0 4px 0 #9A2B0B;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
+  transition: transform 0.05s ease;
 }
 
 .action-btn.blue {
   background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
-  box-shadow: 0 5px 0 #1E3A8A;
+  box-shadow: 0 4px 0 #1E3A8A;
 }
 
 .action-btn:active:not(:disabled) {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow: 0 1px 0 #444;
 }
 
@@ -205,6 +258,37 @@ canvas {
   box-shadow: none;
 }
 
+.skill-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #F59E0B, #EF4444);
+  color: #FFF;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #991B1B;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.skill-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #991B1B;
+}
+
+.skill-btn:disabled {
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  box-shadow: none;
+}
+
+/* モーダル */
 .overlay {
   position: fixed;
   inset: 0;
@@ -213,7 +297,7 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14px;
   z-index: 20;
 }
 
@@ -224,28 +308,28 @@ canvas {
 .modal {
   width: 100%;
   max-width: 440px;
-  max-height: 90dvh;
+  max-height: 92dvh;
   overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 22px;
-  padding: 18px 16px;
+  padding: 16px 14px;
   text-align: center;
   box-shadow: 0 18px 40px rgba(0,0,0,0.45);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .modal-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 900;
 }
 
 .modal-desc {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: var(--ink-muted);
 }
 
@@ -289,13 +373,13 @@ canvas {
 
 .primary-btn {
   width: 100%;
-  min-height: 52px;
+  min-height: 50px;
   border: none;
   border-radius: 14px;
   background: var(--stadium);
   color: #FFF;
   font-family: inherit;
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 900;
   cursor: pointer;
 }
@@ -348,21 +432,28 @@ canvas {
   <section class="stage-card">
     <div class="event-banner" id="eventBanner">9人から選手を選んでスタート！</div>
     <div class="canvas-wrap">
-      <canvas id="gameCanvas" width="480" height="400"></canvas>
+      <canvas id="gameCanvas" width="480" height="440"></canvas>
+      <div class="cutin" id="cutin">
+        <div class="cutin-who" id="cutinWho">まさおの必殺技！</div>
+        <div class="cutin-skill" id="cutinSkill">☀️ 頭ピカーン・フラッシュ！</div>
+      </div>
     </div>
   </section>
 
-  <div class="controls-dual" id="controlsWrap">
-    <button class="action-btn" id="btnLeft" type="button" disabled>🦶 ひだり足</button>
-    <button class="action-btn blue" id="btnRight" type="button" disabled>🦶 みぎ足</button>
+  <div class="controls-area">
+    <button class="skill-btn" id="skillBtn" type="button" disabled>⚡ 必殺技を発動！</button>
+    <div class="controls-dual" id="controlsWrap">
+      <button class="action-btn" id="btnLeft" type="button" disabled>🦶 ひだり足</button>
+      <button class="action-btn blue" id="btnRight" type="button" disabled>🦶 みぎ足</button>
+    </div>
   </div>
 </main>
 
 <div class="overlay" id="overlay">
   <div class="modal">
-    <div style="font-size:2.2rem; line-height:1;" id="modalEmoji">🏅</div>
+    <div style="font-size:2.1rem; line-height:1;" id="modalEmoji">🏅</div>
     <h2 class="modal-title" id="modalTitle">ハチャメチャ大運動会 開幕！</h2>
-    <p class="modal-desc" id="modalDesc">9人全員で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！</p>
+    <p class="modal-desc" id="modalDesc">9人全員で競う3種目ガチ対決！キャラ固有の「⚡必殺技」を使って金メダルを目指そう！</p>
 
     <div class="char-grid" id="charGrid">
       <button class="char-btn selected" data-char="masao" type="button">
@@ -423,19 +514,19 @@ canvas {
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const W = 480;
-  const H = 400;
+  const H = 440;
 
   const CHAR_IDS = ["masao", "sugihara", "ishida", "kazuto", "kono", "shizuka", "akiko", "kameda", "natsu"];
   const CHARS = {
-    masao: { name: "まさお", baseSpd: 7.7 },
-    sugihara: { name: "杉原", baseSpd: 8.1 },
-    ishida: { name: "石田", baseSpd: 7.9 },
-    kazuto: { name: "一翔", baseSpd: 8.4 },
-    kono: { name: "河野さん", baseSpd: 7.5 },
-    shizuka: { name: "しずか", baseSpd: 8.3 },
-    akiko: { name: "あきこ", baseSpd: 8.2 },
-    kameda: { name: "亀田", baseSpd: 8.0 },
-    natsu: { name: "なつ番長", baseSpd: 8.5 }
+    masao: { name: "まさお", baseSpd: 7.7, skill: "☀️ 頭ピカーン・フラッシュ！", effect: "slow_rivals" },
+    sugihara: { name: "杉原", baseSpd: 8.1, skill: "🔥 ツッコミ・ロケット！", effect: "mega_boost" },
+    ishida: { name: "石田", baseSpd: 7.9, skill: "🌀 大ちゃんゾーン突入！", effect: "mega_boost" },
+    kazuto: { name: "一翔", baseSpd: 8.4, skill: "💨 さわやかトルネード！", effect: "mega_boost" },
+    kono: { name: "河野さん", baseSpd: 7.5, skill: "☕ 俺の世界・無敵バリア！", effect: "invincible" },
+    shizuka: { name: "しずか", baseSpd: 8.3, skill: "❄️ スノー・スマイル加速！", effect: "mega_boost" },
+    akiko: { name: "あきこ", baseSpd: 8.2, skill: "🌹 勝利のウインク！", effect: "slow_rivals" },
+    kameda: { name: "亀田", baseSpd: 8.0, skill: "👓 精密データ最速走法！", effect: "mega_boost" },
+    natsu: { name: "なつ番長", baseSpd: 8.5, skill: "⚡ 番長サンダー！！", effect: "slow_rivals" }
   };
 
   let playerId = "masao";
@@ -444,6 +535,9 @@ canvas {
   let eventResults = [];
   let running = false;
   let lastFoot = "";
+  let skillUsed = false;
+  let skillTimer = 0;
+  let rivalSlowTimer = 0;
   let audioCtx = null;
 
   let runners = [];
@@ -452,7 +546,7 @@ canvas {
   let shotPower = 0;
   let shotDir = 1;
   let shotPhase = "aim";
-  let shotBall = { x: 80, y: 280, vx: 0, vy: 0 };
+  let shotBall = { x: 80, y: 310, vx: 0, vy: 0 };
   let shotDist = 0;
   let particles = [];
 
@@ -495,7 +589,6 @@ canvas {
     }
   }
 
-  // 9キャラの描き分け
   function drawChar(id, x, y, phase, scale, isMe, onFire, stunned) {
     ctx.save();
     ctx.translate(x, y);
@@ -504,9 +597,9 @@ canvas {
     if (stunned) ctx.rotate(-0.45);
 
     if (onFire) {
-      ctx.fillStyle = "rgba(255, 110, 30, 0.42)";
+      ctx.fillStyle = "rgba(255, 110, 30, 0.45)";
       ctx.beginPath();
-      ctx.ellipse(-6, -2, 20, 24, 0, 0, Math.PI * 2);
+      ctx.ellipse(-6, -2, 22, 26, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -520,7 +613,6 @@ canvas {
       ctx.fill();
     }
 
-    // 足
     const swing = Math.sin(phase) * 9;
     ctx.strokeStyle = "#1E293B";
     ctx.lineWidth = 4;
@@ -530,7 +622,6 @@ canvas {
     ctx.moveTo(3, 10); ctx.lineTo(3 + swing, 22);
     ctx.stroke();
 
-    // 服装
     if (id === "masao") {
       ctx.fillStyle = "#2A6FBB"; ctx.fillRect(-10, -4, 20, 15);
       ctx.fillStyle = "#F28C28"; ctx.fillRect(-8, -4, 16, 14);
@@ -551,30 +642,25 @@ canvas {
       ctx.fillStyle = "#D9C3A3"; ctx.fillRect(-8, -5, 16, 4);
       ctx.fillStyle = "#6B7280"; ctx.fillRect(-10, 7, 20, 5);
     } else if (id === "akiko") {
-      // あきこ：赤いトップス＋千鳥格子ミニスカ
       ctx.fillStyle = "#D93848"; ctx.fillRect(-9, -4, 18, 11);
       ctx.fillStyle = "#222"; ctx.fillRect(-10, 7, 20, 5);
       ctx.fillStyle = "#EEE"; ctx.fillRect(-6, 7, 4, 5); ctx.fillRect(2, 7, 4, 5);
     } else if (id === "kameda") {
-      // 亀田：細身の黒/紺スタイル
       ctx.fillStyle = "#334155"; ctx.fillRect(-7, -4, 14, 15);
       ctx.fillStyle = "#FFF"; ctx.fillRect(-2, -4, 4, 15);
     } else {
-      // なつ番長：小柄で派手＆へそ出し＋キラキラへそピ
       ctx.fillStyle = "#FF3E8A"; ctx.fillRect(-8, -3, 16, 7);
-      ctx.fillStyle = "#FAD2B4"; ctx.fillRect(-6, 4, 12, 5); // おへそ出し
-      ctx.fillStyle = "#FFD147"; ctx.beginPath(); ctx.arc(0, 6.5, 1.5, 0, Math.PI * 2); ctx.fill(); // へそピ！
+      ctx.fillStyle = "#FAD2B4"; ctx.fillRect(-6, 4, 12, 5);
+      ctx.fillStyle = "#FFD147"; ctx.beginPath(); ctx.arc(0, 6.5, 1.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#1E293B"; ctx.fillRect(-9, 9, 18, 4);
     }
 
-    // 頭
     const headR = id === "natsu" ? 10 : 11;
     ctx.fillStyle = "#FAD2B4";
     ctx.beginPath();
     ctx.arc(0, -15, headR, 0, Math.PI * 2);
     ctx.fill();
 
-    // 髪型・メガネ・ピアス
     if (id === "masao") {
       ctx.fillStyle = "#444"; ctx.fillRect(-11, -20, 4, 6); ctx.fillRect(7, -20, 4, 6);
       ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2;
@@ -583,7 +669,7 @@ canvas {
       ctx.strokeRect(-7, -17, 6, 4); ctx.strokeRect(1, -17, 6, 4);
       if (onFire) {
         ctx.fillStyle = "#FFF59D";
-        ctx.beginPath(); ctx.arc(0, -27, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -27, 5, 0, Math.PI * 2); ctx.fill();
       }
     } else if (id === "sugihara") {
       ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(0, -19, 10, Math.PI, 0); ctx.fill();
@@ -605,18 +691,15 @@ canvas {
       ctx.beginPath(); ctx.arc(0, -17, 12, Math.PI, 0); ctx.fill();
       ctx.fillRect(-12, -17, 4, 18); ctx.fillRect(8, -17, 4, 18);
     } else if (id === "akiko") {
-      // 明るい茶髪ロング
       ctx.fillStyle = "#A06235";
       ctx.beginPath(); ctx.arc(0, -17, 12, Math.PI, 0); ctx.fill();
       ctx.fillRect(-12, -17, 4, 18); ctx.fillRect(8, -17, 4, 18);
     } else if (id === "kameda") {
-      // 若め細身メガネ
       ctx.fillStyle = "#1E293B";
       ctx.beginPath(); ctx.arc(0, -19, 10.5, Math.PI, 0); ctx.fill();
       ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5;
       ctx.strokeRect(-7, -17, 6, 4); ctx.strokeRect(1, -17, 6, 4);
     } else {
-      // なつ番長：派手め金〜ピンク系ツイン＋ピアス
       ctx.fillStyle = "#F4B400";
       ctx.beginPath(); ctx.arc(0, -17, 10.5, Math.PI, 0); ctx.fill();
       ctx.fillRect(-13, -18, 4, 14); ctx.fillRect(9, -18, 4, 14);
@@ -624,7 +707,6 @@ canvas {
       ctx.beginPath(); ctx.arc(-11, -12, 2, 0, Math.PI * 2); ctx.arc(11, -12, 2, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 目
     ctx.fillStyle = "#111";
     ctx.beginPath();
     ctx.arc(-4, -15, 1.5, 0, Math.PI * 2);
@@ -651,6 +733,39 @@ canvas {
       btnL.textContent = mode === "jump" ? "🦘 ジャンプ！！" : "💥 パワー決定・投げる！";
       btnL.disabled = false;
     }
+
+    const sBtn = document.getElementById("skillBtn");
+    skillUsed = false;
+    skillTimer = 0;
+    rivalSlowTimer = 0;
+    sBtn.disabled = false;
+    sBtn.textContent = `⚡ 必殺技：${CHARS[playerId].skill}`;
+  }
+
+  function triggerSkill() {
+    if (!running || skillUsed) return;
+    skillUsed = true;
+    const sBtn = document.getElementById("skillBtn");
+    sBtn.disabled = true;
+    sBtn.textContent = "⚡ 必殺技 発動済み！";
+
+    const c = CHARS[playerId];
+    document.getElementById("cutinWho").textContent = `${c.name}の必殺技！！`;
+    document.getElementById("cutinSkill").textContent = c.skill;
+    const cutin = document.getElementById("cutin");
+    cutin.classList.remove("show");
+    void cutin.offsetWidth;
+    cutin.classList.add("show");
+
+    playTone(880, 0.25);
+    skillTimer = 3.0;
+    if (c.effect === "slow_rivals") rivalSlowTimer = 3.0;
+    if (eventIdx === 0 && runners[0]) {
+      runners[0].speed = 16.5;
+    }
+    if (eventIdx === 2 && shotPhase === "aim") {
+      shotPower = 100;
+    }
   }
 
   function initEvent(idx) {
@@ -664,14 +779,14 @@ canvas {
 
     if (idx === 0) {
       document.getElementById("sbEvent").textContent = "1/3 100m走";
-      document.getElementById("eventBanner").textContent = "🔥 ひだり足・みぎ足を交互に連打！（9人一斉スタート）";
+      document.getElementById("eventBanner").textContent = "🔥 交互連打＋⚡必殺技で9人一斉ダッシュ！";
       setupButtons("dual");
       runners = order.map((id, lane) => ({
         id, lane, dist: 0, speed: 0, phase: 0, finished: false, time: 0
       }));
     } else if (idx === 1) {
       document.getElementById("sbEvent").textContent = "2/3 ハードル";
-      document.getElementById("eventBanner").textContent = "🦘 ハードルをタイミングよくジャンプ！";
+      document.getElementById("eventBanner").textContent = "🦘 タイミングよく跳べ！⚡必殺技で無敵＆爆速！";
       setupButtons("jump");
       hurdles = [22, 42, 62, 82];
       runners = order.map((id, lane) => ({
@@ -679,12 +794,12 @@ canvas {
       }));
     } else {
       document.getElementById("sbEvent").textContent = "3/3 砲丸投げ";
-      document.getElementById("eventBanner").textContent = "💪 満タン近くでタップ！8人の記録を超えろ！";
+      document.getElementById("eventBanner").textContent = "💪 ⚡必殺技なら100%超特大投げが確定！";
       setupButtons("shot");
       shotPower = 12;
       shotDir = 1;
       shotPhase = "aim";
-      shotBall = { x: 85, y: 280, vx: 0, vy: 0 };
+      shotBall = { x: 85, y: 310, vx: 0, vy: 0 };
       shotDist = 0;
     }
     updateScoreboard();
@@ -706,7 +821,7 @@ canvas {
       const p = runners[0];
       const bonus = lastFoot && lastFoot !== side ? 2.8 : 1.5;
       lastFoot = side;
-      p.speed = Math.min(15.5, p.speed + bonus);
+      p.speed = Math.min(16.5, p.speed + bonus);
       playTone(side === "L" ? 420 : 520, 0.04);
       if (p.speed > 11) spawnDust(90, 144, "#FFE066", 2);
     } else if (eventIdx === 1) {
@@ -718,7 +833,9 @@ canvas {
     } else if (eventIdx === 2 && shotPhase === "aim") {
       shotPhase = "fly";
       document.getElementById("btnLeft").disabled = true;
-      const pwr = shotPower / 100;
+      document.getElementById("skillBtn").disabled = true;
+      const bonus = skillTimer > 0 ? 1.2 : 1.0;
+      const pwr = (shotPower / 100) * bonus;
       shotBall.vx = 4.5 + pwr * 10.5;
       shotBall.vy = -(5.5 + pwr * 9.0);
       playTone(300 + pwr * 420, 0.16);
@@ -729,6 +846,7 @@ canvas {
     running = false;
     document.getElementById("btnLeft").disabled = true;
     document.getElementById("btnRight").disabled = true;
+    document.getElementById("skillBtn").disabled = true;
 
     const ptsTable = [100, 85, 70, 58, 46, 35, 25, 16, 8];
     for (const id of CHAR_IDS) {
@@ -781,7 +899,7 @@ canvas {
         btn.onclick = () => {
           document.getElementById("modalEmoji").textContent = "🏅";
           document.getElementById("modalTitle").textContent = "ハチャメチャ大運動会 開幕！";
-          document.getElementById("modalDesc").textContent = "9人全員で競う3種目ガチ対決！好きな選手を選んで金メダルを目指そう！";
+          document.getElementById("modalDesc").textContent = "9人全員で競う3種目ガチ対決！キャラ固有の「⚡必殺技」を使って金メダルを目指そう！";
           document.getElementById("charGrid").style.display = "grid";
           list.style.display = "none";
           btn.textContent = "第1競技：100m走 スタート！";
@@ -796,13 +914,17 @@ canvas {
     if (!running) return;
     const dt = 1 / 60;
     elapsed += dt;
+    if (skillTimer > 0) skillTimer = Math.max(0, skillTimer - dt);
+    if (rivalSlowTimer > 0) rivalSlowTimer = Math.max(0, rivalSlowTimer - dt);
+
+    const rivalFactor = rivalSlowTimer > 0 ? 0.55 : 1.0;
 
     if (eventIdx === 0) {
       const p = runners[0];
-      p.speed = Math.max(0, p.speed - 0.14);
+      p.speed = Math.max(skillTimer > 0 ? 12.5 : 0, p.speed - 0.14);
       for (let i = 1; i < runners.length; i++) {
         const cpu = runners[i];
-        cpu.speed = CHARS[cpu.id].baseSpd + Math.sin(elapsed * 2.5 + i) * 1.1;
+        cpu.speed = (CHARS[cpu.id].baseSpd + Math.sin(elapsed * 2.5 + i) * 1.1) * rivalFactor;
       }
       for (const r of runners) {
         if (!r.finished) {
@@ -826,7 +948,7 @@ canvas {
       if (p.stun > 0) {
         p.stun -= dt;
       } else {
-        const spd = p.boost > 0 ? 12.2 : 9.6;
+        const spd = skillTimer > 0 ? 14.0 : (p.boost > 0 ? 12.2 : 9.6);
         if (p.boost > 0) p.boost -= dt;
         p.dist += spd * dt;
         p.phase += 0.36;
@@ -838,7 +960,7 @@ canvas {
       }
       for (const hx of hurdles) {
         const diff = Math.abs(p.dist - hx);
-        if (diff < 1.2 && p.yOffset > -14 && p.stun <= 0) {
+        if (diff < 1.2 && p.yOffset > -14 && p.stun <= 0 && skillTimer <= 0) {
           p.stun = 0.55;
           p.dist += 1.5;
           spawnDust(100, 144, "#FFF", 8);
@@ -849,7 +971,7 @@ canvas {
       }
       for (let i = 1; i < runners.length; i++) {
         const cpu = runners[i];
-        cpu.dist += (CHARS[cpu.id].baseSpd + 0.7) * dt;
+        cpu.dist += (CHARS[cpu.id].baseSpd + 0.7) * rivalFactor * dt;
         cpu.phase += 0.32;
       }
       if (p.dist >= 100) {
@@ -868,10 +990,10 @@ canvas {
         shotBall.y += shotBall.vy;
         shotBall.vy += 0.35;
         shotDist = Math.max(0, (shotBall.x - 85) * 0.068);
-        if (shotBall.y >= 320) {
-          shotBall.y = 320;
+        if (shotBall.y >= 355) {
+          shotBall.y = 355;
           shotPhase = "landed";
-          spawnDust(shotBall.x, 320, "#E2C799", 14);
+          spawnDust(shotBall.x, 355, "#E2C799", 14);
           playTone(200, 0.18);
           const distMap = { [playerId]: shotDist };
           for (const id of CHAR_IDS) {
@@ -897,41 +1019,43 @@ canvas {
 
   function draw() {
     ctx.fillStyle = "#7CC6FE";
-    ctx.fillRect(0, 0, W, 92);
+    ctx.fillRect(0, 0, W, 86);
     ctx.fillStyle = "#3E8E41";
-    ctx.fillRect(0, 92, W, 38);
+    ctx.fillRect(0, 86, W, 34);
     for (let i = 10; i < W; i += 20) {
       ctx.fillStyle = i % 40 === 10 ? "#FFD166" : "#EF476F";
-      ctx.beginPath(); ctx.arc(i, 82 + (i % 3) * 4, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(i, 76 + (i % 3) * 4, 3.5, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 9レーン赤茶トラック (130..400 => 270px / 9 = 30px)
+    // 9レーン (120..440 => 320px / 9 = 35.5px)
+    const laneH = (H - 120) / 9;
     ctx.fillStyle = "#C85A3B";
-    ctx.fillRect(0, 130, W, H - 130);
+    ctx.fillRect(0, 120, W, H - 120);
     ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.lineWidth = 1.2;
     for (let i = 1; i <= 8; i++) {
-      const ly = 130 + i * 30;
+      const ly = 120 + i * laneH;
       ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
     }
 
     if (eventIdx === 0) {
       const p = runners[0];
-      if (p && p.speed > 11.5) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-        ctx.lineWidth = 2;
+      if (p && (p.speed > 11.5 || skillTimer > 0)) {
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.lineWidth = 2.5;
         for (let i = 0; i < 9; i++) {
-          const ly = 140 + i * 30;
-          ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(75 + (i % 3) * 30, ly); ctx.stroke();
+          const ly = 135 + i * laneH;
+          ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(85 + (i % 3) * 35, ly); ctx.stroke();
         }
       }
       const goalX = 435;
       ctx.fillStyle = "#FFF";
-      ctx.fillRect(goalX, 130, 5, H - 130);
+      ctx.fillRect(goalX, 120, 5, H - 120);
       for (const r of runners) {
         const rx = 38 + (r.dist / 100) * (goalX - 38);
-        const ry = 144 + r.lane * 30;
-        drawChar(r.id, rx, ry, r.phase, 0.68, r.id === playerId, r.speed > 11.5, false);
+        const ry = 136 + r.lane * laneH;
+        const fire = (r.id === playerId && skillTimer > 0) || r.speed > 11.5;
+        drawChar(r.id, rx, ry, r.phase, 0.78, r.id === playerId, fire, false);
       }
     } else if (eventIdx === 1) {
       const p = runners[0];
@@ -942,35 +1066,36 @@ canvas {
         if (sx > -20 && sx < W + 20) {
           ctx.strokeStyle = "#FFF";
           ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(sx, 134); ctx.lineTo(sx, H - 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, 124); ctx.lineTo(sx, H - 6); ctx.stroke();
         }
       }
       for (let i = 0; i < runners.length; i++) {
         const r = runners[i];
         const sx = i === 0 ? 95 : 95 + (r.dist - baseDist) * 14;
         if (sx > -30 && sx < W + 30) {
-          const ry = 144 + r.lane * 30 + (i === 0 ? r.yOffset : 0);
-          drawChar(r.id, sx, ry, r.phase, 0.68, i === 0, r.boost > 0, r.stun > 0);
+          const ry = 136 + r.lane * laneH + (i === 0 ? r.yOffset : 0);
+          const fire = (i === 0 && skillTimer > 0) || r.boost > 0;
+          drawChar(r.id, sx, ry, r.phase, 0.78, i === 0, fire, r.stun > 0);
         }
       }
     } else if (eventIdx === 2) {
       const camOffset = Math.max(0, shotBall.x - 240);
       ctx.save();
       ctx.translate(-camOffset, 0);
-      drawChar(playerId, 70, 295, 0, 1.15, true, shotPhase === "fly", false);
+      drawChar(playerId, 70, 330, 0, 1.25, true, shotPhase === "fly" || skillTimer > 0, false);
       ctx.strokeStyle = "#FFF"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(72, 321, 26, 7, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(72, 356, 28, 8, 0, 0, Math.PI * 2); ctx.stroke();
 
-      for (let m = 5; m <= 25; m += 5) {
+      for (let m = 5; m <= 30; m += 5) {
         const mx = 85 + m / 0.068;
         ctx.strokeStyle = "rgba(255,255,255,0.5)";
-        ctx.beginPath(); ctx.moveTo(mx, 285); ctx.lineTo(mx, 345); ctx.stroke();
-        ctx.fillStyle = "#FFF"; ctx.font = "bold 11px sans-serif";
-        ctx.fillText(`${m}m`, mx - 10, 360);
+        ctx.beginPath(); ctx.moveTo(mx, 315); ctx.lineTo(mx, 385); ctx.stroke();
+        ctx.fillStyle = "#FFF"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`${m}m`, mx - 10, 400);
       }
 
       ctx.fillStyle = "#2D3748";
-      ctx.beginPath(); ctx.arc(shotBall.x, shotBall.y, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(shotBall.x, shotBall.y, 9, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       if (shotPhase === "aim") {
@@ -1012,6 +1137,7 @@ canvas {
   });
 
   document.getElementById("modalBtn").onclick = startTournament;
+  document.getElementById("skillBtn").addEventListener("click", triggerSkill);
   document.getElementById("btnLeft").addEventListener("click", () => onTapFoot("L"));
   document.getElementById("btnRight").addEventListener("click", () => onTapFoot("R"));
 
