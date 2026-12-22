@@ -395,9 +395,10 @@
       $('statusMsg').textContent = 'この画面ではマイクが使えません。Chrome/Safariで開くか「お試し」を使ってね';
       return;
     }
+    $('statusMsg').textContent = 'マイクの許可を確認中…';
     let stream, ctx;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { $('statusMsg').textContent = 'マイク許可がオフみたいです。許可するか「お試し」でひいてね'; return; }
+    catch { $('statusMsg').textContent = 'マイク許可がオフみたいです。右上の「⋮」→「Chromeで開く」か「お試し」でひいてね'; return; }
 
     recording = true;
     $('micBtn').classList.add('recording');
@@ -406,9 +407,13 @@
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(()=>{});
+      }
       const src = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.5;
       src.connect(analyser);
 
       const timeBuf = new Uint8Array(analyser.fftSize);
@@ -418,7 +423,7 @@
       const DURATION = 2800;
 
       await new Promise(resolve => {
-        function tick() {
+        const timer = setInterval(() => {
           const el = performance.now() - start;
           const rem = Math.max(0, Math.ceil((DURATION - el) / 1000));
           $('micLabel').innerHTML = `受け取り中…<br>${rem}秒`;
@@ -440,17 +445,28 @@
           rmsArr.push(rms);
           tsArr.push(el);
 
+          if (rms > 0.015) {
+            $('statusMsg').textContent = '声をちゃんと受け取っています…';
+          }
+
           bars.forEach((b, i) => {
-            const h = Math.max(5, Math.min(24, 5 + rms * 210 * (0.65 + 0.35 * Math.sin(el / 80 + i))));
+            const h = Math.max(5, Math.min(24, 5 + rms * 240 * (0.65 + 0.35 * Math.sin(el / 80 + i))));
             b.style.height = h + 'px';
-            b.style.background = rms > 0.03 ? '#6d28d9' : '#fdba74';
+            b.style.background = rms > 0.025 ? '#6d28d9' : '#fdba74';
           });
 
-          if (el >= DURATION) resolve();
-          else requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+          if (el >= DURATION) {
+            clearInterval(timer);
+            resolve();
+          }
+        }, 60);
       });
+
+      const peakRms = rmsArr.length ? Math.max(...rmsArr) : 0;
+      if (peakRms < 0.008) {
+        $('statusMsg').textContent = 'マイクの音がほとんど届いていません。右上の「⋮」→「Chromeで開く」で試すか、もう少し大きめに「おはよう」と言ってみてね！';
+        return;
+      }
 
       const thresh = 0.022;
       const firstIdx = rmsArr.findIndex(v => v > thresh);
@@ -479,6 +495,8 @@
       const key = pickArchetype(energy, core, natural, tension, delayMs, tailDrop, tremor);
       $('statusMsg').textContent = '今日のフル鑑定が届きました';
       showReading(key, false);
+    } catch (err) {
+      $('statusMsg').textContent = 'マイク処理で止まりました（「⋮」→「Chromeで開く」か「お試し」で試してね）';
     } finally {
       if (stream) stream.getTracks().forEach(t => t.stop());
       if (ctx && ctx.close) ctx.close().catch(()=>{});
