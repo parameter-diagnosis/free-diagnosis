@@ -3,54 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>おはよう声うらない</title>
+<title>おはよう声うらない｜深層ボイス心理診断</title>
 <style>
   :root {
     --bg1: #fff7ed;
-    --bg2: #fef3c7;
     --card: #ffffff;
-    --ink: #431407;
-    --sub: #7c2d12;
+    --ink: #2c1306;
+    --sub: #6b270b;
     --muted: #9a3412;
-    --accent: #f97316;
-    --accent-dark: #c2410c;
-    --gold: #eab308;
+    --accent: #ea580c;
+    --accent2: #7c3aed;
     --line: #fed7aa;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
-    background: linear-gradient(180deg, #ffedd5 0%, #fef9c3 55%, #fff7ed 100%);
+    background: linear-gradient(180deg, #ffedd5 0%, #f5f3ff 52%, #fff7ed 100%);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
     min-height: 100vh;
   }
-  .wrap { max-width: 440px; margin: 0 auto; padding: 18px 14px 44px; }
-  .header { text-align: center; margin-bottom: 16px; }
-  .sun { font-size: 46px; line-height: 1; margin-bottom: 6px; }
-  h1 { font-size: 24px; font-weight: 900; margin: 0; color: #7c2d12; letter-spacing: 0.5px; }
-  .lead { font-size: 13px; color: #9a3412; margin: 6px 0 0; line-height: 1.5; font-weight: 600; }
+  .wrap { max-width: 440px; margin: 0 auto; padding: 18px 14px 48px; }
+  .header { text-align: center; margin-bottom: 14px; }
+  .sun { font-size: 42px; line-height: 1; margin-bottom: 4px; }
+  h1 { font-size: 22px; font-weight: 900; margin: 0; color: #3b1708; letter-spacing: 0.4px; }
+  .lead { font-size: 12.5px; color: #6b270b; margin: 6px 0 0; line-height: 1.55; font-weight: 600; }
 
   .card {
     background: var(--card);
     border: 2px solid var(--line);
     border-radius: 22px;
-    padding: 18px 16px;
-    box-shadow: 0 10px 26px rgba(249,115,22,0.12);
+    padding: 16px 15px;
+    box-shadow: 0 10px 26px rgba(124,58,237,0.08);
     margin-bottom: 14px;
   }
 
-  .mic-area { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0; }
+  .mic-area { display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 6px 0; }
   .mic-btn {
-    width: 148px; height: 148px; border-radius: 999px; border: 4px solid #fff;
-    background: radial-gradient(circle at 35% 30%, #fb923c, #ea580c);
-    color: #fff; font-size: 16px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 10px 28px rgba(234,88,12,0.42), 0 0 0 0 rgba(249,115,22,0.5);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    width: 146px; height: 146px; border-radius: 999px; border: 4px solid #fff;
+    background: radial-gradient(circle at 35% 30%, #fb923c, #ea580c 60%, #7c3aed);
+    color: #fff; font-size: 15px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 28px rgba(124,58,237,0.32);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
     transition: transform 0.12s ease;
   }
   .mic-btn:active { transform: scale(0.95); }
-  .mic-btn .ico { font-size: 40px; line-height: 1; }
+  .mic-btn .ico { font-size: 38px; line-height: 1; }
   .mic-btn.recording {
     background: radial-gradient(circle at 35% 30%, #f87171, #dc2626);
     animation: pulse 1.05s infinite;
@@ -60,117 +58,166 @@
     70% { box-shadow: 0 10px 28px rgba(220,38,38,0.45), 0 0 0 22px rgba(220,38,38,0); }
     100% { box-shadow: 0 10px 28px rgba(220,38,38,0.45), 0 0 0 0 rgba(220,38,38,0); }
   }
-  .wave-bar-wrap {
-    width: 100%; height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px;
-  }
-  .wave-bar {
-    width: 6px; height: 6px; border-radius: 999px; background: #fdba74; transition: height 0.08s ease;
-  }
-  .status-msg { font-size: 13px; font-weight: 800; color: #9a3412; text-align: center; min-height: 20px; }
+  .wave-bar-wrap { width: 100%; height: 28px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .wave-bar { width: 6px; height: 6px; border-radius: 999px; background: #fdba74; transition: height 0.08s ease; }
+  .status-msg { font-size: 12.5px; font-weight: 800; color: #6b270b; text-align: center; min-height: 19px; }
+  .demo-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .demo-btn {
-    border: 1.5px dashed #fdba74; background: #fff7ed; color: #c2410c;
-    border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: 800; cursor: pointer;
+    border: 1.5px dashed #c4b5fd; background: #f5f3ff; color: #5b21b6;
+    border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 800; cursor: pointer;
   }
   .privacy-note {
-    font-size: 11px; color: #78350f; background: #fef3c7; border-radius: 12px;
-    padding: 8px 10px; line-height: 1.45; text-align: center; margin-top: 8px;
+    font-size: 10.5px; color: #5b21b6; background: #f5f3ff; border-radius: 12px;
+    padding: 8px 10px; line-height: 1.48; text-align: center; margin-top: 8px;
   }
 
-  .result-card { display: none; }
+  .result-card { display: none; border-color: #c4b5fd; }
   .result-card.show { display: block; animation: popIn 0.25s ease; }
   @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+  .result-head { text-align: center; margin-bottom: 12px; }
+  .rank-row { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
   .rank-badge {
-    display: inline-block; background: linear-gradient(135deg, #f59e0b, #ea580c);
-    color: #fff; font-weight: 900; font-size: 26px; padding: 6px 20px;
-    border-radius: 999px; box-shadow: 0 6px 14px rgba(234,88,12,0.28);
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff; font-weight: 900; font-size: 20px; padding: 5px 16px; border-radius: 999px;
   }
-  .result-head { text-align: center; margin-bottom: 14px; }
-  .voice-type { font-size: 13px; font-weight: 900; color: #c2410c; margin-top: 8px; }
-  .one-word { font-size: 15px; font-weight: 800; color: #431407; margin: 8px 0 0; line-height: 1.55; }
-
-  .meter-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
-  .meter-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
-  .meter-lbl { width: 64px; color: #7c2d12; }
-  .meter-track { flex: 1; height: 12px; background: #ffedd5; border-radius: 999px; overflow: hidden; }
-  .meter-fill { height: 100%; background: linear-gradient(90deg, #fb923c, #facc15); border-radius: 999px; transition: width 0.5s ease; }
-  .meter-num { width: 34px; text-align: right; color: #9a3412; }
-
-  .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .mini-box {
-    background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 10px 6px; text-align: center;
+  .arch-badge {
+    background: #ede9fe; color: #5b21b6; font-weight: 900; font-size: 12.5px;
+    padding: 6px 12px; border-radius: 999px; border: 1.5px solid #c4b5fd;
   }
-  .mini-box .lbl { font-size: 11px; color: #9a3412; font-weight: 700; }
-  .mini-box .val { font-size: 16px; color: #431407; font-weight: 900; margin-top: 2px; }
+  .baseline-chip {
+    display: inline-block; margin-top: 7px; font-size: 11px; font-weight: 800;
+    color: #0f766e; background: #ccfbf1; padding: 3px 10px; border-radius: 999px;
+  }
 
+  .deep-box {
+    background: #faf5ff; border: 1.5px solid #ddd6fe; border-radius: 16px;
+    padding: 12px 13px; margin: 12px 0;
+  }
+  .deep-title { font-size: 12px; font-weight: 900; color: #5b21b6; margin-bottom: 6px; }
+  .deep-text { font-size: 13.5px; line-height: 1.68; color: #2e1065; font-weight: 600; margin: 0; }
+
+  .evidence-box {
+    background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .ev-title { font-size: 11.5px; font-weight: 900; color: #9a3412; margin-bottom: 6px; }
+  .ev-list { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.6; color: #431407; font-weight: 600; }
+
+  .meter-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .meter-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 800; }
+  .meter-lbl { width: 88px; color: #431407; }
+  .meter-track { flex: 1; height: 11px; background: #ede9fe; border-radius: 999px; overflow: hidden; }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #ea580c); border-radius: 999px; transition: width 0.55s ease; }
+  .meter-num { width: 32px; text-align: right; color: #5b21b6; }
+
+  .blind-box {
+    background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px;
+    padding: 10px 12px; margin: 10px 0; font-size: 12.5px; line-height: 1.6; color: #7f1d1d; font-weight: 700;
+  }
   .lucky-box {
     background: #fefce8; border: 1px solid #fde047; border-radius: 14px;
-    padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #713f12; font-weight: 700;
+    padding: 10px 12px; font-size: 12.5px; line-height: 1.65; color: #713f12; font-weight: 700;
   }
+
+  .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .mini-box {
+    background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 9px 6px; text-align: center;
+  }
+  .mini-box .lbl { font-size: 10.5px; color: #9a3412; font-weight: 700; }
+  .mini-box .val { font-size: 15px; color: #431407; font-weight: 900; margin-top: 2px; }
+
   .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .btn {
-    border: none; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 900; cursor: pointer;
-  }
-  .btn-primary { background: #ea580c; color: #fff; }
+  .btn { border: none; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 900; cursor: pointer; }
+  .btn-primary { background: linear-gradient(90deg, #7c3aed, #ea580c); color: #fff; }
   .btn-soft { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
 
-  .hist-title { font-size: 14px; font-weight: 900; color: #7c2d12; margin: 0 0 8px; }
+  .hist-title { font-size: 13.5px; font-weight: 900; color: #431407; margin: 0 0 8px; }
   .hist-list { display: flex; flex-direction: column; gap: 6px; }
   .hist-item {
-    display: flex; justify-content: space-between; align-items: center;
-    background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 10px;
-    font-size: 12px; font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    background: #faf5ff; border: 1px solid #ddd6fe; border-radius: 12px; padding: 8px 10px;
+    font-size: 11.5px; font-weight: 700;
   }
-  .empty { font-size: 12px; color: #9a3412; text-align: center; padding: 6px 0; }
+  .empty { font-size: 12px; color: #6b270b; text-align: center; padding: 6px 0; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
-    <div class="sun">☀️</div>
+    <div class="sun">🔮</div>
     <h1>おはよう声うらない</h1>
-    <p class="lead">朝「おはよう！」って一言しゃべるだけ。<br>今日の声の調子から運勢を占います。</p>
+    <p class="lead">声の大きさだけじゃ誤魔化せない。<br>タメ・語尾の抜け方・揺らぎ・喉の硬さから<br><b>今のあなたの深層心理</b>を読み解きます。</p>
   </div>
 
   <div class="card">
     <div class="mic-area">
       <button class="mic-btn" id="micBtn">
         <span class="ico">🎤</span>
-        <span id="micLabel">おはよう！<br>を占う</span>
+        <span id="micLabel">おはよう！<br>を深層解析</span>
       </button>
       <div class="wave-bar-wrap" id="waveWrap"></div>
-      <div class="status-msg" id="statusMsg">ボタンを押して2〜3秒しゃべってね</div>
-      <button class="demo-btn" id="demoBtn">声が出せないときは「お試し」で試す</button>
+      <div class="status-msg" id="statusMsg">ボタンを押して「おはよう！」と3秒しゃべってね</div>
+      <div class="demo-row">
+        <button class="demo-btn" data-demo="karagenki">お試し：強がり声</button>
+        <button class="demo-btn" data-demo="calm">お試し：自然体</button>
+        <button class="demo-btn" data-demo="rush">お試し：焦り声</button>
+      </div>
     </div>
     <div class="privacy-note">
-      🔒 声のデータはサーバーに一切送信しません。<br>あなたのスマホ内だけで解析して、その場ですぐ消去されます。
+      🔒 音声データはサーバーに一切送信しません（スマホ内で特徴だけ解析して即消去）。<br>
+      ※声の音響傾向から読み解くエンタメ心理診断です。医療診断ではありません。
     </div>
   </div>
 
   <div class="card result-card" id="resultCard">
     <div class="result-head">
-      <div class="rank-badge" id="rRank">大吉</div>
-      <div class="voice-type" id="rType">☀️ 朝の太陽ボイス</div>
-      <p class="one-word" id="rMsg"></p>
+      <div class="rank-row">
+        <span class="rank-badge" id="rRank">大吉</span>
+        <span class="arch-badge" id="rArch">空元気・鎧モード</span>
+      </div>
+      <div class="baseline-chip" id="rBase">初回記録：次回から「普段のあなた」と比較します</div>
+    </div>
+
+    <div class="deep-box">
+      <div class="deep-title">🧠 あなたの深層心理プロファイル</div>
+      <p class="deep-text" id="rDeep"></p>
+    </div>
+
+    <div class="evidence-box">
+      <div class="ev-title">🔎 声に出ていた「嘘がつけないサイン」</div>
+      <ul class="ev-list" id="rEvidence"></ul>
     </div>
 
     <div class="meter-list">
       <div class="meter-row">
-        <div class="meter-lbl">元気度</div>
-        <div class="meter-track"><div class="meter-fill" id="mEnergy" style="width:0%"></div></div>
-        <div class="meter-num" id="nEnergy">0</div>
+        <div class="meter-lbl">声の芯（安定）</div>
+        <div class="meter-track"><div class="meter-fill" id="mCore" style="width:0%"></div></div>
+        <div class="meter-num" id="nCore">0</div>
       </div>
       <div class="meter-row">
-        <div class="meter-lbl">明るさ</div>
-        <div class="meter-track"><div class="meter-fill" id="mBright" style="width:0%"></div></div>
-        <div class="meter-num" id="nBright">0</div>
+        <div class="meter-lbl">自然体度</div>
+        <div class="meter-track"><div class="meter-fill" id="mNatural" style="width:0%"></div></div>
+        <div class="meter-num" id="nNatural">0</div>
       </div>
       <div class="meter-row">
-        <div class="meter-lbl">テンポ</div>
-        <div class="meter-track"><div class="meter-fill" id="mTempo" style="width:0%"></div></div>
-        <div class="meter-num" id="nTempo">0</div>
+        <div class="meter-lbl">喉・無意識緊張</div>
+        <div class="meter-track"><div class="meter-fill" id="mTension" style="width:0%"></div></div>
+        <div class="meter-num" id="nTension">0</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-lbl">反応のキレ</div>
+        <div class="meter-track"><div class="meter-fill" id="mOnset" style="width:0%"></div></div>
+        <div class="meter-num" id="nOnset">0</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-lbl">余韻の粘り</div>
+        <div class="meter-track"><div class="meter-fill" id="mTail" style="width:0%"></div></div>
+        <div class="meter-num" id="nTail">0</div>
       </div>
     </div>
+
+    <div class="blind-box" id="rBlind"></div>
 
     <div class="mini-grid">
       <div class="mini-box"><div class="lbl">金運</div><div class="val" id="rMoney">◎</div></div>
@@ -182,25 +229,24 @@
 
     <div class="action-row">
       <button class="btn btn-soft" id="retryBtn">もう一回しゃべる</button>
-      <button class="btn btn-primary" id="copyBtn">結果をコピー</button>
+      <button class="btn btn-primary" id="copyBtn">診断結果をコピー</button>
     </div>
   </div>
 
   <div class="card">
-    <div class="hist-title">📅 最近の声うらない（スマホ内のみ保存）</div>
+    <div class="hist-title">📅 あなたの声の記録（直近10回・スマホ内のみ）</div>
     <div class="hist-list" id="histList"></div>
   </div>
 </div>
 
 <script>
 (() => {
-  const STORE_KEY = 'ohayo_voice_uranai_v1';
+  const STORE_KEY = 'ohayo_voice_deep_v2';
   const $ = id => document.getElementById(id);
 
-  // Build wave bars
   const waveWrap = $('waveWrap');
   const bars = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 14; i++) {
     const b = document.createElement('div');
     b.className = 'wave-bar';
     waveWrap.appendChild(b);
@@ -210,119 +256,150 @@
   let recording = false;
   let lastResult = null;
 
-  const COLORS = ['オレンジ', 'レモンイエロー', 'ミントグリーン', 'スカイブルー', 'ゴールド', 'ラベンダー', 'コーラルピンク'];
-  const ACTIONS = [
-    '朝イチにコップ1杯の水をゆっくり飲む',
-    'いつもより1回だけ大きく深呼吸する',
-    '最初に出会った人に一言多めに挨拶する',
-    '机やバッグの中を1つだけ整える',
-    'お気に入りの飲み物をじっくり味わう',
-    '5分だけ空を見上げて歩く',
-    '後回しにしていた小さい用事を1個片付ける'
-  ];
-
-  function loadHist() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); }
-    catch { return []; }
-  }
-  function saveHist(list) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 7))); }
-    catch {}
-  }
+  const COLORS = ['アンバーオレンジ', 'ディープネイビー', 'ミントセージ', 'ロイヤルパープル', 'ウォームゴールド', 'スモーキーブルー', 'コーラルレッド'];
+  const loadHist = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; } };
+  const saveHist = list => { try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 10))); } catch {} };
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
+  const mark = v => v >= 78 ? '◎' : v >= 58 ? '○' : '△';
 
   function renderHist() {
     const list = loadHist();
     const el = $('histList');
     if (!list.length) {
-      el.innerHTML = '<div class="empty">まだ記録がありません。まずは「おはよう！」としゃべってみよう。</div>';
+      el.innerHTML = '<div class="empty">まだ記録がありません。続けると「普段の自分の声とのズレ」も見抜けるようになります。</div>';
       return;
     }
-    el.innerHTML = list.map(item =>
-      `<div class="hist-item"><span>${item.date}　<b>${item.rank}</b>（${item.type}）</span><span>元気${item.energy}</span></div>`
+    el.innerHTML = list.map(i =>
+      `<div class="hist-item"><span>${i.date} <b>${i.arch}</b></span><span>${i.rank}・芯${i.core}</span></div>`
     ).join('');
   }
 
-  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(v))); }
-  function markFromScore(v) { return v >= 82 ? '◎' : v >= 64 ? '○' : '△'; }
+  // Build deep psychological reading from 5 non-fakeable voice features
+  function diagnose(f, isDemo=false) {
+    // f: { energy, core, natural, tension, onset, tail, delayMs, tailDrop, tremor }
+    const { core, natural, tension, onset, tail, delayMs, tailDrop, tremor } = f;
 
-  function buildFortune(energy, bright, tempo, isDemo=false) {
-    const total = Math.round(energy * 0.4 + bright * 0.35 + tempo * 0.25);
-    const seed = Math.floor(energy + bright * 3 + tempo * 7 + (new Date().getDate()));
-    let rank, type, msg;
-    if (total >= 84) {
-      rank = '大大吉';
-      type = '☀️ 朝の太陽ボイス';
-      msg = '声にめちゃくちゃハリと勢いがあります！今日は思い切って動いたことがそのまま良い結果につながりそう。';
-    } else if (total >= 70) {
-      rank = '大吉';
-      type = '✨ 追い風クリアボイス';
-      msg = '明るくて気持ちのいい声です。人とのやり取りがスムーズに進み、うれしい一言が返ってきそう！';
-    } else if (total >= 56) {
+    // Detect archetype by real psychological signature
+    let arch, rank, deep, blind, action, color;
+    const evidence = [];
+
+    if (delayMs > 420) evidence.push(`話し始めに約${(delayMs/1000).toFixed(2)}秒の「無意識のタメ」あり → 少し慎重・迷いを抱えやすいサイン`);
+    else if (delayMs < 160) evidence.push(`話し始めがかなり早い（${Math.round(delayMs)}ms） → 頭が先に回転していて、気持ちが前傾気味`);
+    else evidence.push(`話し始めの間合いが自然（${Math.round(delayMs)}ms） → 無理のない切り替えができています`);
+
+    if (tailDrop > 0.36) evidence.push(`前半に比べて語尾が${Math.round(tailDrop*100)}%ほどスッと抜けています → 「最初だけ頑張る」気遣い・空元気のクセ`);
+    else if (tailDrop < 0.12) evidence.push(`語尾まで声がしっかり残っています → 芯の通った意志・ブレにくさのサイン`);
+    else evidence.push(`語尾の抜け方はバランス型 → 状況に合わせて力を配分できる状態`);
+
+    if (tremor > 0.34) evidence.push(`音量の中に微細な揺らぎ（緊張成分）を検出 → 表向きは平気でも内側に小さなプレッシャーあり`);
+    else evidence.push(`声の震え・微細なブレが少なめ → 今日のメンタル土台はかなり落ち着いています`);
+
+    if (tension >= 68) evidence.push(`喉まわり・高音帯が硬め → 無意識に肩や奥歯に力が入りやすい時間帯かも`);
+
+    if (natural < 52 && f.energy >= 58) {
+      arch = '空元気・鎧モード';
       rank = '中吉';
-      type = '🍃 安定バランスボイス';
-      msg = '落ち着いたいいペースの声。焦らず自分のリズムを大事にすれば、じわじわ運気が上がっていきます。';
-    } else if (total >= 42) {
+      deep = '声はしっかり張れていますが、実は「ちゃんとして見せなきゃ」「大丈夫って思わせなきゃ」と無意識に鎧を着ているサインが出ています。前半の勢いに対して語尾で力が抜けているのがその証拠。周りに気を遣える人ほど出やすい声で、実は頭の中が少し疲れています。';
+      blind = '⚠️ 今日の落とし穴：元気を装ったまま大事な引き受け事まで「いいよ！」と抱え込むと、夕方どっと反動が来ます。';
+      action = '午前中に1回だけ、誰にも気を遣わず肩を下ろして深呼吸する';
+    } else if (tension >= 68 && onset >= 68) {
+      arch = '隠れた焦り・先走りモード';
       rank = '小吉';
-      type = '☕ ほっこりスローボイス';
-      msg = 'まだちょっとエンジン温め中かも。今日は無理に頑張りすぎず、好きなものを取り入れて整える日に◎';
-    } else {
+      deep = '自分では普通のつもりでも、声の立ち上がりと高域の硬さに「早く片付けなきゃ」「遅れたくない」という無意識の焦りが表れています。今は気合で押し切るより、一番小さいことから1個ずつ片付けたほうが圧倒的にうまく回るタイミングです。';
+      blind = '⚠️ 今日の落とし穴：確認を飛ばして先走ったり、言い方がいつもより早口・強めに伝わりやすい日。';
+      action = '返事をする前に1拍だけ置いてから、ゆっくり語尾を言い切る';
+    } else if (core >= 72 && natural >= 68 && tension < 58) {
+      arch = '自然体・ゾーン突入モード';
+      rank = '大大吉';
+      deep = '声の芯にブレが少なく、立ち上がりから語尾まで余計な力みが見当たりません。無理にテンションを作らなくても内側から整っている「本物の好調サイン」です。直感やふと思いついたアイデアがそのまま当たりやすい、かなり希少ないい状態です。';
+      blind = '💡 今日の伸ばし方：勢いのあるうちに、ずっと後回しにしていた1件を軽く動かすと流れが一気に開けます。';
+      action = '思いついたことをその場でメモして、1つだけ形にする';
+    } else if (delayMs > 420 && core >= 58) {
+      arch = '静かな見極め・本音モード';
+      rank = '大吉';
+      deep = '最初の一言に少しタメがあるのは、弱気ではなく「ちゃんと考えてから動きたい」という冷静さが働いている証拠。声の芯自体は安定しているので、今日は派手に動くよりも、人の話を聴いたり作戦を練ったりするほど本質が見えてきます。';
+      blind = '⚠️ 今日の落とし穴：考えすぎてタイミングを逃すのだけは注意。7割決まったら小さく試してOK。';
+      action = '大事な選択は午前中のうちに「これで行く」と1つ絞る';
+    } else if (core < 52 && tail < 52) {
+      arch = '省エネ・回復待ちモード';
       rank = 'のんびり吉';
-      type = '🌙 まったり省エネボイス';
-      msg = '今日はエネルギー温存モード。まずは肩の力を抜いて、自分を甘やかすくらいがちょうどいい日です。';
+      deep = '声の揺らぎと語尾の抜け方から、心と体が「今日はペース落として」と正直なサインを出しています。無理に気分を上げようとしても逆効果になりやすい日。まずは自分のご機嫌を最優先にして、エネルギーが自然に戻るのを待つのが正解です。';
+      blind = '⚠️ 今日の落とし穴：他人と自分を比べて「なんで自分は…」と考え出すと一気に消耗します。';
+      action = '今日は70点できれば満点！好きな飲み物をゆっくり味わう';
+    } else {
+      arch = '調和・様子見バランスモード';
+      rank = '大吉';
+      deep = '大きな無理も過度な緊張も見られず、周りの空気を読みながら自分のペースも保てている安定した声です。今日は「自分が主役で突っ走る」よりも、いいタイミングを見つけてスッと差し込むと感謝されやすい流れが来ています。';
+      blind = '💡 今日の伸ばし方：小さな違和感を見逃さず、その場で一言確認するだけでトラブルを防げます。';
+      action = '今日出会った人にいつもより1秒だけ柔らかく挨拶する';
     }
 
-    const money = markFromScore(clamp(energy * 0.5 + bright * 0.5 + (seed % 14) - 6, 35, 98));
-    const people = markFromScore(clamp(bright * 0.6 + tempo * 0.4 + (seed % 12) - 5, 35, 98));
-    const health = markFromScore(clamp(energy * 0.6 + tempo * 0.4 + (seed % 10) - 4, 35, 98));
-    const color = COLORS[seed % COLORS.length];
-    const action = ACTIONS[(seed + total) % ACTIONS.length];
+    // Personal baseline comparison from stored history
+    const hist = loadHist();
+    let baseText = '初回記録：次回から「普段のあなた」と比較してズレも見抜きます';
+    if (hist.length >= 1) {
+      const avgCore = hist.reduce((a,b)=>a+b.core,0) / hist.length;
+      const diff = Math.round(core - avgCore);
+      if (diff >= 10) baseText = `普段のあなたより 声の芯 +${diff}（かなり本音で安定！）`;
+      else if (diff <= -10) baseText = `普段のあなたより 声の芯 ${diff}（少し無理・疲れが出やすい日）`;
+      else baseText = `普段のあなたとほぼ同じ安定度（差 ${diff>=0?'+':''}${diff}）`;
+    }
+
+    color = COLORS[(core + tension + natural + new Date().getDate()) % COLORS.length];
+    const money = mark(clamp(core * 0.55 + (100 - tension) * 0.45, 30, 96));
+    const people = mark(clamp(natural * 0.6 + onset * 0.4, 30, 96));
+    const health = mark(clamp(core * 0.5 + (100 - tension) * 0.5, 30, 96));
 
     const now = new Date();
-    const date = `${now.getMonth() + 1}/${now.getDate()}`;
-    const result = { date, rank, type, msg, energy, bright, tempo, money, people, health, color, action, isDemo };
-    return result;
+    const date = `${now.getMonth()+1}/${now.getDate()}`;
+    return { date, arch, rank, deep, evidence, blind, action, color, baseText, money, people, health, core, natural, tension, onset, tail, isDemo };
   }
 
   function showResult(r) {
     lastResult = r;
     $('rRank').textContent = r.rank;
-    $('rType').textContent = r.type + (r.isDemo ? '（お試し）' : '');
-    $('rMsg').textContent = r.msg;
-    $('mEnergy').style.width = r.energy + '%'; $('nEnergy').textContent = r.energy;
-    $('mBright').style.width = r.bright + '%'; $('nBright').textContent = r.bright;
-    $('mTempo').style.width = r.tempo + '%'; $('nTempo').textContent = r.tempo;
+    $('rArch').textContent = r.arch + (r.isDemo ? '（お試し）' : '');
+    $('rBase').textContent = r.baseText;
+    $('rDeep').textContent = r.deep;
+    $('rEvidence').innerHTML = r.evidence.map(t => `<li>${t}</li>`).join('');
+    $('rBlind').textContent = r.blind;
+
+    const setM = (id, nid, v) => { $('m'+id).style.width = v+'%'; $('n'+nid).textContent = v; };
+    setM('Core','Core', r.core);
+    setM('Natural','Natural', r.natural);
+    setM('Tension','Tension', r.tension);
+    setM('Onset','Onset', r.onset);
+    setM('Tail','Tail', r.tail);
+
     $('rMoney').textContent = r.money;
     $('rPeople').textContent = r.people;
     $('rHealth').textContent = r.health;
-    $('rLucky').innerHTML = `🎨 ラッキーカラー：<b>${r.color}</b><br>🍀 今日のひと手間：<b>${r.action}</b>`;
+    $('rLucky').innerHTML = `🎨 ラッキーカラー：<b>${r.color}</b><br>🍀 今日のおすすめ：<b>${r.action}</b>`;
+
     $('resultCard').classList.add('show');
     $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-    const list = loadHist();
-    list.unshift({ date: r.date, rank: r.rank, type: r.type, energy: r.energy });
-    saveHist(list);
-    renderHist();
+    if (!r.isDemo) {
+      const list = loadHist();
+      list.unshift({ date: r.date, arch: r.arch, rank: r.rank, core: r.core });
+      saveHist(list);
+      renderHist();
+    }
   }
 
-  async function runVoiceRecording() {
+  async function runRecording() {
     if (recording) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       $('statusMsg').textContent = 'この画面ではマイクが使えません。Chrome/Safariで開くか「お試し」を使ってね';
       return;
     }
-
     let stream, ctx;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) {
-      $('statusMsg').textContent = 'マイクの許可がオフみたいです。許可するか「お試し」で試してね';
-      return;
-    }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { $('statusMsg').textContent = 'マイク許可がオフです。許可するか「お試し」で試してね'; return; }
 
     recording = true;
     $('micBtn').classList.add('recording');
-    $('micLabel').innerHTML = '聴いてます…<br>3秒';
-    $('statusMsg').textContent = '「おはよう！」と自然にしゃべってね';
+    $('statusMsg').textContent = '「おはよう！」と普段どおりにしゃべってね';
 
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -333,21 +410,21 @@
       src.connect(analyser);
 
       const timeBuf = new Uint8Array(analyser.fftSize);
-      const rmsSamples = [];
-      const zcrSamples = [];
+      const freqBuf = new Uint8Array(analyser.frequencyBinCount);
+      const rmsArr = [], zcrArr = [], hiRatioArr = [], tsArr = [];
       const start = performance.now();
-      const DURATION = 2800;
+      const DURATION = 3000;
 
       await new Promise(resolve => {
         function tick() {
-          const elapsed = performance.now() - start;
-          const remain = Math.max(0, Math.ceil((DURATION - elapsed) / 1000));
-          $('micLabel').innerHTML = `聴いてます…<br>${remain}秒`;
+          const el = performance.now() - start;
+          const rem = Math.max(0, Math.ceil((DURATION - el) / 1000));
+          $('micLabel').innerHTML = `解析中…<br>${rem}秒`;
 
           analyser.getByteTimeDomainData(timeBuf);
-          let sumSq = 0;
-          let zc = 0;
-          let prev = timeBuf[0] - 128;
+          analyser.getByteFrequencyData(freqBuf);
+
+          let sumSq = 0, zc = 0, prev = timeBuf[0] - 128;
           for (let i = 0; i < timeBuf.length; i++) {
             const v = (timeBuf[i] - 128) / 128;
             sumSq += v * v;
@@ -356,67 +433,91 @@
             prev = cur;
           }
           const rms = Math.sqrt(sumSq / timeBuf.length);
-          const zcr = zc / timeBuf.length;
-          rmsSamples.push(rms);
-          if (rms > 0.015) zcrSamples.push(zcr);
+
+          let lowE = 0, hiE = 0;
+          for (let i = 2; i < 36; i++) lowE += freqBuf[i];
+          for (let i = 45; i < 160; i++) hiE += freqBuf[i];
+          const hiRatio = (hiE + 1) / (lowE + hiE + 2);
+
+          rmsArr.push(rms); zcrArr.push(zc / timeBuf.length); hiRatioArr.push(hiRatio); tsArr.push(el);
 
           bars.forEach((b, i) => {
-            const h = Math.max(6, Math.min(28, 6 + rms * 220 * (0.6 + 0.4 * Math.sin(elapsed / 80 + i))));
+            const h = Math.max(6, Math.min(28, 6 + rms * 240 * (0.65 + 0.35 * Math.sin(el / 70 + i))));
             b.style.height = h + 'px';
-            b.style.background = rms > 0.03 ? '#ea580c' : '#fdba74';
+            b.style.background = rms > 0.03 ? '#7c3aed' : '#fdba74';
           });
 
-          if (elapsed >= DURATION) resolve();
+          if (el >= DURATION) resolve();
           else requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
       });
 
-      // Compute 3 local features from numeric arrays only (no audio saved!)
-      const activeRms = rmsSamples.filter(v => v > 0.012);
-      const avgRms = activeRms.length ? activeRms.reduce((a,b)=>a+b,0) / activeRms.length : 0.01;
-      const peakRms = Math.max(...rmsSamples, 0.01);
-      const avgZcr = zcrSamples.length ? zcrSamples.reduce((a,b)=>a+b,0) / zcrSamples.length : 0.05;
-      let variance = 0;
-      for (const v of rmsSamples) variance += (v - avgRms) * (v - avgRms);
-      const stdRms = Math.sqrt(variance / rmsSamples.length);
+      // Extract non-fakeable micro-features (numeric only; audio discarded!)
+      const thresh = 0.022;
+      const firstIdx = rmsArr.findIndex(v => v > thresh);
+      const delayMs = firstIdx >= 0 ? tsArr[firstIdx] : 850;
+      const active = [];
+      for (let i = 0; i < rmsArr.length; i++) if (rmsArr[i] > thresh * 0.75) active.push(i);
+      const activeRms = active.map(i => rmsArr[i]);
+      const avgRms = activeRms.length ? activeRms.reduce((a,b)=>a+b,0)/activeRms.length : 0.01;
+      const avgHi = active.length ? active.reduce((a,i)=>a+hiRatioArr[i],0)/active.length : 0.25;
 
-      const energy = clamp((avgRms * 520) + (peakRms * 120) + 18, 25, 98);
-      const bright = clamp((avgZcr * 680) + 22, 25, 98);
-      const tempo = clamp((stdRms * 760) + (activeRms.length / rmsSamples.length) * 45 + 15, 25, 98);
+      // Tail drop: compare first half vs final 30% of active speech
+      const headEnd = Math.max(1, Math.floor(activeRms.length * 0.45));
+      const tailStart = Math.max(0, Math.floor(activeRms.length * 0.65));
+      const headAvg = activeRms.length ? activeRms.slice(0, headEnd).reduce((a,b)=>a+b,0)/headEnd : avgRms;
+      const tailAvg = activeRms.length ? activeRms.slice(tailStart).reduce((a,b)=>a+b,0)/Math.max(1, activeRms.length-tailStart) : avgRms;
+      const tailDrop = Math.max(0, Math.min(0.85, (headAvg - tailAvg) / Math.max(0.01, headAvg)));
 
-      const r = buildFortune(energy, bright, tempo, false);
-      showResult(r);
-      $('statusMsg').textContent = '今日の運勢が出ました！';
+      // Tremor / micro jitter (frame-to-frame amplitude wobble)
+      let diffSum = 0;
+      for (let i = 1; i < activeRms.length; i++) diffSum += Math.abs(activeRms[i] - activeRms[i-1]);
+      const tremor = activeRms.length > 2 ? Math.min(0.85, (diffSum / (activeRms.length - 1)) / Math.max(0.015, avgRms)) : 0.25;
+
+      const energy = clamp(avgRms * 520 + 18, 22, 98);
+      const core = clamp(100 - tremor * 95 - tailDrop * 22, 24, 96);
+      const natural = clamp(100 - tailDrop * 120 - Math.max(0, avgHi - 0.35) * 90, 22, 96);
+      const tension = clamp(avgHi * 165 + tremor * 38, 18, 96);
+      const onset = clamp(100 - (delayMs / 9), 20, 96);
+      const tail = clamp(100 - tailDrop * 135, 22, 96);
+
+      showResult(diagnose({ energy, core, natural, tension, onset, tail, delayMs, tailDrop, tremor }, false));
+      $('statusMsg').textContent = '深層ボイス心理診断が出ました！';
     } finally {
       if (stream) stream.getTracks().forEach(t => t.stop());
       if (ctx && ctx.close) ctx.close().catch(()=>{});
       recording = false;
       $('micBtn').classList.remove('recording');
-      $('micLabel').innerHTML = 'もう一回<br>占う';
+      $('micLabel').innerHTML = 'もう一回<br>深層解析';
       bars.forEach(b => { b.style.height = '6px'; b.style.background = '#fdba74'; });
     }
   }
 
-  $('micBtn').onclick = runVoiceRecording;
+  $('micBtn').onclick = runRecording;
   $('retryBtn').onclick = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     $('statusMsg').textContent = 'ボタンを押して「おはよう！」としゃべってね';
   };
-  $('demoBtn').onclick = () => {
-    const e = clamp(45 + Math.random() * 50, 30, 96);
-    const b = clamp(42 + Math.random() * 52, 30, 96);
-    const t = clamp(40 + Math.random() * 54, 30, 96);
-    showResult(buildFortune(e, b, t, true));
-    $('statusMsg').textContent = 'お試しで占いました（実際のマイクでも試せるよ！）';
-  };
+  document.querySelectorAll('.demo-btn').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.demo;
+      const presets = {
+        karagenki: { energy: 78, core: 48, natural: 38, tension: 74, onset: 66, tail: 34, delayMs: 280, tailDrop: 0.49, tremor: 0.41 },
+        calm: { energy: 62, core: 84, natural: 82, tension: 36, onset: 68, tail: 85, delayMs: 240, tailDrop: 0.09, tremor: 0.14 },
+        rush: { energy: 72, core: 55, natural: 52, tension: 82, onset: 90, tail: 54, delayMs: 95, tailDrop: 0.28, tremor: 0.37 }
+      };
+      showResult(diagnose(presets[k], true));
+      $('statusMsg').textContent = 'お試しモードで深層診断を表示中（実マイクでも解析できるよ！）';
+    };
+  });
   $('copyBtn').onclick = async () => {
     if (!lastResult) return;
-    const text = `☀️ おはよう声うらない\n今日の運勢：【${lastResult.rank}】（${lastResult.type}）\n元気度${lastResult.energy} / 明るさ${lastResult.bright} / テンポ${lastResult.tempo}\n金運${lastResult.money}・対人運${lastResult.people}・健康運${lastResult.health}\nラッキーカラー：${lastResult.color}`;
+    const text = `🔮 おはよう声うらない（深層心理版）\n【${lastResult.rank}】${lastResult.arch}\n声の芯${lastResult.core} / 自然体${lastResult.natural} / 緊張${lastResult.tension}\n${lastResult.deep}\nラッキーカラー：${lastResult.color}`;
     try {
       await navigator.clipboard.writeText(text);
       $('copyBtn').textContent = 'コピーしました！';
-      setTimeout(() => $('copyBtn').textContent = '結果をコピー', 1500);
+      setTimeout(() => $('copyBtn').textContent = '診断結果をコピー', 1500);
     } catch {
       $('copyBtn').textContent = '長押しでコピーしてね';
     }
