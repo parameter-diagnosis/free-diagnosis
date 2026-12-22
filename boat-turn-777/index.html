@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ボートターン777</title>
+<style>
+  :root {
+    --bg: #041524;
+    --panel: #09233a;
+    --edge: #1e4b73;
+    --gold: #ffd24d;
+    --aqua: #38e8ff;
+    --red: #ff3b5c;
+    --green: #39ff88;
+    --pink: #ff6bd6;
+    --text: #f0f9ff;
+    --muted: #8ab4d6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at 50% 0%, #0d3a5e 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 8px calc(22px + env(safe-area-inset-bottom));
+  }
+  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+  .brand { font-weight: 900; font-size: 16px; color: var(--aqua); text-shadow: 0 0 12px rgba(56,232,255,0.45); }
+  .top-btns { display: flex; gap: 6px; }
+  .chip {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { border-color: var(--aqua); color: var(--aqua); background: rgba(56,232,255,0.16); }
+
+  .cab {
+    background: linear-gradient(180deg, #e2e8f0 0%, #3b82f6 12%, #0c4a6e 38%, #1e3a8a 80%, #0f172a 100%);
+    border: 3px solid #cbd5e1;
+    border-radius: 22px; padding: 10px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.75), inset 0 2px 0 rgba(255,255,255,0.7);
+    position: relative; overflow: hidden;
+  }
+  .cab.at-mode { border-color: var(--aqua); box-shadow: 0 0 26px rgba(56,232,255,0.45); }
+  .cab.super-mode { border-color: var(--gold); box-shadow: 0 0 38px rgba(255,210,77,0.85); animation: superRim 0.6s infinite alternate; }
+  .cab.battle-mode { border-color: var(--red); box-shadow: 0 0 36px rgba(255,59,92,0.85); }
+  .cab.shake { animation: sh 0.35s ease; }
+  .cab.levaburu {
+    animation: lb 0.085s linear 9;
+    box-shadow: 0 0 42px rgba(255,59,92,0.95), 0 0 22px rgba(255,210,77,0.9) !important;
+    border-color: #ff3b5c !important;
+  }
+  .lever-btn.levaburu { animation: lb 0.085s linear 9; }
+  .freeze-overlay {
+    position: fixed; inset: 0; background: #000; z-index: 9999;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; overflow: hidden;
+  }
+  .freeze-overlay.show { display: flex; }
+  .freeze-crt {
+    position: absolute; left: 0; right: 0; top: 50%; height: 4px;
+    background: #fff; box-shadow: 0 0 28px #fff;
+    animation: crtOff 0.45s ease-out forwards;
+  }
+  @keyframes crtOff {
+    0% { transform: scaleX(1) scaleY(30); opacity: 1; }
+    65% { transform: scaleX(1) scaleY(1); opacity: 1; }
+    100% { transform: scaleX(0) scaleY(1); opacity: 0; }
+  }
+  .freeze-text { opacity: 0; transform: scale(0.8); transition: all 0.45s cubic-bezier(0.2,1.2,0.3,1); }
+  .freeze-text.on { opacity: 1; transform: scale(1); }
+  .freeze-main {
+    font-size: 36px; font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(90deg, #ff3b5c, #ffd24d, #39ff88, #38e8ff, #ff6bd6);
+    -webkit-background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255,210,77,0.85));
+  }
+  .freeze-sub { font-size: 16px; font-weight: 800; color: #fff; margin-top: 10px; letter-spacing: 1px; }
+  .freeze-badge {
+    margin-top: 16px; padding: 8px 18px; border-radius: 999px;
+    background: linear-gradient(90deg, #ff3b5c, #ffd24d); color: #111;
+    font-size: 14px; font-weight: 900;
+  }
+  .round-card {
+    position: absolute; inset: 0; z-index: 25;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px; text-align: center; border-radius: 18px; cursor: pointer;
+  }
+  .round-card.show { display: flex; animation: pop 0.22s ease; }
+  .rc-blue { background: linear-gradient(135deg, #075985 0%, #0284c7 60%, #0f172a 100%); }
+  .rc-green { background: linear-gradient(135deg, #14532d 0%, #16a34a 60%, #052e16 100%); }
+  .rc-red { background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 60%, #450a0a 100%); }
+  .rc-gold { background: linear-gradient(135deg, #854d0e 0%, #facc15 60%, #713f12 100%); color: #111; }
+  .rc-mono { background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 45%, #0f172a 100%); filter: grayscale(1) contrast(1.25); }
+  .rc-rainbow { background: linear-gradient(120deg, #ff3b5c, #facc15, #39ff88, #38bdf8, #a855f7, #ff3b5c); background-size: 280% 280%; animation: rbow 1.8s linear infinite; }
+  .rc-tag { font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #facc15; text-shadow: 0 2px 6px #000; }
+  .rc-gold .rc-tag { color: #111; text-shadow: none; }
+  .rc-emoji { font-size: 56px; margin: 6px 0; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
+  .rc-name { font-size: 22px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+  .rc-gold .rc-name { color: #111; text-shadow: none; }
+  .rc-hint { margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,0.62); color: #fff; font-size: 12px; font-weight: 800; }
+  .odds-overlay {
+    position: absolute; inset: 0; z-index: 24; background: rgba(2,10,18,0.95);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 12px 8px; border-radius: 18px;
+  }
+  .odds-overlay.show { display: flex; animation: pop 0.2s ease; }
+  .odds-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; margin: 10px 0; }
+  .odds-card {
+    border-radius: 8px; padding: 8px 2px; text-align: center; border: 2px solid rgba(255,255,255,0.28);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 118px;
+  }
+  .odds-card.hero { border-color: #ffd24d; box-shadow: 0 0 14px rgba(255,210,77,0.85); transform: scale(1.04); }
+  .oc-1 { background: linear-gradient(180deg,#f8fafc,#94a3b8); color: #111; }
+  .oc-2 { background: linear-gradient(180deg,#334155,#020617); color: #fff; }
+  .oc-3 { background: linear-gradient(180deg,#ef4444,#7f1d1d); color: #fff; }
+  .oc-4 { background: linear-gradient(180deg,#38bdf8,#0369a1); color: #fff; }
+  .oc-5 { background: linear-gradient(180deg,#facc15,#a16207); color: #111; }
+  .oc-6 { background: linear-gradient(180deg,#22c55e,#14532d); color: #fff; }
+  .odds-rank { font-size: 9px; font-weight: 900; padding: 2px 4px; border-radius: 4px; background: rgba(0,0,0,0.65); color: #ffd24d; }
+  .odds-emoji { font-size: 26px; margin: 4px 0; }
+  .odds-name { font-size: 10px; font-weight: 900; line-height: 1.1; }
+  .odds-boat { font-size: 9px; font-weight: 800; opacity: 0.9; }
+  .odds-btns { display: flex; gap: 8px; width: 100%; }
+  .odds-push {
+    flex: 1.4; padding: 10px; border-radius: 12px; border: 2px solid #fef08a;
+    background: linear-gradient(180deg,#f59e0b,#b45309); color: #fff; font-weight: 900; font-size: 14px; cursor: pointer;
+  }
+  .odds-close {
+    flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #38bdf8;
+    background: #0c4a6e; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .helmet-overlay {
+    position: absolute; inset: 0; z-index: 26;
+    background: linear-gradient(180deg, #073866 0%, #021426 100%);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; text-align: center; border-radius: 18px; cursor: pointer;
+  }
+  .helmet-overlay.show { display: flex; animation: pop 0.25s ease; }
+  .hm-badge { margin-top: 10px; font-size: 18px; font-weight: 900; color: #ffd24d; text-shadow: 0 2px 8px #000; }
+  .hm-sub { margin-top: 4px; font-size: 12px; color: #e0f2fe; font-weight: 700; }
+  .hm-v { animation: superRim 0.45s infinite alternate; }
+  @keyframes lb {
+    0%{transform:translate(0,0)}
+    25%{transform:translate(-5px,2px)}
+    50%{transform:translate(5px,-2px)}
+    75%{transform:translate(-4px,-2px)}
+    100%{transform:translate(4px,2px)}
+  }
+  @keyframes superRim { from { border-color: #ffd24d; } to { border-color: #ff5da2; } }
+  @keyframes sh { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,2px)} 50%{transform:translate(5px,-3px)} 75%{transform:translate(-3px,2px)} }
+
+  /* Animated LCD screen */
+  .lcd-bezel {
+    position: relative;
+    border-radius: 14px;
+    border: 3px solid #2b6796;
+    background: #020d17;
+    overflow: hidden;
+    margin-bottom: 8px;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.85);
+  }
+  .lcd-bezel.lamp-white { border-color: #cbd5e1; }
+  .lcd-bezel.lamp-blue { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56,189,248,0.55); }
+  .lcd-bezel.lamp-yellow { border-color: #facc15; box-shadow: 0 0 18px rgba(250,204,21,0.6); }
+  .lcd-bezel.lamp-green { border-color: #39ff88; box-shadow: 0 0 20px rgba(57,255,136,0.6); }
+  .lcd-bezel.lamp-red { border-color: #ff3b5c; box-shadow: 0 0 24px rgba(255,59,92,0.8); }
+  .lcd-bezel.lamp-rainbow { border-color: #fff; box-shadow: 0 0 26px rgba(255,210,77,0.95); }
+
+  canvas#lcd { width: 100%; height: 158px; display: block; }
+  .lcd-hud {
+    position: absolute; top: 6px; left: 8px; right: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; font-size: 11px; font-weight: 800;
+  }
+  .phase-pill { padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.68); color: var(--gold); border: 1px solid rgba(255,210,77,0.45); }
+  .stock-pill { color: #fff; background: rgba(255,59,92,0.9); padding: 2px 8px; border-radius: 999px; box-shadow: 0 0 10px rgba(255,59,92,0.8); }
+  .lcd-caption {
+    position: absolute; bottom: 8px; left: 8px; right: 8px;
+    text-align: center; pointer-events: none;
+    background: linear-gradient(180deg, rgba(2,13,23,0.15) 0%, rgba(2,13,23,0.82) 100%);
+    padding: 4px 8px; border-radius: 8px;
+  }
+  .lcd-title { font-size: 16px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px #000; }
+  .lcd-sub { font-size: 11px; font-weight: 700; color: #e0f2fe; text-shadow: 0 1px 4px #000; }
+  .ybar { height: 5px; background: #04121f; width: 100%; }
+  .yfill { height: 100%; background: linear-gradient(90deg,#38e8ff,#ffd24d,#ff3b5c); width: 0%; transition: width 0.25s; }
+
+  /* 8-set Scenario strip */
+  .set-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 8px; }
+  .set-dot {
+    text-align: center; font-size: 10px; font-weight: 900; padding: 4px 0; border-radius: 6px;
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.14); color: var(--muted);
+  }
+  .set-dot.cur { border: 2px solid #fff; color: #fff; transform: scale(1.06); }
+  .set-dot.cleared { background: #16a34a; color: #fff; border-color: #86efac; }
+  .set-dot.c-white { background: #475569; color: #fff; }
+  .set-dot.c-blue { background: #0284c7; color: #fff; }
+  .set-dot.c-yellow { background: #ca8a04; color: #fff; }
+  .set-dot.c-green { background: #16a34a; color: #fff; }
+  .set-dot.c-red { background: #dc2626; color: #fff; }
+  .set-dot.c-rainbow { background: linear-gradient(90deg,#f43f5e,#facc15,#34d399,#38bdf8); color: #111; }
+
+  /* Reels */
+  .reel-frame {
+    background: #020b14; border: 3px solid #2b6796; border-radius: 14px; padding: 6px;
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin-bottom: 8px;
+  }
+  .reel-col {
+    background: linear-gradient(180deg, #dbeafe 0%, #ffffff 25%, #ffffff 75%, #dbeafe 100%);
+    border-radius: 8px; overflow: hidden;
+  }
+  .cell { height: 50px; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 900; }
+  .cell.center { background: rgba(56,232,255,0.14); border-top: 1px dashed rgba(2,132,199,0.4); border-bottom: 1px dashed rgba(2,132,199,0.4); }
+  .reel-col.spinning .cell { filter: blur(2.2px); opacity: 0.9; }
+  .sym-v { color: #e11d48; font-size: 30px; font-family: "Arial Black", sans-serif; text-shadow: 0 2px 0 #881337; }
+  .sym-7 { color: #0284c7; font-size: 32px; font-family: "Arial Black", sans-serif; text-shadow: 0 2px 0 #0c4a6e; }
+
+  /* Cut-in overlay */
+  .cutin {
+    position: absolute; inset: 0; background: rgba(2,11,20,0.9); z-index: 20;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; text-align: center; border-radius: 18px;
+  }
+  .cutin.show { display: flex; animation: pop 0.18s ease; }
+  .cutin.akiko {
+    background: radial-gradient(circle, rgba(255,107,214,0.92) 0%, rgba(255,210,77,0.85) 55%, rgba(20,5,30,0.96) 100%);
+  }
+  @keyframes pop { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+  .ci-emoji { font-size: 56px; filter: drop-shadow(0 0 18px rgba(255,255,255,0.8)); }
+  .ci-name { font-size: 14px; font-weight: 900; color: var(--aqua); margin-top: 4px; text-shadow: 0 1px 4px #000; }
+  .cutin.akiko .ci-name { color: #fff; }
+  .ci-line { font-size: 21px; font-weight: 900; color: #fff; margin: 6px 0 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+  .ci-badge { background: linear-gradient(90deg, #ff3b5c, #ffd24d); color: #111; font-weight: 900; padding: 6px 14px; border-radius: 999px; font-size: 13px; }
+
+  .counters { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; margin-bottom: 8px; }
+  .ctr { background: #04121f; border: 1px solid #1b4466; border-radius: 10px; padding: 5px 4px; text-align: center; }
+  .ctr-l { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .ctr-v { font-size: 15px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .stop-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 8px; }
+  .stop-btn {
+    height: 46px; border-radius: 999px; border: 3px solid #e2e8f0;
+    background: radial-gradient(circle at 35% 30%, #334155, #020617);
+    color: #f8fafc; font-size: 13px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .stop-btn:disabled { opacity: 0.35; cursor: default; }
+  .lower-panel {
+    margin-top: 8px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: linear-gradient(120deg, #0284c7 0%, #0ea5e9 40%, #facc15 62%, #ef4444 100%);
+    padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+    transition: filter 0.25s, opacity 0.25s;
+  }
+  .lower-panel.blackout { filter: brightness(0.08); opacity: 0.75; }
+  .lp-title { font-size: 15px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px #000; letter-spacing: 1px; }
+  .lp-sub { font-size: 10px; font-weight: 900; color: #111; background: rgba(255,255,255,0.88); padding: 2px 7px; border-radius: 999px; }
+  .play-row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+  .auto-btn {
+    height: 50px; border-radius: 14px; border: 2px solid var(--aqua);
+    background: rgba(56,232,255,0.14); color: var(--aqua); font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  .lever-btn {
+    height: 50px; border-radius: 14px; border: 2px solid #fef08a;
+    background: linear-gradient(180deg, #ff5d78, #be123c); color: #fff;
+    font-size: 17px; font-weight: 900; cursor: pointer;
+  }
+  .lever-btn:disabled { opacity: 0.5; }
+
+  .card { background: rgba(9,35,58,0.92); border: 1px solid #1e4b73; border-radius: 14px; padding: 10px 12px; }
+  .card-title { font-size: 13px; font-weight: 900; color: var(--gold); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  canvas#graph { width: 100%; height: 96px; display: block; background: #04121f; border-radius: 8px; border: 1px solid #163b5c; }
+  .hist-list { display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; font-size: 12px; }
+  .hist-item { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 8px; background: rgba(0,0,0,0.3); border-left: 3px solid var(--aqua); }
+  .hist-item.gs { border-left-color: var(--gold); }
+  .danger-btn { background: transparent; border: 1px solid rgba(255,93,120,0.5); color: #fda4af; border-radius: 8px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
+  .setting-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .set-btn {
+    flex: 1; min-width: 38px; padding: 6px 0; border-radius: 8px;
+    border: 1px solid #1e4b73; background: #04121f; color: var(--text);
+    font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .set-btn.active { background: var(--gold); color: #111; border-color: #fef08a; }
+  .set-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 5px; }
+</style>
+</head>
+<body>
+<div class="freeze-overlay" id="freezeOverlay">
+  <div class="freeze-crt" id="freezeCrt"></div>
+  <div class="freeze-text" id="freezeText">
+    <div style="font-size:13px; color:#ffd24d; font-weight:800; letter-spacing:4px; margin-bottom:6px;">LONG FREEZE</div>
+    <div class="freeze-main">中段チェリー降臨</div>
+    <div class="freeze-sub">超なつ番長SG 直行確定!!</div>
+    <div class="freeze-badge">継続約83% + Vストック×2 + +200枚</div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">🚤 ボートターン777</div>
+    <div class="top-btns">
+      <button class="chip active" id="soundBtn">🔊 音ON</button>
+      <button class="chip" id="chargeBtn">+500枚</button>
+    </div>
+  </div>
+
+  <div class="cab" id="cab">
+    <div class="helmet-overlay" id="helmetOverlay" onclick="this.classList.remove('show')">
+      <div style="font-size:12px; color:#38bdf8; font-weight:900; letter-spacing:2px; margin-bottom:8px;">AT END</div>
+      <div id="helmetSvgWrap"></div>
+      <div class="hm-badge" id="hmBadge">ヘルメット：ロゴなし</div>
+      <div class="hm-sub" id="hmSub">タップで通常時へ</div>
+    </div>
+    <div class="odds-overlay" id="oddsOverlay">
+      <div style="font-size:15px; font-weight:900; color:#ffd24d;" id="oddsTitle">🏁 出走表（人気順に注目！）</div>
+      <div class="odds-grid" id="oddsGrid"></div>
+      <div style="font-size:11px; color:#e0f2fe; margin-bottom:8px;" id="oddsHint">亀田1番人気なら継続確定！石田が5・6番人気でもアツい！</div>
+      <div class="odds-btns">
+        <button class="odds-push" id="oddsPushBtn">PUSH!!（昇格抽選）</button>
+        <button class="odds-close" id="oddsCloseBtn">レースへ →</button>
+      </div>
+    </div>
+    <div class="round-card" id="roundCard" onclick="this.classList.remove('show')">
+      <div class="rc-tag" id="rcTag">ROUND 01</div>
+      <div class="rc-emoji" id="rcEmoji">😆</div>
+      <div class="rc-name" id="rcName">杉原</div>
+      <div class="rc-hint" id="rcHint">青背景：尻上がりターン示唆</div>
+    </div>
+    <div class="cutin" id="cutin">
+      <div class="ci-emoji" id="ciEmoji">🚤</div>
+      <div class="ci-name" id="ciName">なつ番長</div>
+      <div class="ci-line" id="ciLine">全速ターン！</div>
+      <div class="ci-badge" id="ciBadge">Vストック獲得！</div>
+    </div>
+
+    <div class="lcd-bezel lamp-white" id="lcdBezel">
+      <canvas id="lcd" width="420" height="158"></canvas>
+      <div class="lcd-hud">
+        <span class="phase-pill" id="phasePill">通常時</span>
+        <span style="background:rgba(0,0,0,0.62); padding:2px 7px; border-radius:999px;" id="yuuriMini">差枚 0 / +2,000</span>
+        <span class="stock-pill" id="stockPill" style="display:none;">V ×0</span>
+      </div>
+      <div class="lcd-caption">
+        <div class="lcd-title" id="scrTitle">レバーONで出走！</div>
+        <div class="lcd-sub" id="scrSub">ボート🚤・チェリー🍒でAT＆タイマンバトル抽選</div>
+      </div>
+      <div class="ybar"><div class="yfill" id="yFill"></div></div>
+    </div>
+
+    <div class="set-strip" id="setStrip"></div>
+
+    <div class="reel-frame">
+      <div class="reel-col" id="reel0"><div class="cell" id="r0t">🚤</div><div class="cell center" id="r0c"><span class="sym-7">7</span></div><div class="cell" id="r0b">🍒</div></div>
+      <div class="reel-col" id="reel1"><div class="cell" id="r1t">🌊</div><div class="cell center" id="r1c"><span class="sym-7">7</span></div><div class="cell" id="r1b">🚤</div></div>
+      <div class="reel-col" id="reel2"><div class="cell" id="r2t">🏁</div><div class="cell center" id="r2c"><span class="sym-7">7</span></div><div class="cell" id="r2b">💎</div></div>
+    </div>
+
+    <div class="counters">
+      <div class="ctr"><div class="ctr-l">持ちメダル</div><div class="ctr-v" id="mVal">500</div></div>
+      <div class="ctr"><div class="ctr-l">残G / G数</div><div class="ctr-v" id="gVal" style="color:var(--aqua);">0</div></div>
+      <div class="ctr"><div class="ctr-l">AT初当</div><div class="ctr-v" id="atVal" style="color:var(--green);">0</div></div>
+      <div class="ctr"><div class="ctr-l">GS達成</div><div class="ctr-v" id="gsVal" style="color:#ff6b85;">0</div></div>
+    </div>
+
+    <div class="stop-row">
+      <button class="stop-btn" id="stop0" disabled>STOP 左</button>
+      <button class="stop-btn" id="stop1" disabled>STOP 中</button>
+      <button class="stop-btn" id="stop2" disabled>STOP 右</button>
+    </div>
+
+    <div class="play-row">
+      <button class="auto-btn" id="quickBtn">⚡ おまかせ1G</button>
+      <button class="lever-btn" id="leverBtn">レバーON（出走）</button>
+    </div>
+
+    <div class="lower-panel">
+      <div>
+        <div class="lp-title">🚤 BOAT TURN 777</div>
+        <div style="font-size:10px; color:#fff; font-weight:800; text-shadow:0 1px 3px #000;">亀田 × 石田 × 河野さん × なつ番長</div>
+      </div>
+      <div class="lp-sub">全14シナリオ搭載</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>📈 スランプグラフ &amp; 記録</span>
+      <span id="bestTxt" style="font-size:11px; color:var(--muted);">最高: 500枚</span>
+    </div>
+    <canvas id="graph" width="380" height="96"></canvas>
+    <div style="font-size:11px; color:var(--muted); margin-top:8px;">⚙️ 設定変更（AT初当り＆上位シナリオ＆天井G数が変化！）</div>
+    <div class="setting-row" id="settingRow"></div>
+    <div class="set-hint" id="setHint">現在：設定4（「？」で秘密の設定推測モード）</div>
+    <div id="scenTxt" style="font-size:11px; color:var(--muted); margin-top:6px;">配役：主役 亀田 ／ 最強ライバル 石田 ／ 激アツ 河野さん ／ 上位AT なつ番長</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>🏆 レース履歴（最新15件）</span>
+      <button class="danger-btn" id="resetBtn">リセット</button>
+    </div>
+    <div class="hist-list" id="histList"><div style="color:var(--muted); text-align:center; padding:6px;">まだ出走履歴がありません</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>📊 全14シナリオ表（推測しながら遊ぼう！）</span></div>
+    <div style="overflow-x:auto; font-size:10px;" id="scenTableWrap"></div>
+    <div style="color:var(--muted); font-size:10px; margin-top:4px;">※黒(2%)は液晶上のランプでは白表示！「最強の亀田B2」1R目と「逆襲の石田」2R目を超えれば激アツ！</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>🎮 配役＆ゲーム性まとめ</span></div>
+    <div style="font-size:12px; line-height:1.62;">
+      ・<strong>主役</strong>：亀田 ／ <strong>上位AT主役</strong>：なつ番長（超なつ番長SG・継続約83%）<br>
+      ・<strong>最強ライバル（榎木枠）</strong>：石田（手強い！勝てばVストック＆爆乗せ濃厚）<br>
+      ・<strong>激アツ降臨</strong>：<strong>河野さん</strong>（カットインが出たら <strong>継続濃厚 / Vストック確定!!</strong>）<br>
+      ・<strong>通常ライバル</strong>：まさお・杉原・あきこ・一翔・しずか<br>
+      ・<strong>流れ</strong>：8戦突破(GS) or 差枚+2,000枚 → 頂上決戦（75%）→ 超なつ番長SG！<br>
+      <span style="color:var(--muted); font-size:11px;">※記録は自分のスマホ内だけに保存されます。</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SYMS = [
+    { id: '7', h: '<span class="sym-7">7</span>' },
+    { id: 'V', h: '<span class="sym-v">V</span>' },
+    { id: 'boat', h: '🚤' },
+    { id: 'cherry', h: '🍒' },
+    { id: 'wave', h: '🌊' },
+    { id: 'flag', h: '🏁' },
+    { id: 'gem', h: '💎' },
+  ];
+  const SMAP = Object.fromEntries(SYMS.map(s => [s.id, s]));
+
+  // Final confirmed casting!
+  const BOSS_ISHIDA = { name: '石田', emoji: '🚬', isBoss: true };
+  const AKIKO = { name: '河野さん', emoji: '☕' };
+  const RIVALS = [
+    { name: 'まさお', emoji: '🕶️' },
+    { name: '杉原', emoji: '😆' },
+    { name: 'あきこ', emoji: '🍠' },
+    { name: '一翔', emoji: '🧢' },
+    { name: 'しずか', emoji: '🌸' },
+  ];
+
+  const SCENARIOS = [
+    { name: '1. 駆け出し',       rates: [10, 80, 10, 80, 10, 80, 50, 100] },
+    { name: '2. 遅咲き',         rates: [10, 25, 50, 66, 80, 100, 100, 100] },
+    { name: '3. まさおガマシ',   rates: [50, 25, 25, 10, 66, 80, 50, 100] },
+    { name: '4. 亀田キング',     rates: [80, 10, 80, 10, 80, 100, 50, 100] },
+    { name: '5. 杉原巧者',       rates: [66, 80, 10, 66, 10, 80, 50, 100] },
+    { name: '6. ギャンブラー',   rates: [100, 10, 100, 10, 100, 25, 80, 100] },
+    { name: '7. なつ番長SP',     rates: [66, 80, 66, 80, 66, 80, 50, 100] },
+    { name: '8. 杉原SP',         rates: [80, 80, 66, 66, 50, 50, 50, 100] },
+    { name: '9. あきこヒロイン', rates: [50, 50, 50, 50, 50, 50, 50, 100] },
+    { name: '10. 一翔の鬼',      rates: [66, 66, 66, 66, 66, 66, 66, 100] },
+    { name: '11. まさおの巨人',  rates: [80, 80, 80, 80, 80, 80, 80, 100] },
+    { name: '12. 最強の亀田B2',  rates: [2, 100, 100, 100, 100, 100, 100, 100] },
+    { name: '13. 逆襲の石田',    rates: [100, 2, 100, 100, 100, 100, 100, 100] },
+    { name: '14. 伝説の艇王',    rates: [100, 100, 100, 100, 100, 100, 100, 100] },
+  ];
+  const colorOf = r => r >= 100 ? 'rainbow' : r >= 80 ? 'red' : r >= 66 ? 'green' : r >= 50 ? 'yellow' : r >= 25 ? 'blue' : 'white';
+  const cellBg = r => r >= 100 ? 'linear-gradient(90deg,#f43f5e,#facc15,#34d399,#38bdf8)' : r >= 80 ? '#dc2626' : r >= 66 ? '#16a34a' : r >= 50 ? '#eab308' : r >= 25 ? '#2563eb' : r === 2 ? '#111827' : '#e2e8f0';
+  const cellFg = r => (r === 10 || r === 50) ? '#111' : '#fff';
+
+  const K = 'bt777_state_v3';
+  const SETTINGS = {
+    1: { boatCZ: 0.28, cherryCZ: 0.18, yushutsuWin: 0.30, ceilG: 220, hiBoost: 0.00 },
+    2: { boatCZ: 0.32, cherryCZ: 0.22, yushutsuWin: 0.36, ceilG: 200, hiBoost: 0.03 },
+    3: { boatCZ: 0.36, cherryCZ: 0.26, yushutsuWin: 0.42, ceilG: 180, hiBoost: 0.06 },
+    4: { boatCZ: 0.40, cherryCZ: 0.30, yushutsuWin: 0.48, ceilG: 160, hiBoost: 0.10 },
+    5: { boatCZ: 0.46, cherryCZ: 0.36, yushutsuWin: 0.56, ceilG: 140, hiBoost: 0.15 },
+    6: { boatCZ: 0.52, cherryCZ: 0.42, yushutsuWin: 0.65, ceilG: 120, hiBoost: 0.22 },
+  };
+  const RIVAL_MODES = [
+    { id: 'none', name: '通常（亀田）', emoji: '🤓', color: '#f8fafc', bg: '#075985', desc: '標準状態' },
+    { id: 'ishida', name: '石田モード', emoji: '🚬', color: '#a855f7', bg: '#3b0764', desc: 'CZ勝利期待度UP！' },
+    { id: 'kawano', name: '河野さんモード', emoji: '☕', color: '#38bdf8', bg: '#0c4a6e', desc: '継続シナリオ優遇！' },
+    { id: 'kazuto', name: '一翔モード', emoji: '🧢', color: '#ef4444', bg: '#7f1d1d', desc: 'CZ出現率大幅UP！' },
+    { id: 'sugihara', name: '杉原モード', emoji: '😆', color: '#facc15', bg: '#854d0e', desc: '規定pt＆天井90G短縮！' },
+    { id: 'natsu', name: 'なつ番長モード', emoji: '🔥', color: '#ff6bd6', bg: '#831843', desc: 'ATで頂上決戦確定！' },
+    { id: 'mono_kameda', name: 'モノクロ亀田', emoji: '🖤', color: '#e2e8f0', bg: '#0f172a', desc: 'ATで最強シナリオ濃厚！' },
+  ];
+  const RM_MAP = Object.fromEntries(RIVAL_MODES.map(m => [m.id, m]));
+
+  const def = {
+    medals: 500, diff: 0, secDiff: 0, best: 500, totalG: 0, g: 0, pt: 0,
+    atCount: 0, gsCount: 0, setting: 4, secret: false, rivalMode: 'none', nextMode: 'A',
+    mode: 'normal', // normal | yushutsu | cz | gs_chal | at_loop | bg_battle | at_race | showdown | super_loop | super_race
+    remG: 0, gsRed: false, bgG: 0, bgFromSuper: false, bgRensen: false, bgChain: 0, setNo: 1, vStock: 0, scenIdx: 0, auraLv: 0,
+    rivalName: '杉原', rivalEmoji: '😆', isBossRace: false,
+    graph: [0], hist: [], sound: true,
+  };
+  let s = { ...def };
+  try { const x = localStorage.getItem(K); if (x) s = { ...def, ...JSON.parse(x) }; } catch {}
+  const save = () => localStorage.setItem(K, JSON.stringify({ ...s, graph: s.graph.slice(-120), hist: s.hist.slice(0, 15) }));
+
+  // Audio
+  let actx = null;
+  function beep(f, d=0.07, t='triangle', v=0.09, slide=null) {
+    if (!s.sound) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume().catch(()=>{});
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = t; o.frequency.setValueAtTime(f, actx.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, actx.currentTime + d);
+    g.gain.setValueAtTime(v, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+  const fanfare = () => [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'triangle',0.11),i*80));
+  const akikoChime = () => [784,988,1175,1568,1976].forEach((f,i)=>setTimeout(()=>beep(f,0.16,'sine',0.12),i*65));
+
+  // Animated LCD Canvas!
+  const lcd = document.getElementById('lcd');
+  const lctx = lcd.getContext('2d');
+  let animT = 0;
+  let burst = 0;
+  function drawLCD() {
+    animT += 0.045;
+    if (burst > 0) burst -= 0.025;
+    const W = lcd.width, H = lcd.height;
+    const isSuper = s.mode === 'super_loop' || s.mode === 'super_race' || (s.mode === 'bg_battle' && s.bgFromSuper);
+    const isBattle = s.mode === 'at_race' || s.mode === 'super_race' || s.mode === 'showdown' || s.mode === 'cz' || s.mode === 'bg_battle';
+    const isBoss = s.isBossRace && isBattle;
+
+    // Sky gradient
+    const sky = lctx.createLinearGradient(0, 0, 0, H * 0.56);
+    if (isSuper) {
+      sky.addColorStop(0, `hsl(${(animT*55)%360}, 75%, 38%)`);
+      sky.addColorStop(1, '#ffd24d');
+    } else if (isBoss || s.mode === 'showdown') {
+      sky.addColorStop(0, '#3b0712');
+      sky.addColorStop(1, '#9f1239');
+    } else if (s.mode === 'at_loop') {
+      sky.addColorStop(0, '#062c54');
+      sky.addColorStop(1, '#0284c7');
+    } else {
+      sky.addColorStop(0, '#07223a');
+      sky.addColorStop(1, '#0d4a6e');
+    }
+    lctx.fillStyle = sky;
+    lctx.fillRect(0, 0, W, H * 0.56);
+
+    // Speed lines during race/battle/super
+    if (isBattle || isSuper || burst > 0.1) {
+      lctx.save();
+      lctx.strokeStyle = isSuper ? 'rgba(255,255,255,0.38)' : 'rgba(255,230,120,0.28)';
+      lctx.lineWidth = 2;
+      for (let i = 0; i < 16; i++) {
+        const y = ((i * 23 + animT * 140) % H);
+        lctx.beginPath();
+        lctx.moveTo(0, y);
+        lctx.lineTo(W, y - 16);
+        lctx.stroke();
+      }
+      lctx.restore();
+    }
+
+    // Water
+    const sea = lctx.createLinearGradient(0, H * 0.52, 0, H);
+    sea.addColorStop(0, isSuper ? '#0ea5e9' : (isBoss ? '#1e1b4b' : '#0369a1'));
+    sea.addColorStop(1, '#041a2e');
+    lctx.fillStyle = sea;
+    lctx.fillRect(0, H * 0.52, W, H * 0.48);
+
+    // Rolling wave crests
+    lctx.strokeStyle = 'rgba(224,242,254,0.35)';
+    lctx.lineWidth = 2;
+    const speed = isBattle || isSuper ? 12 : (s.mode === 'at_loop' ? 7 : 3);
+    for (let row = 0; row < 4; row++) {
+      const yBase = H * 0.58 + row * 19;
+      lctx.beginPath();
+      for (let x = 0; x <= W; x += 20) {
+        const y = yBase + Math.sin(x * 0.04 + animT * speed + row * 1.4) * (2.5 + row * 0.7);
+        if (x === 0) lctx.moveTo(x, y); else lctx.lineTo(x, y);
+      }
+      lctx.stroke();
+    }
+
+    // Wake foam function
+    const drawBoat = (x, y, hullColor, num, label, bobOffset) => {
+      const bob = Math.sin(animT * 5 + bobOffset) * 2.8;
+      const bx = x, by = y + bob;
+      // White spray trail
+      const trailLen = isBattle || isSuper ? 95 : 52;
+      const grad = lctx.createLinearGradient(bx - trailLen, by, bx, by);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(1, 'rgba(255,255,255,0.75)');
+      lctx.fillStyle = grad;
+      lctx.beginPath();
+      lctx.moveTo(bx - 16, by + 4);
+      lctx.lineTo(bx - trailLen, by + 16);
+      lctx.lineTo(bx - trailLen, by - 4);
+      lctx.closePath();
+      lctx.fill();
+
+      // Boat hull
+      lctx.save();
+      lctx.translate(bx, by);
+      lctx.rotate(isBattle ? -0.09 : -0.03);
+      lctx.fillStyle = hullColor;
+      lctx.beginPath();
+      lctx.moveTo(-24, 6);
+      lctx.lineTo(28, 3);
+      lctx.lineTo(14, -7);
+      lctx.lineTo(-22, -4);
+      lctx.closePath();
+      lctx.fill();
+      lctx.strokeStyle = '#fff'; lctx.lineWidth = 1.5; lctx.stroke();
+
+      // Driver helmet
+      lctx.fillStyle = '#fff';
+      lctx.beginPath(); lctx.arc(-3, -10, 6, 0, Math.PI*2); lctx.fill();
+      lctx.fillStyle = '#111';
+      lctx.fillRect(-1, -12, 4, 3);
+
+      // Boat number badge
+      lctx.fillStyle = '#fff';
+      lctx.font = 'bold 10px sans-serif';
+      lctx.fillText(label, -18, 22);
+      lctx.restore();
+    };
+
+    // Draw hero boat
+    const heroX = s.mode === 'normal'
+      ? 110 + Math.sin(animT) * 28
+      : (isBattle ? 235 + Math.sin(animT*3)*14 : 185 + Math.sin(animT*2)*24);
+    drawBoat(heroX, H * 0.69, isSuper ? '#ff6bd6' : '#facc15', '1', isSuper ? '①なつ番長' : '①亀田', 0);
+
+    // Draw rival boat during AT / Race / Showdown!
+    if (s.mode !== 'normal' && s.mode !== 'yushutsu' && s.mode !== 'cz') {
+      const rx = isBattle ? 255 + Math.cos(animT*3.3)*18 : 115 + Math.cos(animT*1.6)*18;
+      const rColor = isBoss ? '#ef4444' : (s.mode === 'showdown' ? '#ffd24d' : '#38bdf8');
+      const rLabel = s.mode === 'showdown' ? '②なつ番長' : `②${s.rivalName}`;
+      drawBoat(rx, H * 0.59, rColor, '2', rLabel, 2.2);
+    }
+
+    // Burst flash (V-stock / win / Akiko!)
+    if (burst > 0.05) {
+      lctx.fillStyle = `rgba(255,255,255,${Math.min(0.65, burst)})`;
+      lctx.fillRect(0, 0, W, H);
+    }
+    requestAnimationFrame(drawLCD);
+  }
+  drawLCD();
+
+  const $ = id => document.getElementById(id);
+  let spinning = false, stopped = [true,true,true], timers = [null,null,null], curOut = null;
+
+  const rSym = () => SYMS[Math.floor(Math.random()*SYMS.length)].id;
+  const setCell = (i,p,id) => $(`r${i}${p}`).innerHTML = SMAP[id].h;
+  const showCI = (emoji,name,line,badge,ms=1550,isAkiko=false) => {
+    $('ciEmoji').textContent = emoji; $('ciName').textContent = name;
+    $('ciLine').textContent = line; $('ciBadge').textContent = badge;
+    const el = $('cutin');
+    el.classList.toggle('akiko', isAkiko);
+    el.classList.add('show');
+    burst = 0.85;
+    setTimeout(()=>el.classList.remove('show'), ms);
+  };
+
+  function pickRival() {
+    if (Math.random() < 0.24) return BOSS_ISHIDA; // 榎木枠 = 石田!
+    return RIVALS[Math.floor(Math.random()*RIVALS.length)];
+  }
+
+  function renderStrip() {
+    const strip = $('setStrip'); strip.innerHTML = '';
+    const scen = SCENARIOS[s.scenIdx];
+    for (let i = 1; i <= 8; i++) {
+      const d = document.createElement('div');
+      d.className = 'set-dot';
+      if (s.mode === 'at_loop' || s.mode === 'at_race') {
+        if (i < s.setNo) { d.classList.add('cleared'); d.textContent = '✓'; }
+        else if (i === s.setNo) {
+          d.classList.add('cur', `c-${colorOf(scen.rates[i-1])}`);
+          d.textContent = `${i}R`;
+        } else d.textContent = `${i}R`;
+      } else if (s.mode === 'super_loop' || s.mode === 'super_race') {
+        d.classList.add('c-rainbow'); d.textContent = '超';
+      } else d.textContent = `${i}R`;
+      strip.appendChild(d);
+    }
+  }
+
+  function render() {
+    $('mVal').textContent = s.medals;
+    $('gVal').textContent = s.mode === 'normal' ? `${s.g}G` : (s.mode === 'bg_battle' ? `HOLD` : `残${s.remG}G`);
+    $('atVal').textContent = s.atCount;
+    $('gsVal').textContent = s.gsCount;
+    $('bestTxt').textContent = `最高: ${s.best}枚`;
+    $('yuuriMini').textContent = s.mode === 'normal'
+      ? `激走pt ${s.pt}/100`
+      : `差枚 ${s.secDiff>=0?'+':''}${s.secDiff} / +2,000`;
+    $('yFill').style.width = s.mode === 'normal'
+      ? `${Math.min(100, s.pt)}%`
+      : `${Math.max(0, Math.min(100, (s.secDiff/2000)*100))}%`;
+    $('soundBtn').textContent = s.sound ? '🔊 音ON' : '🔇 音OFF';
+    $('soundBtn').classList.toggle('active', s.sound);
+
+    const sp = $('stockPill');
+    sp.style.display = s.vStock > 0 ? 'inline-block' : 'none';
+    sp.textContent = `V ×${s.vStock}`;
+
+    const cab = $('cab'), bez = $('lcdBezel');
+    cab.className = 'cab'; bez.className = 'lcd-bezel';
+    if (s.mode === 'normal') {
+      bez.classList.add('lamp-white');
+      const rm = RM_MAP[s.rivalMode] || RM_MAP.none;
+      $('phasePill').textContent = s.rivalMode !== 'none' ? `${rm.emoji} ${rm.name}` : '通常時';
+    } else if (s.mode === 'yushutsu') {
+      const auraColors = ['blue', 'yellow', 'green', 'red'];
+      bez.classList.add(`lamp-${auraColors[Math.min(3, s.auraLv)]}`);
+      $('phasePill').textContent = `🌊 優出モード 残${s.remG}G`;
+    } else if (s.mode === 'cz') {
+      cab.classList.add('battle-mode');
+      bez.classList.add('lamp-red');
+      $('phasePill').textContent = `⚡ 超抜チャレンジ 残${s.remG}G`;
+    } else if (s.mode === 'gs_chal') {
+      cab.classList.add('battle-mode');
+      bez.classList.add(s.gsRed ? 'lamp-red' : 'lamp-blue');
+      $('phasePill').textContent = s.gsRed ? `🔥 GSチャレンジ(赤) 残${s.remG}G` : `💎 GSチャレンジ 残${s.remG}G`;
+    } else if (s.mode === 'bg_battle') {
+      cab.classList.add('battle-mode');
+      bez.classList.add(s.bgRensen ? 'lamp-rainbow' : 'lamp-red');
+      $('phasePill').textContent = s.bgRensen ? `🌈 連旋バトル${s.bgChain}戦目 残${s.bgG}G` : `⚡ ぶっちぎりバトル HOLD 残${s.bgG}G`;
+    } else if (s.mode === 'at_loop') {
+      cab.classList.add('at-mode');
+      bez.classList.add(`lamp-${colorOf(SCENARIOS[s.scenIdx].rates[s.setNo-1])}`);
+      $('phasePill').textContent = `亀田RUSH ${s.setNo}/8R`;
+    } else if (s.mode === 'at_race') {
+      cab.classList.add('battle-mode');
+      bez.classList.add(s.isBossRace ? 'lamp-red' : 'lamp-yellow');
+      $('phasePill').textContent = s.isBossRace ? `🔥 VS最強・石田` : `🔥 決着レース ${s.setNo}/8R`;
+    } else if (s.mode === 'showdown') {
+      cab.classList.add('battle-mode');
+      bez.classList.add('lamp-rainbow');
+      $('phasePill').textContent = '👑 頂上決戦（75%）';
+    } else {
+      cab.classList.add('super-mode');
+      bez.classList.add('lamp-rainbow');
+      $('phasePill').textContent = s.mode === 'super_loop' ? '🌈 超なつ番長SG' : '🌈 上位継続レース';
+    }
+
+    renderStrip();
+    const sRow = $('settingRow'); sRow.innerHTML = '';
+    for (let i = 1; i <= 6; i++) {
+      const b = document.createElement('button');
+      b.className = 'set-btn' + (!s.secret && s.setting === i ? ' active' : '');
+      b.textContent = `設定${i}`;
+      b.onclick = () => { s.secret = false; s.setting = i; save(); render(); $('scrSub').textContent = `設定${i}に変更しました！`; };
+      sRow.appendChild(b);
+    }
+    const q = document.createElement('button');
+    q.className = 'set-btn' + (s.secret ? ' active' : '');
+    q.textContent = '？';
+    q.onclick = () => { s.secret = true; s.setting = Math.floor(Math.random()*6)+1; save(); render(); $('scrSub').textContent = '秘密の設定を抽選しました！履歴から推測しよう'; };
+    sRow.appendChild(q);
+    $('setHint').textContent = s.secret
+      ? '現在：秘密モード（設定1〜6のどれかで稼働中！）'
+      : `現在：設定${s.setting}（天井${s.rivalMode==='sugihara' ? Math.min(90, SETTINGS[s.setting].ceilG) : SETTINGS[s.setting].ceilG}G / レア役AT優遇）`;
+
+    const hl = $('histList');
+    if (!s.hist.length) hl.innerHTML = '<div style="color:var(--muted); text-align:center; padding:6px;">まだ出走履歴がありません</div>';
+    else hl.innerHTML = s.hist.map(h => `<div class="hist-item ${h.gs?'gs':''}"><span><strong>${h.title}</strong> (${h.scen})</span><span>${h.info}</span></div>`).join('');
+
+    const cv = $('graph'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    ctx.fillStyle = '#04121f'; ctx.fillRect(0,0,W,H);
+    const pts = s.graph.length ? s.graph : [0];
+    const mn = Math.min(-300, ...pts), mx = Math.max(400, ...pts), spn = mx - mn || 1;
+    const toY = v => H - 10 - ((v - mn)/spn)*(H - 20);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(0,toY(0)); ctx.lineTo(W,toY(0)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = pts[pts.length-1]>=0 ? '#39ff88' : '#ff5d78'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    pts.forEach((v,i)=>{ const x = pts.length===1?W/2:(i/(pts.length-1))*(W-12)+6; if(i===0)ctx.moveTo(x,toY(v)); else ctx.lineTo(x,toY(v)); });
+    ctx.stroke();
+  }
+
+  function rollRivalMode() {
+    const r = Math.random();
+    if (r < 0.04) s.rivalMode = 'mono_kameda';
+    else if (r < 0.11) s.rivalMode = 'natsu';
+    else if (r < 0.22) s.rivalMode = 'kawano';
+    else if (r < 0.34) s.rivalMode = 'kazuto';
+    else if (r < 0.46) s.rivalMode = 'sugihara';
+    else if (r < 0.58) s.rivalMode = 'ishida';
+    else s.rivalMode = 'none';
+  }
+
+  function showRivalHelmet() {
+    const rm = RM_MAP[s.rivalMode] || RM_MAP.none;
+    if (s.rivalMode === 'none') return;
+    const ov = $('helmetOverlay');
+    ov.style.background = `linear-gradient(180deg, ${rm.bg} 0%, #020b14 100%)`;
+    $('helmetSvgWrap').innerHTML = `<svg viewBox="0 0 120 120" width="132" height="132">
+      <circle cx="60" cy="60" r="50" fill="${rm.color}" opacity="0.22"/>
+      <path d="M22 66 C22 30, 98 30, 98 66 L98 86 C98 100, 84 106, 60 106 C36 106, 22 100, 22 86 Z" fill="${rm.color}" stroke="#111" stroke-width="3"/>
+      <path d="M30 56 C40 44, 80 44, 90 56 L88 80 C76 86, 44 86, 32 80 Z" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+      <text x="60" y="75" text-anchor="middle" font-size="24">${rm.emoji}</text>
+    </svg>`;
+    $('hmBadge').textContent = `ヘルメット変化：${rm.name}`;
+    $('hmSub').textContent = `${rm.desc}（タップで閉じる）`;
+    ov.classList.add('show');
+    if (s.rivalMode === 'natsu' || s.rivalMode === 'mono_kameda') akikoChime();
+  }
+
+  function showTipster(gNow) {
+    const isHeaven = s.nextMode === 'heaven';
+    const isB = s.nextMode === 'B';
+    const card = isHeaven
+      ? { bg: '#581c87', tag: '紫・特報', msg: '努力と当たりは関係ない 最後は運です！', hint: '天国（当該周期）AT当選濃厚!!' }
+      : (isB && Math.random() < 0.55)
+        ? { bg: '#991b1b', tag: '赤・特報', msg: '2レース以内に注目！', hint: '早い当選の大チャンス！' }
+        : isB
+          ? { bg: '#166534', tag: '緑・予想', msg: '1・2・4レースにちゅうもく！', hint: '通常B・天国示唆' }
+          : (Math.random() < 0.5
+            ? { bg: '#075985', tag: '青・予想', msg: '最悪の展開はなさそうだ！', hint: '深い天井否定示唆' }
+            : { bg: '#075985', tag: '青・予想', msg: '1・3・5レースにちゅうもく！', hint: '奇数周期チャンス' });
+    const ov = $('helmetOverlay');
+    ov.style.background = `linear-gradient(180deg, ${card.bg} 0%, #020b14 100%)`;
+    $('helmetSvgWrap').innerHTML = `<div style="border:2px solid #ffd24d; border-radius:14px; padding:14px 16px; background:rgba(0,0,0,0.45); max-width:260px;">
+      <div style="font-size:11px; color:#ffd24d; font-weight:900; margin-bottom:6px;">📰 予想屋まさおの${card.tag}（${gNow}G）</div>
+      <div style="font-size:18px; color:#fff; font-weight:900; line-height:1.35;">「${card.msg}」</div>
+    </div>`;
+    $('hmBadge').textContent = card.hint;
+    $('hmSub').textContent = 'タップで閉じる';
+    ov.classList.add('show');
+    if (isHeaven) akikoChime();
+  }
+
+  const pickRoundScreen = (scenIdx, setNo, setting) => {
+    if (scenIdx === 13 && setting >= 5 && Math.random() < 0.45) {
+      return { cls: 'rc-rainbow', emoji: '🐸🌈', name: 'ボートケロット×全員', hint: '14.艇王確定 ＋ 設定5以上確定!!' };
+    }
+    if (scenIdx === 13 && Math.random() < 0.5) {
+      return { cls: 'rc-gold', emoji: '🤓☕', name: '亀田＆河野さん', hint: '14.伝説の艇王 確定!!' };
+    }
+    if (scenIdx >= 11 && Math.random() < 0.5) {
+      return scenIdx === 12
+        ? { cls: 'rc-mono', emoji: '🚬', name: 'モノクロ石田', hint: '13.逆襲の石田 or 14.艇王 確定!!' }
+        : { cls: 'rc-mono', emoji: '🤓', name: 'モノクロ亀田', hint: '12.最強の亀田B2 or 14.艇王 確定!!' };
+    }
+    if (scenIdx >= 9 && Math.random() < 0.5) {
+      return Math.random() < 0.5
+        ? { cls: 'rc-gold', emoji: '🔥🍠🌸', name: '女性キャラ集合', hint: '11.まさおの巨人 or 14.艇王！' }
+        : { cls: 'rc-red', emoji: '🌸', name: 'しずか（赤背景）', hint: '継続66%以上・艇王示唆！' };
+    }
+    if (scenIdx >= 5 && Math.random() < 0.55) {
+      return Math.random() < 0.5
+        ? { cls: 'rc-green', emoji: '🔥', name: 'なつ番長（緑背景）', hint: '7.なつ番長SP・上位示唆！' }
+        : { cls: 'rc-green', emoji: '🍠', name: 'あきこ（緑背景）', hint: '6.ギャンブラー・9.ヒロイン示唆！' };
+    }
+    const blues = [
+      { cls: 'rc-blue', emoji: '😆', name: '杉原（青背景）', hint: '5.杉原巧者 / 8.杉原SP示唆' },
+      { cls: 'rc-blue', emoji: '🧢', name: '一翔（青背景）', hint: '10.一翔の鬼示唆' },
+      { cls: 'rc-blue', emoji: '🕶️', name: 'まさお（青背景）', hint: '3.まさおガマシ / 11.巨人示唆' },
+    ];
+    return blues[Math.floor(Math.random()*blues.length)];
+  };
+
+  function showRoundScreen() {
+    const sc = pickRoundScreen(s.scenIdx, s.setNo, s.setting);
+    const el = $('roundCard');
+    el.className = `round-card ${sc.cls} show`;
+    $('rcTag').textContent = `ROUND 0${s.setNo}`;
+    $('rcEmoji').textContent = sc.emoji;
+    $('rcName').textContent = sc.name;
+    $('rcHint').textContent = sc.hint;
+    setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  const ODDS_ROSTER = [
+    { boat: '1号艇', cls: 'oc-1', name: '杉原', emoji: '😆' },
+    { boat: '2号艇', cls: 'oc-2', name: '石田', emoji: '🚬' },
+    { boat: '3号艇', cls: 'oc-3', name: '一翔', emoji: '🧢' },
+    { boat: '4号艇', cls: 'oc-4', name: 'なつ番長', emoji: '🔥' },
+    { boat: '5号艇', cls: 'oc-5', name: 'まさお', emoji: '🕶️' },
+    { boat: '6号艇', cls: 'oc-6', name: '亀田', emoji: '🤓', isHero: true },
+  ];
+  let curOdds = [];
+  let oddsPushed = false;
+
+  function showOddsBoard(winHint) {
+    oddsPushed = false;
+    // Shuffle roster; boost hero rank when winHint is high!
+    curOdds = [...ODDS_ROSTER].sort(() => Math.random() - 0.5);
+    if (winHint && Math.random() < 0.55) {
+      const idx = curOdds.findIndex(x => x.isHero);
+      const hero = curOdds.splice(idx, 1)[0];
+      curOdds.splice(Math.random() < 0.5 ? 0 : 1, 0, hero);
+    }
+    renderOddsBoard();
+    $('oddsPushBtn').disabled = false;
+    $('oddsOverlay').classList.add('show');
+  }
+
+  function renderOddsBoard() {
+    const g = $('oddsGrid'); g.innerHTML = '';
+    curOdds.forEach((p, i) => {
+      const d = document.createElement('div');
+      d.className = `odds-card ${p.cls}${p.isHero?' hero':''}`;
+      d.innerHTML = `<div class="odds-rank">${i+1}番人気</div><div class="odds-emoji">${p.emoji}</div><div class="odds-name">${p.name}</div><div class="odds-boat">${p.boat}</div>`;
+      g.appendChild(d);
+    });
+    const hRank = curOdds.findIndex(x => x.isHero) + 1;
+    const iRank = curOdds.findIndex(x => x.name === '石田') + 1;
+    $('oddsHint').textContent = hRank === 1
+      ? '✨ 亀田が1番人気!! 継続確定濃厚!!'
+      : (hRank === 2 ? '🔥 亀田2番人気！チャンス大！'
+        : (iRank >= 5 ? `👀 最強・石田が${iRank}番人気！逆転大チャンス！` : `亀田は${hRank}番人気。PUSHで昇格を狙え！`));
+  }
+
+  $('oddsPushBtn').onclick = () => {
+    if (oddsPushed) return;
+    oddsPushed = true;
+    $('oddsPushBtn').disabled = true;
+    const rate = s.vStock > 0 ? 1 : (SCENARIOS[s.scenIdx].rates[s.setNo-1]/100);
+    if (Math.random() < (rate >= 0.8 ? 0.45 : 0.25)) {
+      const idx = curOdds.findIndex(x => x.isHero);
+      const hero = curOdds.splice(idx, 1)[0];
+      curOdds.unshift(hero);
+      s.vStock += 1;
+      akikoChime();
+      $('oddsTitle').textContent = '🌈 PUSH昇格!! 亀田1番人気確定!!';
+      if (navigator.vibrate) navigator.vibrate([120,40,200]);
+    } else {
+      $('oddsTitle').textContent = '🏁 出走表（人気変動なし）';
+      beep(300, 0.08);
+    }
+    renderOddsBoard();
+  };
+  $('oddsCloseBtn').onclick = () => { $('oddsOverlay').classList.remove('show'); };
+
+  function showHelmetEnd() {
+    // Roll next normal mode: A (normal) | B (shorter ceiling) | heaven (35G guaranteed!)
+    const r = Math.random();
+    s.nextMode = r < 0.16 ? 'heaven' : (r < 0.48 ? 'B' : 'A');
+    let pat = 'none';
+    if (s.nextMode === 'heaven') pat = Math.random() < 0.55 ? 'v' : 'sparkle';
+    else if (s.nextMode === 'B') pat = Math.random() < 0.4 ? 'sparkle' : 'logo';
+    else pat = Math.random() < 0.25 ? 'logo' : 'none';
+
+    const logoHtml = pat !== 'none' ? `<text x="60" y="72" text-anchor="middle" fill="#ff3b5c" font-size="11" font-weight="900">BOAT</text><text x="60" y="84" text-anchor="middle" fill="#ffd24d" font-size="11" font-weight="900">TURN</text>` : '';
+    const sparkHtml = (pat === 'sparkle' || pat === 'v') ? `<text x="20" y="34" font-size="18">✨</text><text x="86" y="42" font-size="18">✨</text><text x="90" y="96" font-size="15">✨</text>` : '';
+    const vHtml = pat === 'v' ? `<text x="60" y="106" text-anchor="middle" fill="#39ff88" font-size="28" font-weight="900" stroke="#111" stroke-width="1.5">V</text>` : '';
+
+    $('helmetSvgWrap').innerHTML = `<svg viewBox="0 0 120 120" width="136" height="136">
+      <circle cx="60" cy="60" r="52" fill="rgba(56,232,255,0.16)"/>
+      <path d="M22 66 C22 30, 98 30, 98 66 L98 86 C98 100, 84 106, 60 106 C36 106, 22 100, 22 86 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+      <path d="M30 56 C40 44, 80 44, 90 56 L88 80 C76 86, 44 86, 32 80 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+      <path d="M52 24 L60 36 L68 24" fill="none" stroke="#ff3b5c" stroke-width="4" stroke-linecap="round"/>
+      ${logoHtml}${sparkHtml}${vHtml}
+    </svg>`;
+
+    const info = {
+      none: ['ヘルメット：ロゴなし', '示唆なし（通常A・B・天国の抽選）'],
+      logo: ['ヘルメット：ロゴあり', '通常Bの期待度アップ！（続行チャンス）'],
+      sparkle: ['ヘルメット：ロゴ＋キラキラ✨', '通常B or 天国の大チャンス！'],
+      v: ['ヘルメット：ロゴ＋V 🌈', '天国確定!!（最大35G以内でAT確定!!）'],
+    }[pat];
+    $('hmBadge').textContent = info[0];
+    $('hmSub').textContent = info[1] + '（タップで閉じる）';
+    $('helmetOverlay').classList.add('show');
+    if (pat === 'v') { akikoChime(); if (navigator.vibrate) navigator.vibrate([120,40,200]); }
+  }
+
+  function startAT() {
+    s.atCount += 1;
+    s.nextMode = 'A';
+    const prevRM = s.rivalMode;
+    s.rivalMode = 'none';
+    if (prevRM === 'natsu') {
+      s.scenIdx = 13;
+      startShowdown('🔥 なつ番長モード発動！');
+      return;
+    }
+    s.mode = 'at_loop'; s.setNo = 1; s.remG = 12; s.vStock = 0;
+    const rv = pickRival(); s.rivalName = rv.name; s.rivalEmoji = rv.emoji; s.isBossRace = !!rv.isBoss;
+    const cfg = SETTINGS[s.setting] || SETTINGS[4];
+    if (prevRM === 'mono_kameda') {
+      s.scenIdx = [11, 12, 13][Math.floor(Math.random()*3)];
+    } else {
+      const weights = [13,11,12,12,11,6,6,6,9,6,4,2,1,1];
+      const bonus = Math.round((cfg.hiBoost * 20) + (prevRM === 'kawano' ? 18 : 0));
+      const adj = weights.map((w, idx) => idx >= 5 ? w + Math.floor(bonus / 5) : w);
+      const total = adj.reduce((a,b)=>a+b, 0);
+      let pick = Math.random() * total;
+      s.scenIdx = 0;
+      for (let i = 0; i < adj.length; i++) {
+        pick -= adj[i];
+        if (pick <= 0) { s.scenIdx = i; break; }
+      }
+    }
+    showRoundScreen();
+    $('scrTitle').textContent = '亀田RUSH 1R目出走！';
+    $('scrSub').textContent = 'ボート・チェリーでタイマン＆河野さん降臨抽選！';
+    fanfare();
+  }
+
+  function startShowdown(reason) {
+    s.mode = 'showdown'; s.remG = 3; s.secDiff = 0; s.gsCount += 1; s.isBossRace = false;
+    s.hist.unshift({ title: '頂上決戦突入', scen: SCENARIOS[s.scenIdx].name, info: reason, gs: true });
+    showCI('👑', 'なつ番長 vs 亀田', '勝てば超なつ番長SG（継続約83%）！', '勝利期待度 約75%！', 1900);
+    $('scrTitle').textContent = '頂上決戦バトル!!';
+    $('scrSub').textContent = `${reason} → 3Gで決着！（期待度75%）`;
+    fanfare();
+  }
+
+  function roll() {
+    const r = Math.random();
+    if (r < 0.006) return { type: 'mid_cherry', c: ['cherry','cherry','cherry'] };
+    if (r < 0.036) return { type: 'v', c: ['V','V','V'] };
+    if (r < 0.098) return { type: 'boat', c: ['boat','boat','boat'] };
+    if (r < 0.168) return { type: 'cherry', c: ['cherry', rSym(), rSym()] };
+    if (r < 0.37) return { type: 'wave', c: ['wave','wave','wave'] };
+    const a = rSym(), b = rSym();
+    return { type: 'miss', c: [a === 'cherry' ? 'gem' : a, b, 'gem'] };
+  }
+
+  function startSpin(auto=false) {
+    if (spinning) return;
+    if (s.medals < 3) { $('scrSub').textContent = 'メダル不足！右上の+500枚を押してね'; return; }
+    spinning = true; stopped = [false,false,false];
+    curOut = roll();
+    s.medals -= 3; s.diff -= 3;
+    if (s.mode !== 'super_loop' && s.mode !== 'super_race') s.secDiff -= 3;
+    s.totalG += 1;
+    if (s.mode === 'normal') s.g += 1;
+    else if (s.mode === 'bg_battle') s.bgG = Math.max(0, s.bgG - 1); // HOLD AT remaining G!
+    else s.remG = Math.max(0, s.remG - 1);
+
+    for (let i=0;i<3;i++) {
+      $(`reel${i}`).classList.add('spinning'); $(`stop${i}`).disabled = false;
+      timers[i] = setInterval(()=>{ setCell(i,'t',rSym()); setCell(i,'c',rSym()); setCell(i,'b',rSym()); }, 55);
+    }
+    $('leverBtn').disabled = true;
+    const isHit = curOut.type === 'mid_cherry' || curOut.type === 'v' || (curOut.type === 'boat' && Math.random()<0.68) || (curOut.type === 'cherry' && Math.random()<0.52);
+    const isLevaburu = isHit ? (Math.random() < 0.72) : (Math.random() < 0.025);
+    if (isLevaburu) {
+      $('cab').classList.add('levaburu');
+      $('leverBtn').classList.add('levaburu');
+      setTimeout(()=>{ $('cab').classList.remove('levaburu'); $('leverBtn').classList.remove('levaburu'); }, 800);
+      if (navigator.vibrate) navigator.vibrate([90, 40, 90, 40, 150]);
+      [95, 82, 98, 75].forEach((f, idx) => setTimeout(()=>beep(f, 0.11, 'sawtooth', 0.12, f*0.75), idx*110));
+      burst = 0.7;
+      $('scrTitle').textContent = '⚡ ブルブルッ！！レバブル発生！！';
+      $('scrSub').textContent = '激アツ期待度 大！！リール停止に注目！';
+    } else {
+      beep(210, 0.07, 'square', 0.07, 340);
+    }
+    render();
+    if (auto) { setTimeout(()=>stopReel(0),140); setTimeout(()=>stopReel(1),270); setTimeout(()=>stopReel(2),400); }
+  }
+
+  function stopReel(i) {
+    if (!spinning || stopped[i]) return;
+    stopped[i] = true; clearInterval(timers[i]);
+    $(`reel${i}`).classList.remove('spinning'); $(`stop${i}`).disabled = true;
+    setCell(i,'t',rSym()); setCell(i,'c',curOut.c[i]); setCell(i,'b',rSym());
+    beep(440 - i*40, 0.05, 'triangle', 0.09);
+    if (stopped.every(Boolean)) finish();
+  }
+
+  function gain(n) {
+    s.medals += n; s.diff += n;
+    if (s.mode !== 'super_loop' && s.mode !== 'super_race') s.secDiff += n;
+    if (s.medals > s.best) s.best = s.medals;
+  }
+
+  function finish() {
+    spinning = false; $('leverBtn').disabled = false;
+    const t = curOut.type;
+    const isRare = t === 'v' || t === 'boat' || t === 'cherry' || t === 'mid_cherry';
+
+    // Mid-row Cherry: 1/2 Freeze -> straight to Super Natsu-bancho SG!
+    if (t === 'mid_cherry') {
+      const isFreeze = Math.random() < 0.5;
+      $('cab').classList.add('shake'); setTimeout(()=>$('cab').classList.remove('shake'), 650);
+      if (navigator.vibrate) navigator.vibrate([180, 50, 180, 50, 320]);
+      if (isFreeze) {
+        // Dramatic blackout freeze sequence!
+        const ov = $('freezeOverlay'), ft = $('freezeText'), crt = $('freezeCrt');
+        ft.classList.remove('on');
+        crt.style.animation = 'none'; crt.offsetHeight; crt.style.animation = 'crtOff 0.45s ease-out forwards';
+        ov.classList.add('show');
+        // Blackout power-down sound + heartbeat thumps
+        beep(240, 0.35, 'sawtooth', 0.14, 42);
+        setTimeout(()=>{ beep(72, 0.16, 'sine', 0.16, 40); if(navigator.vibrate) navigator.vibrate(120); }, 750);
+        setTimeout(()=>{ beep(68, 0.18, 'sine', 0.18, 38); if(navigator.vibrate) navigator.vibrate(140); }, 1300);
+        // Dramatic reveal!
+        setTimeout(()=>{
+          ft.classList.add('on');
+          akikoChime();
+          setTimeout(fanfare, 220);
+          if(navigator.vibrate) navigator.vibrate([160,50,160,50,300]);
+        }, 1850);
+        setTimeout(()=>{
+          ov.classList.remove('show');
+          gain(200);
+          s.g = 0; s.pt = 0; s.rivalMode = 'none'; s.isBossRace = false;
+          s.mode = 'super_loop'; s.remG = 15; s.vStock = Math.max(s.vStock, 2);
+          s.gsCount += 1;
+          s.hist.unshift({ title: '🍒中段チェリー・フリーズ', scen: '超なつ番長SG直行', info: '+200枚 / V×2', gs: true });
+          $('scrTitle').textContent = '🌈 超なつ番長SG 爆走中!!';
+          $('scrSub').textContent = '継続約83% + Vストック×2 + 水しぶき祭チャンス！';
+          s.graph.push(s.diff); save(); render();
+        }, 4100);
+        return;
+      } else {
+        gain(80); s.g = 0; s.pt = 0;
+        showCI('🍒', '中段チェリー降臨!!', 'フリーズ惜しい…でもAT＋Vストック確定！', '亀田RUSH + V×1！', 1800, true);
+        akikoChime();
+        setTimeout(() => { startAT(); s.vStock += 1; render(); }, 1050);
+      }
+      s.graph.push(s.diff); save(); render();
+      return;
+    }
+
+    if (s.mode === 'normal') {
+      if (t === 'wave') { gain(9); s.pt += 10; $('scrSub').textContent = '🌊 波揃い +9枚 / +10pt'; beep(620,0.08); }
+      else if (t === 'boat') { gain(15); s.pt += 28; $('scrTitle').textContent = '🚤 ボート揃い！(+28pt)'; }
+      else if (t === 'cherry') { gain(6); s.pt += 22; $('scrTitle').textContent = '🍒 チェリー！(+22pt)'; }
+      else { s.pt += 7; }
+
+      const cfg = SETTINGS[s.setting] || SETTINGS[4];
+      const baseCeil = s.nextMode === 'heaven' ? 35 : (s.nextMode === 'B' ? Math.min(100, cfg.ceilG) : cfg.ceilG);
+      const effCeil = s.rivalMode === 'sugihara' ? Math.min(90, baseCeil) : baseCeil;
+      const czBonus = (s.rivalMode === 'kazuto' ? 0.30 : 0) + (s.rivalMode === 'ishida' ? 0.10 : 0);
+      const ptNeed = s.rivalMode === 'sugihara' ? 70 : 100;
+      if (t === 'v') {
+        gain(40); s.g = 0; s.pt = 0;
+        showCI(AKIKO.emoji, '河野さん降臨!!', 'コーヒー片手に…AT直撃ですね！', '激アツAT突入！', 1650, true);
+        akikoChime();
+        setTimeout(startAT, 1100);
+      } else if (s.g >= effCeil) {
+        gain(40); s.g = 0; s.pt = 0;
+        showCI('👑', '亀田', `天井${effCeil}G到達！AT突入です！`, '天井AT確定！', 1500);
+        setTimeout(startAT, 950);
+      } else if ((t === 'boat' && Math.random()<cfg.boatCZ+czBonus) || (t === 'cherry' && Math.random()<cfg.cherryCZ+czBonus)) {
+        s.mode = 'cz'; s.remG = 5;
+        showCI('⚡', '超抜チャレンジ突入!!', '5G以内にペラ/レア役を引いてATを掴め！', '期待度 約50%！', 1500);
+        $('scrTitle').textContent = '超抜チャレンジ（CZ）';
+        $('scrSub').textContent = '残り5G！ボート・チェリー・VでAT確定！';
+        fanfare();
+      } else if (s.pt >= ptNeed) {
+        s.pt -= ptNeed; s.mode = 'yushutsu'; s.remG = 5; s.auraLv = 0;
+        showCI('🌊', '優出モード突入!!', 'オーラが上がるほどAT大チャンス！', '前兆5G！', 1350);
+        $('scrTitle').textContent = '優出モード（前兆）';
+        $('scrSub').textContent = 'オーラの色に注目！（青→黄→緑→赤）';
+      } else {
+        const rm = RM_MAP[s.rivalMode] || RM_MAP.none;
+        $('scrTitle').textContent = `通常時 ${s.g}G`;
+        if (!isRare && t !== 'wave') $('scrSub').textContent = s.rivalMode !== 'none'
+          ? `${rm.emoji}${rm.name}（${rm.desc}） / ${s.pt}/${ptNeed}pt`
+          : `激走${s.pt}/${ptNeed}pt（天井${effCeil}G）`;
+        if (s.g === 50 || s.g === 100 || s.g === 150) showTipster(s.g);
+      }
+    } else if (s.mode === 'yushutsu') {
+      if (t === 'wave') { gain(9); s.auraLv = Math.min(3, s.auraLv + 1); }
+      else if (isRare) { s.auraLv = Math.min(3, s.auraLv + 2); }
+      else if (Math.random() < 0.45) { s.auraLv = Math.min(3, s.auraLv + 1); }
+      const auraNames = ['青','黄','緑','赤'];
+      $('scrTitle').textContent = `優出モード（${auraNames[s.auraLv]}オーラ）`;
+      $('scrSub').textContent = s.remG > 0 ? `当落まであと${s.remG}G！` : '運命のジャッジ！！';
+      if (s.remG <= 0) {
+        const cfg = SETTINGS[s.setting] || SETTINGS[4];
+        const winP = Math.min(0.95, cfg.yushutsuWin + s.auraLv * 0.14);
+        if (t === 'v' || Math.random() < winP) {
+          gain(40); s.g = 0;
+          if (s.auraLv >= 3) {
+            showCI(AKIKO.emoji, '河野さん降臨!!', '赤オーラ…AT確定ですね！', '優出突破！', 1500, true);
+            akikoChime();
+            setTimeout(startAT, 1000);
+          } else startAT();
+        } else {
+          s.mode = 'normal'; s.remG = 0;
+          if (s.rivalMode === 'none') rollRivalMode();
+          $('scrTitle').textContent = '優出ガセ…通常時へ';
+          $('scrSub').textContent = `現在 ${s.g}G / 次は100ptかCZを狙おう！`;
+          showRivalHelmet();
+        }
+      }
+    } else if (s.mode === 'cz') {
+      if (t === 'wave') gain(9);
+      const czWinBoost = s.rivalMode === 'ishida' ? 0.28 : 0;
+      const hit = t === 'v' || t === 'boat' || t === 'cherry' || (t === 'wave' && Math.random() < (0.55 + czWinBoost)) || Math.random() < (0.14 + czWinBoost*0.4);
+      if (hit) {
+        gain(40); s.g = 0; s.pt = 0;
+        showCI(AKIKO.emoji, '超抜チャレンジ成功!!', '見事ATをもぎ取りましたね！', '亀田RUSH確定！', 1500, true);
+        akikoChime();
+        setTimeout(startAT, 1000);
+      } else if (s.remG <= 0) {
+        if (Math.random() < 0.22) {
+          s.mode = 'gs_chal'; s.remG = 10; s.gsRed = Math.random() < 0.35;
+          showCI(s.gsRed ? '🔥' : '💎', 'グランドスラムチャレンジ!!', s.gsRed ? '赤背景＝成功期待度95%以上!!' : '成功で14.艇王確定！失敗でもAT+V×1！', '10G固定・激アツCZ！', 1800, s.gsRed);
+          $('scrTitle').textContent = s.gsRed ? '🔥 GSチャレンジ（赤背景!!）' : '💎 グランドスラムチャレンジ';
+          $('scrSub').textContent = '残10G！成功＝艇王確定／失敗でもAT＋V×1！';
+          akikoChime();
+        } else {
+          s.mode = 'normal'; s.remG = 0;
+          $('scrTitle').textContent = '超抜チャレンジ失敗…';
+          $('scrSub').textContent = `通常時へ（現在 ${s.g}G）`;
+        }
+      } else {
+        $('scrTitle').textContent = '超抜チャレンジ中!!';
+        $('scrSub').textContent = `あと${s.remG}G！ボート・チェリー・波でチャンス！`;
+      }
+    } else if (s.mode === 'gs_chal') {
+      if (t === 'wave') gain(9);
+      const winP = isRare ? 1 : (s.gsRed ? 0.38 : 0.08);
+      const ok = Math.random() < winP || (t === 'wave' && Math.random() < 0.25);
+      if (ok) {
+        const lp = document.querySelector('.lower-panel');
+        if (lp) { lp.classList.add('blackout'); setTimeout(()=>lp.classList.remove('blackout'), 1800); }
+        gain(60); s.g = 0; s.pt = 0;
+        showCI('🌈', 'GSチャレンジ成功!!', '下パネル消灯！14.伝説の艇王 確定!!', '全セット虹100% AT突入!!', 1950, true);
+        akikoChime();
+        setTimeout(() => { startAT(); s.scenIdx = 13; render(); }, 1200);
+      } else if (s.remG <= 0) {
+        gain(40); s.g = 0; s.pt = 0;
+        showCI('✨', 'GSチャレンジ終了', '失敗してもAT＋Vストック×1 獲得!!', '亀田RUSH + V×1！', 1650);
+        setTimeout(() => { startAT(); s.vStock += 1; render(); }, 1050);
+      } else {
+        $('scrTitle').textContent = s.gsRed ? '🔥 GSチャレンジ（赤・95%）' : '💎 GSチャレンジ（青）';
+        $('scrSub').textContent = `あと${s.remG}G！波・レア役で艇王を掴み取れ！`;
+      }
+    } else if (s.mode === 'at_loop' || s.mode === 'super_loop') {
+      const isSuper = s.mode === 'super_loop';
+      gain(isSuper ? 14 : 9);
+      if (t === 'v') {
+        s.vStock += 1; s.remG += 6;
+        $('cab').classList.add('shake'); setTimeout(()=>$('cab').classList.remove('shake'),350);
+        showCI(AKIKO.emoji, '河野さん降臨!!', 'Vモンキー＆ストック…当然ですね！', 'Vストック+1 & +6G！', 1550, true);
+        akikoChime();
+      } else if (t === 'boat' || t === 'cherry') {
+        const rv = pickRival();
+        s.rivalName = rv.name; s.rivalEmoji = rv.emoji; s.isBossRace = !!rv.isBoss;
+        s.bgFromSuper = isSuper; s.bgG = 2; s.bgRensen = false; s.bgChain = 1;
+        s.mode = 'bg_battle';
+        showCI(rv.emoji, `ぶっちぎりバトル!!`, `VS ${rv.name}（2G自力突破・平均約55%！）`, 'AT残G HOLD中！', 1450, !!rv.isBoss);
+        $('scrTitle').textContent = `⚡ ぶっちぎりバトル VS ${rv.name}`;
+        $('scrSub').textContent = '残2G！レア役で勝利確定・25%で「連旋」ループ！';
+        fanfare();
+      } else {
+        $('scrTitle').textContent = isSuper ? '超なつ番長SG 爆走中！' : `${s.setNo}R 周回中`;
+        $('scrSub').textContent = `残り ${s.remG}G（レア役でタイマン勝負！）`;
+      }
+
+      if (!isSuper && s.secDiff >= 2000) {
+        startShowdown('有利区間+2,000枚突破');
+      } else if (s.remG <= 0) {
+        s.mode = isSuper ? 'super_race' : 'at_race';
+        s.remG = 3;
+        const rv = pickRival();
+        s.rivalName = rv.name; s.rivalEmoji = rv.emoji; s.isBossRace = !!rv.isBoss;
+        $('scrTitle').textContent = s.isBossRace ? `🔥 VS最強・石田（大ピンチ！？）` : `${s.setNo}R 決着レース!!`;
+        $('scrSub').textContent = `VS ${s.rivalName}！河野さん降臨で継続確定！`;
+        if (!isSuper) showOddsBoard(s.vStock > 0 || SCENARIOS[s.scenIdx].rates[s.setNo-1] >= 80);
+      }
+    } else if (s.mode === 'bg_battle') {
+      const isSuper = s.bgFromSuper;
+      gain(isSuper ? 14 : 9);
+      const winProb = isRare ? 1 : (t === 'wave' ? 0.52 : (s.isBossRace ? 0.24 : 0.32));
+      const won = Math.random() < winProb;
+      if (won) {
+        let reward = '';
+        if (s.isBossRace) {
+          s.vStock += 1; s.remG += 10; gain(70);
+          reward = '最強・石田撃破！Vストック+1 & +10G！';
+        } else if (isSuper && Math.random() < 0.38) {
+          s.remG += 20; gain(90);
+          reward = '💦 水しぶき祭！+20G & +90枚！';
+        } else if (Math.random() < 0.36) {
+          s.vStock += 1;
+          reward = 'Vストック獲得!!';
+        } else {
+          const add = 8 + Math.floor(Math.random()*13);
+          s.remG += add;
+          reward = `+${add}G 上乗せ！`;
+        }
+        // 25% chance for 連旋 (continuous battle loop until defeat!)
+        if (Math.random() < 0.25) {
+          const rv = pickRival();
+          s.rivalName = rv.name; s.rivalEmoji = rv.emoji; s.isBossRace = !!rv.isBoss;
+          s.bgRensen = true; s.bgChain += 1; s.bgG = 2;
+          showCI('🌈', '連旋突入!!', `${reward} → さらに次戦へ！`, `連旋${s.bgChain}戦目 VS ${rv.name}！`, 1750, true);
+          akikoChime();
+          $('scrTitle').textContent = `🌈 連旋 ${s.bgChain}戦目！VS ${rv.name}`;
+          $('scrSub').textContent = '負けるまでぶっちぎりバトル継続！！';
+        } else {
+          showCI(AKIKO.emoji, 'ぶっちぎり勝利!!', `VS ${s.rivalName} 撃破！`, reward, 1550, s.vStock > 0);
+          fanfare();
+          s.mode = isSuper ? 'super_loop' : 'at_loop';
+          s.bgRensen = false;
+          $('scrTitle').textContent = isSuper ? '超なつ番長SG 爆走中！' : `${s.setNo}R 周回再開！`;
+          $('scrSub').textContent = `${reward}（残${s.remG}G）`;
+        }
+      } else if (s.bgG <= 0) {
+        s.mode = isSuper ? 'super_loop' : 'at_loop';
+        s.bgRensen = false;
+        $('scrTitle').textContent = `VS ${s.rivalName} 惜敗…`;
+        $('scrSub').textContent = `周回パート再開（残${s.remG}G）`;
+      } else {
+        $('scrTitle').textContent = `⚡ ぶっちぎりバトル VS ${s.rivalName}`;
+        $('scrSub').textContent = `ラスト${s.bgG}G！波・レア役で勝利をもぎ取れ！`;
+      }
+    } else if (s.mode === 'at_race' || s.mode === 'super_race') {
+      const isSuper = s.mode === 'super_race';
+      gain(isSuper ? 14 : 9);
+      if (isRare) {
+        s.vStock += 1;
+        showCI(AKIKO.emoji, '河野さん降臨!!', 'レア役で継続書き換え…確定ですね！', '勝利濃厚！', 1200, true);
+        akikoChime();
+      }
+      if (s.remG <= 0) {
+        let win = false;
+        if (s.vStock > 0) { s.vStock -= 1; win = true; }
+        else {
+          const base = isSuper ? 0.83 : SCENARIOS[s.scenIdx].rates[s.setNo-1]/100;
+          const prob = s.isBossRace ? Math.max(0.45, base - 0.12) : base;
+          win = Math.random() < prob;
+        }
+        if (win) {
+          gain(50);
+          if (!isSuper && s.setNo >= 8) {
+            startShowdown('グランドスラム8戦突破！');
+          } else {
+            if (!isSuper) s.setNo += 1;
+            s.mode = isSuper ? 'super_loop' : 'at_loop';
+            s.remG = isSuper ? 15 : 12;
+            if (!isSuper) {
+              showRoundScreen();
+            } else {
+              showCI('🏁', 'なつ番長', '第1ターンぶっちぎり勝利！', '超SG継続！+50枚', 1400);
+            }
+            fanfare();
+          }
+        } else {
+          s.hist.unshift({ title: isSuper?'超なつ番長SG終了':`AT終了(${s.setNo}R)`, scen: isSuper?'継続83%':SCENARIOS[s.scenIdx].name, info: `差枚 ${s.diff>=0?'+':''}${s.diff}`, gs: false });
+          s.mode = 'normal'; s.remG = 0; s.g = 0; s.vStock = 0; s.isBossRace = false;
+          rollRivalMode();
+          const rm = RM_MAP[s.rivalMode] || RM_MAP.none;
+          $('scrTitle').textContent = 'レース惜敗…通常時へ';
+          $('scrSub').textContent = s.rivalMode!=='none'?`${rm.emoji}${rm.name}（${rm.desc}）突入！`:'またATを当てて8戦制覇を目指そう！';
+          showHelmetEnd();
+        }
+      } else {
+        $('scrSub').textContent = `VS ${s.rivalName} 決着まであと${s.remG}G！（レア役で河野さん降臨！）`;
+      }
+    } else if (s.mode === 'showdown') {
+      gain(12);
+      if (isRare || s.remG <= 0) {
+        const win = isRare || Math.random() < 0.75;
+        if (win) {
+          gain(150);
+          s.mode = 'super_loop'; s.remG = 15; s.vStock = 1;
+          showCI('🌈', 'なつ番長', '頂上決戦勝利！！超なつ番長SG突入！', '継続約83% + Vストック1！', 1900);
+          fanfare();
+        } else {
+          s.hist.unshift({ title: '頂上決戦惜敗', scen: SCENARIOS[s.scenIdx].name, info: '次回チャンス！', gs: false });
+          s.mode = 'normal'; s.remG = 0; s.g = 0; s.vStock = 0;
+          rollRivalMode();
+          showCI('🤓', '亀田', 'くそっ、データを取り直します！', '通常時へ戻る', 1500);
+        }
+      } else {
+        $('scrSub').textContent = `頂上決戦 あと${s.remG}G！（レア役で勝利確定！）`;
+      }
+    }
+
+    if (s.totalG % 2 === 0 || isRare) s.graph.push(s.diff);
+    save(); render();
+  }
+
+  $('leverBtn').onclick = () => startSpin(false);
+  $('quickBtn').onclick = () => startSpin(true);
+  $('stop0').onclick = () => stopReel(0);
+  $('stop1').onclick = () => stopReel(1);
+  $('stop2').onclick = () => stopReel(2);
+  $('soundBtn').onclick = () => { s.sound = !s.sound; save(); render(); };
+  $('chargeBtn').onclick = () => { s.medals += 500; if (s.medals>s.best) s.best=s.medals; beep(780,0.08); save(); render(); };
+  $('resetBtn').onclick = () => { if (spinning) return; s = { ...def, sound: s.sound }; save(); render(); };
+
+  // Render full 14-scenario table once
+  const tw = $('scenTableWrap');
+  if (tw) {
+    let h = '<table style="width:100%; border-collapse:collapse; min-width:340px;"><tr><th style="text-align:left;padding:2px 4px;color:var(--muted);">シナリオ</th>';
+    for (let i=1;i<=8;i++) h += `<th style="padding:2px 1px;color:var(--muted);">${i}R</th>`;
+    h += '</tr>';
+    SCENARIOS.forEach(sc => {
+      h += `<tr><td style="padding:2px 4px;white-space:nowrap;font-weight:700;">${sc.name}</td>`;
+      sc.rates.forEach(r => {
+        h += `<td style="padding:2px 1px;text-align:center;font-weight:900;background:${cellBg(r)};color:${cellFg(r)};border:1px solid #04121f;">${r===100?'虹':r+'%'}</td>`;
+      });
+      h += '</tr>';
+    });
+    h += '</table>';
+    tw.innerHTML = h;
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
