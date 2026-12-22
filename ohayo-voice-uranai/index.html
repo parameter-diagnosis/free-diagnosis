@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>おはよう声うらない</title>
+<title>声裏（こえうら）</title>
 <style>
   :root {
     --ink: #2c1306;
@@ -24,7 +24,8 @@
   .wrap { max-width: 440px; margin: 0 auto; padding: 20px 14px 52px; }
   .header { text-align: center; margin-bottom: 16px; }
   .sun { font-size: 44px; line-height: 1; margin-bottom: 4px; }
-  h1 { font-size: 24px; font-weight: 900; margin: 0; color: #3b1708; letter-spacing: 0.6px; }
+  h1 { font-size: 32px; font-weight: 900; margin: 0; color: #3b1708; letter-spacing: 3px; line-height: 1.25; }
+  h1 ruby rt { font-size: 12px; font-weight: 800; color: #6d28d9; letter-spacing: 4px; }
   .lead { font-size: 13px; color: #6b270b; margin: 6px 0 0; line-height: 1.55; font-weight: 600; }
 
   .card {
@@ -153,7 +154,7 @@
 <div class="wrap">
   <div class="header">
     <div class="sun">🔮</div>
-    <h1>おはよう声うらない</h1>
+    <h1><ruby>声裏<rt>こえうら</rt></ruby></h1>
     <p class="lead">朝、「おはよう！」と一言だけ。<br>今日のあなたに必要な言葉がまるごと届きます。</p>
   </div>
 
@@ -606,7 +607,7 @@
   };
   $('copyBtn').onclick = async () => {
     if (!lastResult) return;
-    const text = `🔮 おはよう声うらない\n【${lastResult.rank}】${lastResult.theme}\n\n${lastResult.flow}\n\nいい流れの時間：${lastResult.lucky.時間帯}\nラッキーカラー：${lastResult.lucky.カラー}\nラッキーフード：${lastResult.lucky.フード}\n開運アクション：${lastResult.action}`;
+    const text = `🔮 声裏（こえうら）\n【${lastResult.rank}】${lastResult.theme}\n\n${lastResult.flow}\n\nいい流れの時間：${lastResult.lucky.時間帯}\nラッキーカラー：${lastResult.lucky.カラー}\nラッキーフード：${lastResult.lucky.フード}\n開運アクション：${lastResult.action}`;
     try {
       await navigator.clipboard.writeText(text);
       $('copyBtn').textContent = 'コピーしました！';
