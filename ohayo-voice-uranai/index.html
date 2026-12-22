@@ -21,7 +21,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
     min-height: 100vh;
   }
-  .wrap { max-width: 440px; margin: 0 auto; padding: 20px 14px 48px; }
+  .wrap { max-width: 440px; margin: 0 auto; padding: 20px 14px 52px; }
   .header { text-align: center; margin-bottom: 16px; }
   .sun { font-size: 44px; line-height: 1; margin-bottom: 4px; }
   h1 { font-size: 24px; font-weight: 900; margin: 0; color: #3b1708; letter-spacing: 0.6px; }
@@ -78,10 +78,7 @@
 
   .res-top { text-align: center; padding-bottom: 12px; border-bottom: 1px dashed #ddd6fe; margin-bottom: 14px; }
   .date-chip { font-size: 11px; font-weight: 800; color: #6d28d9; letter-spacing: 0.5px; }
-  .rank-text {
-    font-size: 30px; font-weight: 900; color: #ea580c; margin: 4px 0 6px;
-    letter-spacing: 2px;
-  }
+  .rank-text { font-size: 32px; font-weight: 900; color: #ea580c; margin: 4px 0 6px; letter-spacing: 2px; }
   .theme-pill {
     display: inline-block; background: #ede9fe; color: #4c1d95;
     font-size: 13px; font-weight: 900; padding: 5px 14px; border-radius: 999px;
@@ -89,24 +86,52 @@
 
   .reading-sec { margin-bottom: 13px; }
   .sec-lbl { font-size: 11.5px; font-weight: 900; color: #6d28d9; margin-bottom: 4px; }
-  .sec-body { font-size: 14px; line-height: 1.72; color: #2e1065; font-weight: 600; margin: 0; }
+  .sec-body { font-size: 13.8px; line-height: 1.72; color: #2e1065; font-weight: 600; margin: 0; }
+
+  .axis-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 13px; }
+  .axis-box {
+    background: #fff; border: 1px solid #ddd6fe; border-radius: 13px;
+    padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .axis-lbl { font-size: 11.5px; font-weight: 800; color: #4c1d95; }
+  .axis-stars { font-size: 12px; letter-spacing: 1px; color: #ea580c; font-weight: 900; }
+
+  .timeline {
+    background: #fff; border: 1px solid #e9d5ff; border-radius: 14px; padding: 10px 12px;
+    margin-bottom: 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .tl-row { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.5; align-items: flex-start; }
+  .tl-tag {
+    flex-shrink: 0; font-size: 11px; font-weight: 900; color: #fff;
+    background: #7c3aed; border-radius: 8px; padding: 2px 7px;
+  }
+  .tl-tag.noon { background: #ea580c; }
+  .tl-tag.night { background: #312e81; }
+  .tl-text { color: #2e1065; font-weight: 600; }
 
   .warn-box {
     background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 14px;
-    padding: 11px 12px; margin-bottom: 12px;
-    font-size: 13px; line-height: 1.65; color: #7c2d12; font-weight: 700;
+    padding: 10px 12px; margin-bottom: 10px;
+    font-size: 12.8px; line-height: 1.65; color: #7c2d12; font-weight: 700;
+  }
+  .match-box {
+    background: #ecfeff; border: 1.5px solid #a5f3fc; border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 12px;
+    font-size: 12.8px; line-height: 1.6; color: #164e63; font-weight: 700;
   }
 
-  .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .mini-box {
-    background: #fff; border: 1px solid #ddd6fe; border-radius: 14px; padding: 9px 6px; text-align: center;
+  .lucky-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .lk-item {
+    background: #fefce8; border: 1px solid #fde047; border-radius: 12px;
+    padding: 8px 10px;
   }
-  .mini-box .lbl { font-size: 10.5px; color: #6d28d9; font-weight: 800; }
-  .mini-box .val { font-size: 16px; color: #2e1065; font-weight: 900; margin-top: 2px; }
+  .lk-lbl { font-size: 10px; font-weight: 800; color: #854d0e; }
+  .lk-val { font-size: 13px; font-weight: 900; color: #713f12; margin-top: 2px; }
 
-  .lucky-box {
-    background: #fefce8; border: 1.5px solid #fde047; border-radius: 14px;
-    padding: 11px 12px; font-size: 13px; line-height: 1.7; color: #713f12; font-weight: 700;
+  .action-box {
+    background: linear-gradient(135deg, #f5f3ff, #ffedd5);
+    border: 1.5px solid #c4b5fd; border-radius: 14px;
+    padding: 11px 12px; font-size: 13px; line-height: 1.6; color: #3b0764; font-weight: 800;
   }
 
   .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
@@ -129,7 +154,7 @@
   <div class="header">
     <div class="sun">🔮</div>
     <h1>おはよう声うらない</h1>
-    <p class="lead">朝、「おはよう！」と一言だけ。<br>今日のあなたに必要な言葉が届きます。</p>
+    <p class="lead">朝、「おはよう！」と一言だけ。<br>今日のあなたに必要な言葉がまるごと届きます。</p>
   </div>
 
   <div class="card">
@@ -165,15 +190,20 @@
       <p class="sec-body" id="rHeart"></p>
     </div>
 
+    <div class="sec-lbl" style="margin-bottom:6px;">📊 今日の6つの運気</div>
+    <div class="axis-grid" id="rAxes"></div>
+
+    <div class="sec-lbl" style="margin-bottom:6px;">⏰ 朝・昼・夜の流れ</div>
+    <div class="timeline" id="rTimeline"></div>
+
     <div class="warn-box" id="rPeopleTip"></div>
+    <div class="warn-box" style="background:#fef2f2; border-color:#fecaca; color:#7f1d1d;" id="rAvoid"></div>
+    <div class="match-box" id="rMatch"></div>
 
-    <div class="mini-grid">
-      <div class="mini-box"><div class="lbl">お金</div><div class="val" id="rMoney">◎</div></div>
-      <div class="mini-box"><div class="lbl">対人</div><div class="val" id="rPeople">○</div></div>
-      <div class="mini-box"><div class="lbl">体調</div><div class="val" id="rHealth">◎</div></div>
-    </div>
+    <div class="sec-lbl" style="margin-bottom:6px;">🍀 今日のラッキー情報（6種）</div>
+    <div class="lucky-grid" id="rLuckyGrid"></div>
 
-    <div class="lucky-box" id="rLucky"></div>
+    <div class="action-box" id="rAction"></div>
 
     <div class="action-row">
       <button class="btn btn-soft" id="retryBtn">もう一度きく</button>
@@ -189,7 +219,7 @@
 
 <script>
 (() => {
-  const STORE_KEY = 'ohayo_voice_pure_v3';
+  const STORE_KEY = 'ohayo_voice_full_v4';
   const $ = id => document.getElementById(id);
 
   const waveWrap = $('waveWrap');
@@ -204,72 +234,92 @@
   let recording = false;
   let lastResult = null;
 
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
   const READINGS = {
     armor: {
-      rank: '中吉',
-      theme: '「大丈夫」を脱ぐ日',
-      flow: '今日は周りから見ると順調そうに見える一日ですが、夕方ごろに少しだけ気持ちの波が来やすい流れ。予定を詰め込むより、あえて1つ余白を残しておくと良い偶然が入り込みます。',
+      rank: '中吉', theme: '「大丈夫」を脱ぐ日',
+      flow: '周りからは順調そうに見える一日ですが、夕方ごろに少し気持ちの波が来やすい流れ。予定を詰め込むより、あえて1つ余白を残しておくと良い偶然が入り込みます。',
       heart: '本当はもう十分頑張っているのに、「自分がやらなきゃ」「ちゃんと見せなきゃ」と、無意識にひとりで抱え込んでいませんか。誰かへの気遣いが先に立って、自分の本音を少し後回しにしている気配があります。',
-      tip: '👤 対人アドバイス：今日は「いいよ！」と即答しないこと。ひと呼吸おいて「少し考えて返事するね」と言えるだけで、一日が驚くほどラクになります。',
-      action: '午前中のうちに、誰にも気を遣わず5分だけぼーっとする',
-      color: 'ウォームベージュ',
-      time: '15:00〜16:30',
-      money: '○', people: '○', health: '△'
+      axes: { 総合: 3, 恋愛: 3, 仕事: 4, 金運: 3, 対人: 3, 健康: 2 },
+      am: '気を張りやすい時間帯。返事はひと呼吸置いてから。',
+      noon: '頼まれごとが増えそう。できる範囲をハッキリ伝えて◎。',
+      night: '肩の力を抜いて、予定を入れずゆっくり休むのが正解。',
+      tip: '👤 対人アドバイス：「いいよ！」と即答しないこと。少し考えてから返事できるだけで、一日が驚くほどラクになります。',
+      avoid: '🚫 避けたい行動：疲れているのに無理やり笑って話を合わせ続けること。',
+      match: '🤝 相性のいい人：聞き上手で落ち着いた人（イニシャル：K / S / M）',
+      lucky: { カラー: 'ウォームベージュ', ナンバー: '4', アイテム: 'ハンドクリーム', 方角: '南西', 時間帯: '15:00〜16:30', フード: 'あたたかいスープ' },
+      action: '午前中のうちに、誰にも気を遣わず5分だけぼーっとする'
     },
     rush: {
-      rank: '小吉',
-      theme: 'ひと呼吸で逆転する日',
+      rank: '小吉', theme: 'ひと呼吸で逆転する日',
       flow: '午前中は少しだけ慌ただしく感じやすい日。先に結論を出そうとすると小さな行き違いが起きやすいですが、落ち着いて順番に並べるだけで午後には一気に霧が晴れます。',
       heart: '「早く前に進みたい」「置いていかれたくない」という気持ちが、気づかないうちに頭の中でせかしている様子。頑張る方向は合っているので、あとはスピードを少し落とすだけです。',
-      tip: '👤 対人アドバイス：今日は相手の話を最後まで聞いてから一言返すだけで評価がグッと上がります。焦って補足しないのがカギ。',
-      action: '外出前や作業前に、コップ1杯の水をゆっくり飲み切る',
-      color: 'スモーキーブルー',
-      time: '10:30〜12:00',
-      money: '○', people: '△', health: '○'
+      axes: { 総合: 3, 恋愛: 2, 仕事: 4, 金運: 3, 対人: 2, 健康: 3 },
+      am: '急ぎの連絡ほど確認ミスに注意。見直し1回で回避できます。',
+      noon: '流れが整い始める頃。優先順位を3つに絞るとスッキリ。',
+      night: '頭を冷やすのに最適。スマホを早めに置いて深呼吸を。',
+      tip: '👤 対人アドバイス：相手の話を最後まで聞いてから一言返すだけで評価がグッと上がります。',
+      avoid: '🚫 避けたい行動：焦って結論を急いだり、短い一言で突き放すこと。',
+      match: '🤝 相性のいい人：マイペースで穏やかな人（イニシャル：Y / A / T）',
+      lucky: { カラー: 'スモーキーブルー', ナンバー: '2', アイテム: 'メモ帳とペン', 方角: '北', 時間帯: '10:30〜12:00', フード: 'おにぎり・和食' },
+      action: '外出前や作業前に、コップ1杯の水をゆっくり飲み切る'
     },
     zone: {
-      rank: '大大吉',
-      theme: '追い風がそのまま届く日',
-      flow: '今日は不思議なほどタイミングが噛み合いやすい日です。ふと思いついた一言や、軽く動いたことがそのまま良い話へつながっていきます。迷っていた小さな連絡をするなら今日がいちばん。',
+      rank: '大大吉', theme: '追い風がそのまま届く日',
+      flow: '不思議なほどタイミングが噛み合いやすい日です。ふと思いついた一言や軽く動いたことが、そのまま良い話へつながっていきます。迷っていた小さな連絡をするなら今日がいちばん。',
       heart: '変に自分を飾ろうとせず、今の自分のままでちょうどいいと思えている穏やかな状態。その自然体の空気が、周りの人にも安心感としてちゃんと伝わっています。',
-      tip: '👤 対人アドバイス：今日は年下や身近な人から思わぬヒントがもらえそう。「それいいね」と乗っかってみると面白く広がります。',
-      action: 'ずっと後回しにしていた小さい用事を、今日1つだけ片付ける',
-      color: 'ゴールドイエロー',
-      time: '13:00〜15:00',
-      money: '◎', people: '◎', health: '◎'
+      axes: { 総合: 5, 恋愛: 5, 仕事: 5, 金運: 4, 対人: 5, 健康: 5 },
+      am: '直感が冴えている朝。最初に浮かんだ案を信じてOK。',
+      noon: '人との会話から嬉しいヒントや話が転がり込みそう。',
+      night: '小さな成功を振り返ると、明日へさらにいい波が続きます。',
+      tip: '👤 対人アドバイス：年下や身近な人から思わぬヒントがもらえそう。「それいいね」と乗っかってみると面白く広がります。',
+      avoid: '🚫 避けたい行動：「また今度にしよう」とせっかくの勢いを止めること。',
+      match: '🤝 相性のいい人：ノリがよく前向きな人（イニシャル：R / H / N）',
+      lucky: { カラー: 'ゴールドイエロー', ナンバー: '7', アイテム: 'お気に入りの時計', 方角: '東', 時間帯: '13:00〜15:00', フード: 'カレー・スパイス系' },
+      action: 'ずっと後回しにしていた小さい用事を、今日1つだけ片付ける'
     },
     quiet: {
-      rank: '大吉',
-      theme: '見極めが冴えわたる日',
+      rank: '大吉', theme: '見極めが冴えわたる日',
       flow: '派手な出来事こそ少ないものの、あなたの観察眼がいつも以上に冴えている一日。普段なら見過ごしてしまう小さな違和感やチャンスに、今日はふっと気づけそうです。',
       heart: '今は勢いで突っ走る時期ではなく、「本当に自分が望んでいるもの」を静かに選び直している途中。少し立ち止まっているように見えても、水面下ではちゃんと準備が進んでいます。',
-      tip: '👤 対人アドバイス：今日は無理に盛り上げ役に回らなくて大丈夫。聞き役に徹するほど、相手の方から大事な本音を話してくれます。',
-      action: '夜までに「今日よかったこと」を1つだけ頭の中で振り返る',
-      color: 'ディープグリーン',
-      time: '18:00〜20:00',
-      money: '◎', people: '○', health: '◎'
+      axes: { 総合: 4, 恋愛: 4, 仕事: 4, 金運: 5, 対人: 4, 健康: 4 },
+      am: '情報整理や見直しにぴったりの静かな集中タイム。',
+      noon: 'お金や買い物で良い判断ができそう。比べ買いが吉。',
+      night: 'ふとしたひらめきが降りやすい時間。メモを枕元に。',
+      tip: '👤 対人アドバイス：無理に盛り上げ役に回らなくて大丈夫。聞き役に徹するほど、相手の方から本音を話してくれます。',
+      avoid: '🚫 避けたい行動：勢いや場の空気だけで高価な買い物や約束をすること。',
+      match: '🤝 相性のいい人：誠実で口数が少なめの人（イニシャル：E / T / K）',
+      lucky: { カラー: 'ディープグリーン', ナンバー: '9', アイテム: '鍵・キーホルダー', 方角: '南東', 時間帯: '18:00〜20:00', フード: '温かいお茶と和菓子' },
+      action: '夜までに「今日よかったこと」を1つだけ頭の中で振り返る'
     },
     rest: {
-      rank: 'のんびり吉',
-      theme: '整えるほど運が貯まる日',
+      rank: 'のんびり吉', theme: '整えるほど運が貯まる日',
       flow: '今日は無理に結果を追うより、「自分のペースを取り戻す日」と割り切ったほうが運気が上向きます。少し予定が後ろ倒しになっても気にせず、できる分だけ丁寧にこなせば十分。',
       heart: '気づかないうちに、これまでの疲れがじわじわ残っているサイン。他人と比べて焦る必要はありません。今日は自分に少し甘いくらいが、明日以降いちばん伸びます。',
-      tip: '👤 対人アドバイス：気分が乗らない集まりや長電話は短めに切り上げてOK。今日は「自分の機嫌を守る」のが最優先です。',
-      action: 'いつもより温かい飲み物をゆっくり1杯楽しむ',
-      color: 'ミントホワイト',
-      time: '19:30〜21:00',
-      money: '△', people: '○', health: '○'
+      axes: { 総合: 2, 恋愛: 3, 仕事: 2, 金運: 2, 対人: 3, 健康: 2 },
+      am: '省エネスタートでOK。いつもの7割の力で進めましょう。',
+      noon: '少し甘いものや温かいご飯で気分転換すると回復します。',
+      night: '湯船やストレッチで体をゆるめると、運気の切り替え◎。',
+      tip: '👤 対人アドバイス：気分が乗らない集まりや長電話は短めに切り上げてOK。「自分の機嫌を守る」のが最優先です。',
+      avoid: '🚫 避けたい行動：他人と自分を比べて落ち込むこと。',
+      match: '🤝 相性のいい人：気を使わず黙っていられる人（イニシャル：O / M / Y）',
+      lucky: { カラー: 'ミントホワイト', ナンバー: '1', アイテム: 'マグカップ', 方角: '西', 時間帯: '19:30〜21:00', フード: 'うどん・雑炊など優しい味' },
+      action: 'いつもより温かい飲み物をゆっくり1杯楽しむ'
     },
     harmony: {
-      rank: '大吉',
-      theme: 'いい縁がスッと繋がる日',
+      rank: '大吉', theme: 'いい縁がスッと繋がる日',
       flow: '肩の力がほどよく抜けていて、周りとの歯車が心地よく噛み合う一日。午後に少しだけ予想外の声がかかったら、軽やかに受けてみると嬉しい展開に転がりそうです。',
       heart: '大きな不安はないものの、「この先どう広げようかな」と小さな種を探している前向きな気配。答えは急がなくても、人と交わる中で自然と輪郭が見えてきます。',
-      tip: '👤 対人アドバイス：久しぶりの人に一言だけスタンプや短い連絡をすると、思いがけずいい流れが戻ってきやすい日。',
-      action: '最初に出会った人に、いつもより少しだけ柔らかく挨拶する',
-      color: 'アンバーオレンジ',
-      time: '14:00〜16:00',
-      money: '○', people: '◎', health: '◎'
+      axes: { 総合: 4, 恋愛: 4, 仕事: 4, 金運: 3, 対人: 5, 健康: 4 },
+      am: 'あいさつやちょっとした一言から、いい空気が生まれます。',
+      noon: '久しぶりの人へ短い連絡を入れると嬉しい反応が来そう。',
+      night: '今日あった楽しい出来事を誰かにシェアするとさらに運気UP。',
+      tip: '👤 対人アドバイス：ちょっとしたお礼や「ありがとう」を言葉にするだけで、思わぬ良い縁が広がります。',
+      avoid: '🚫 避けたい行動：ひとりで抱え込んで誰にも相談しないこと。',
+      match: '🤝 相性のいい人：よく笑う身近な人（イニシャル：H / A / S）',
+      lucky: { カラー: 'アンバーオレンジ', ナンバー: '5', アイテム: 'イヤホン・ハンカチ', 方角: '南', 時間帯: '14:00〜16:00', フード: 'カフェラテ・サンドイッチ' },
+      action: '最初に出会った人に、いつもより少しだけ柔らかく挨拶する'
     }
   };
 
@@ -288,7 +338,6 @@
     ).join('');
   }
 
-  // Secret internal voice-to-archetype mapper (never exposed as audio jargon!)
   function pickArchetype(energy, core, natural, tension, delayMs, tailDrop, tremor) {
     if (natural < 52 && energy >= 56) return 'armor';
     if (tension >= 68 && delayMs < 200) return 'rush';
@@ -301,19 +350,33 @@
   function showReading(key, isDemo=false) {
     const d = READINGS[key];
     const now = new Date();
-    const dateStr = `${now.getMonth()+1}月${now.getDate()}日の鑑定`;
     lastResult = { ...d, date: `${now.getMonth()+1}/${now.getDate()}`, isDemo };
 
-    $('rDate').textContent = dateStr + (isDemo ? '（お試し）' : '');
+    $('rDate').textContent = `${now.getMonth()+1}月${now.getDate()}日のフル鑑定` + (isDemo ? '（お試し）' : '');
     $('rRank').textContent = d.rank;
     $('rTheme').textContent = d.theme;
     $('rFlow').textContent = d.flow;
     $('rHeart').textContent = d.heart;
+
+    $('rAxes').innerHTML = Object.entries(d.axes).map(([k,v]) =>
+      `<div class="axis-box"><span class="axis-lbl">${k}運</span><span class="axis-stars">${stars(v)}</span></div>`
+    ).join('');
+
+    $('rTimeline').innerHTML = `
+      <div class="tl-row"><span class="tl-tag">朝</span><span class="tl-text">${d.am}</span></div>
+      <div class="tl-row"><span class="tl-tag noon">昼</span><span class="tl-text">${d.noon}</span></div>
+      <div class="tl-row"><span class="tl-tag night">夜</span><span class="tl-text">${d.night}</span></div>
+    `;
+
     $('rPeopleTip').textContent = d.tip;
-    $('rMoney').textContent = d.money;
-    $('rPeople').textContent = d.people;
-    $('rHealth').textContent = d.health;
-    $('rLucky').innerHTML = `🎨 ラッキーカラー：<b>${d.color}</b><br>⏰ いい流れの時間帯：<b>${d.time}</b><br>🍀 今日ひとつの開運アクション：<b>${d.action}</b>`;
+    $('rAvoid').textContent = d.avoid;
+    $('rMatch').textContent = d.match;
+
+    $('rLuckyGrid').innerHTML = Object.entries(d.lucky).map(([k,v]) =>
+      `<div class="lk-item"><div class="lk-lbl">ラッキー${k}</div><div class="lk-val">${v}</div></div>`
+    ).join('');
+
+    $('rAction').textContent = `🌟 今日ひとつの開運アクション：${d.action}`;
 
     $('resultCard').classList.add('show');
     $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -389,7 +452,6 @@
         requestAnimationFrame(tick);
       });
 
-      // Quiet internal analysis (user never sees acoustic jargon)
       const thresh = 0.022;
       const firstIdx = rmsArr.findIndex(v => v > thresh);
       const delayMs = firstIdx >= 0 ? tsArr[firstIdx] : 850;
@@ -415,7 +477,7 @@
       const tension = Math.max(18, Math.min(96, avgHi * 165 + tremor * 38));
 
       const key = pickArchetype(energy, core, natural, tension, delayMs, tailDrop, tremor);
-      $('statusMsg').textContent = '今日の言葉が届きました';
+      $('statusMsg').textContent = '今日のフル鑑定が届きました';
       showReading(key, false);
     } finally {
       if (stream) stream.getTracks().forEach(t => t.stop());
@@ -434,13 +496,12 @@
   };
   $('demoBtn').onclick = () => {
     const keys = Object.keys(READINGS);
-    const k = keys[Math.floor(Math.random() * keys.length)];
-    showReading(k, true);
+    showReading(keys[Math.floor(Math.random() * keys.length)], true);
     $('statusMsg').textContent = 'お試し鑑定を表示中です（実際の声でもひけるよ）';
   };
   $('copyBtn').onclick = async () => {
     if (!lastResult) return;
-    const text = `🔮 おはよう声うらない\n【${lastResult.rank}】${lastResult.theme}\n\n${lastResult.flow}\n\nラッキーカラー：${lastResult.color}\nいい流れの時間：${lastResult.time}\n今日の開運アクション：${lastResult.action}`;
+    const text = `🔮 おはよう声うらない\n【${lastResult.rank}】${lastResult.theme}\n\n${lastResult.flow}\n\nいい流れの時間：${lastResult.lucky.時間帯}\nラッキーカラー：${lastResult.lucky.カラー}\nラッキーフード：${lastResult.lucky.フード}\n開運アクション：${lastResult.action}`;
     try {
       await navigator.clipboard.writeText(text);
       $('copyBtn').textContent = 'コピーしました！';
